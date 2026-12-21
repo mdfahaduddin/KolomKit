@@ -29,6 +29,8 @@ const send = (page: Page, type: "drop" | "paste" | "dragover", mime = "image/png
     const event = type !== "paste"
       ? new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data, clientX: left + 20, clientY: top + 20 })
       : new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data });
+    // Firefox leaves the data out of events made by a script.
+    if (type === "paste") Object.defineProperty(event, "clipboardData", { value: data });
     return !element.dispatchEvent(event);
   }, [type, mime, markup]);
 

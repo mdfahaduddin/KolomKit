@@ -12,7 +12,10 @@ async function paste(page: Page, markup: string, text = "x", image = false) {
     data.setData("text/plain", text as string);
     // Word and Excel add a picture of what was copied.
     if (image) data.items.add(new File(["x"], "image.png", { type: "image/png" }));
-    element.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }));
+    // Firefox leaves the data out of events made by a script.
+    const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "clipboardData", { value: data });
+    element.dispatchEvent(event);
   }, [markup, text, image]);
 }
 const sample = (name: string) => readFileSync(`tests/pasted/${name}.html`, "utf8");

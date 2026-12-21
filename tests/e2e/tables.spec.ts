@@ -161,8 +161,11 @@ test("crooked tables with huge spans do not freeze the page", async ({ page }) =
   const time = await content(page).evaluate((element) => {
     const data = new DataTransfer();
     data.setData("text/html", `<table>${"<tr><td rowspan=1000 colspan=100>a</td></tr>".repeat(150)}</table><table><tr>${"<td>a</td>".repeat(1000)}</tr>${"<tr><td>b</td></tr>".repeat(1000)}</table>`);
+    // Firefox leaves the data out of events made by a script.
+    const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "clipboardData", { value: data });
     const start = performance.now();
-    element.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }));
+    element.dispatchEvent(event);
     return performance.now() - start;
   });
   expect(time).toBeLessThan(3000);

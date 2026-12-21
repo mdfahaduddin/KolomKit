@@ -14,6 +14,7 @@ const problems = async (page: Page) => {
 
 for (const theme of ["light", "dark"])
   test(`no known accessibility problems (${theme})`, async ({ page }) => {
+    test.setTimeout(120_000); // many checks, of a few seconds each in Firefox
     await open(page, "theme", document, `&start=${theme}`);
     expect.soft(await problems(page), "editor").toEqual([]);
     for (const [place, name] of [
