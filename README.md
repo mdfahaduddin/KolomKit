@@ -1,8 +1,10 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mdfahaduddin/KFTextEditor/main/assets/logo.png" alt="KFEditor" width="480">
+</p>
+
 # KFEditor
 
 A free rich text editor for React and Next.js. MIT licensed: no paid tier, licence key, usage limit or tracking, in open or closed source products.
-
-> **Status: in development, not on npm yet.**
 
 - Text formatting, headings, lists, checklists, links, quotes and code blocks
 - Images: upload, paste, drop, resize, align and caption
