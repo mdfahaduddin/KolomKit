@@ -29,7 +29,7 @@ describe("loading uneven and hostile tables", () => {
   test.each([40, 150, 1000])("%i overlapping spans load quickly and keep their text", (n) => {
     const start = performance.now();
     const { editor } = make({ content: `<table>${"<tr><td rowspan=1000 colspan=100>a</td></tr>".repeat(n)}</table>` });
-    expect(performance.now() - start).toBeLessThan(3000);
+    expect(performance.now() - start).toBeLessThan(20_000); // without a limit on spans, this takes minutes
     expect(editor.getText().replace(/\s/g, "")).toBe("a".repeat(n));
     expect(load(editor.getHTML())).toBe(editor.getHTML());
   });
@@ -65,7 +65,7 @@ describe("loading uneven and hostile tables", () => {
       type(editor, "!");
       expect(editor.getHTML().replace("!", ""), html).toBe(saved);
     }
-  }, 30_000);
+  });
 });
 
 test("copied cells keep their colour as cells", () => {

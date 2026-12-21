@@ -64,7 +64,7 @@ describe("pasting cells into merged cells", () => {
       editor.run("undo");
       expect(editor.getHTML(), info).toBe(before);
     }
-  }, 60_000);
+  });
 });
 
 describe("lines of code that end up in a paragraph", () => {

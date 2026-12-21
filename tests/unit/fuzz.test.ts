@@ -45,4 +45,4 @@ test("random documents survive saving, commands and replacement", () => {
       other.destroy();
     }
   }
-}, 60000);
+});
