@@ -36,4 +36,5 @@ export const icons = {
   findReplace: svg('<path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><circle cx="17" cy="15" r="3" /><path d="m21 19-1.9-1.9" />'),
   findNext: svg('<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />'),
   findPrevious: svg('<path d="m5 12 7-7 7 7" /><path d="M12 19V5" />'),
+  fullscreen: svg('<path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" />'),
 };

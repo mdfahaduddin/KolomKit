@@ -19,6 +19,8 @@ import { startCursor, textSelection } from "./selection";
 import {
   currentUploads, uploadImages, uploadsKey, uploadsPlugin, type ImageUpload, type UploadOptions,
 } from "./uploads";
+import { countText, maxLengthPlugin, type TextStats } from "./stats";
+import { statusBar } from "../ui/status-bar";
 import { keepSearch } from "../extensions/search";
 import { measureBackground, watchTheme, type Theme } from "./theme";
 
@@ -47,6 +49,10 @@ export interface EditorOptions {
    * colour stays readable on highlights and cell colours either way, and the saved HTML never changes.
    */
   adaptColors?: boolean;
+  /** Shows the number of words and characters below the text. */
+  wordCount?: boolean;
+  /** The most characters people can type or paste. Longer content you load is kept. */
+  maxLength?: number;
   /** Called after user changes and `run()`, never on mount or from `setHTML()`. */
   onChange?(html: string): void;
   /** Stores an image file and returns its address. Without it, images can only be added by URL. */
@@ -114,6 +120,7 @@ export class Editor {
       dropCursor({ color: false, class: "kf-dropcursor" }),
       gapCursor(),
       placeholderPlugin(() => this.placeholder),
+      ...(options.maxLength !== undefined ? [maxLengthPlugin(options.maxLength)] : []),
       readableColorsPlugin(() => ({
         background: this.currentBackground, text: this.currentText, link: this.currentLink, chosen: this.adaptColors,
       })),
@@ -140,6 +147,7 @@ export class Editor {
       },
     );
     this.setSize(options.minHeight, options.maxHeight);
+    if (options.wordCount) this.root.append(statusBar(this, options.maxLength));
     if (options.toolbar !== false) {
       this.toolbar = new Toolbar(this, combined.toolbar, options.toolbar ?? defaultToolbar);
       this.root.prepend(this.toolbar.dom);
@@ -324,6 +332,11 @@ export class Editor {
     this.view.dom.style.maxHeight = cssSize(maxHeight);
   }
 
+  /** The number of words and characters. */
+  getStats(): TextStats {
+    return countText(this.view.state.doc);
+  }
+
   /** Calls `listener` after every change of content, selection or mode. Returns an unsubscribe function. */
   onTransaction(listener: () => void): () => void {
     this.listeners.add(listener);
@@ -332,6 +345,7 @@ export class Editor {
 
   destroy(): void {
     if (this.view.isDestroyed) return;
+    if (this.root.classList.contains("kf-fullscreen")) document.documentElement.classList.remove("kf-fullscreen-page");
     this.stopWatching();
     this.toolbar?.destroy();
     this.closeLinkPopup?.();

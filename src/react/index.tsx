@@ -3,6 +3,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { Editor, type EditorOptions } from "../core/editor";
 import { parseHTML, serializeHTML } from "../core/html";
+import type { TextStats } from "../core/stats";
 import { ValueSync } from "./value-sync";
 
 export interface KFEditorProps extends Omit<EditorOptions, "element" | "content"> {
@@ -18,12 +19,13 @@ export interface KFEditorRef {
   setHTML(html: string): void;
   getText(): string;
   isEmpty(): boolean;
+  getStats(): TextStats;
   focus(): void;
   run(name: string, args?: unknown): boolean;
 }
 
 /**
- * `toolbar`, `labels`, `extensions`, `autoFocus` and whether there is an `onImageUpload` are read once, when the
+ * `toolbar`, `labels`, `extensions`, `autoFocus`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once, when the
  * editor mounts. Other props can change.
  */
 export const KFEditor = forwardRef<KFEditorRef, KFEditorProps>(function KFEditor(props, ref) {
@@ -111,6 +113,7 @@ export const KFEditor = forwardRef<KFEditorRef, KFEditorProps>(function KFEditor
         setHTML: (html) => editor().setHTML(html),
         getText: () => editor().getText(),
         isEmpty: () => editor().isEmpty(),
+        getStats: () => editor().getStats(),
         focus: () => editor().focus(),
         run: (name, args) => editor().run(name, args),
       };

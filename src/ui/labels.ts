@@ -91,4 +91,10 @@ export const defaultLabels: Record<string, string> = {
   replaceWith: "Replace with",
   replace: "Replace",
   replaceAll: "Replace all",
+  word: "{count} word",
+  words: "{count} words",
+  character: "{count} character",
+  characters: "{count} characters",
+  charactersOf: "{count} / {max} characters",
+  fullscreen: "Full screen",
 };

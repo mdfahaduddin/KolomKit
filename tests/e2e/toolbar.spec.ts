@@ -52,11 +52,11 @@ test("one tab stop; arrow keys, Home and End move; disabled items are skipped", 
   await page.keyboard.press("ArrowRight");
   await expect(button(page, "Font")).toBeFocused();
   await page.keyboard.press("End");
-  await expect(button(page, "Find and replace")).toBeFocused();
+  await expect(button(page, "Full screen")).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(button(page, "Block type")).toBeFocused();
   await page.keyboard.press("ArrowLeft");
-  await expect(button(page, "Find and replace")).toBeFocused();
+  await expect(button(page, "Full screen")).toBeFocused();
   await page.keyboard.press("Home");
   await expect(button(page, "Block type")).toBeFocused();
   await expect(page.locator('.kf-toolbar button[tabindex="0"]')).toHaveCount(1);

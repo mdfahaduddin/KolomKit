@@ -48,14 +48,16 @@ In the Next.js Pages Router, import `kfeditor/styles.css` in `pages/_app.tsx`.
 | `minHeight`, `maxHeight` | A number means px. Content scrolls past the maximum. |
 | `theme` | `"auto"` (default), `"light"` or `"dark"` |
 | `adaptColors` | `false` (default) shows text colours exactly as chosen. `true` shows chosen colours that are hard to read on the background, such as black text from Word in dark mode, in a readable shade. The saved HTML keeps the chosen colour either way. |
+| `wordCount` | Shows the number of words and characters below the text |
+| `maxLength` | The most characters people can type or paste. Content you load can be longer, and people can still shorten it. Check the length on the server too. |
 | `labels` | Replaces interface text, for example `{ bold: "মোটা" }`. Keys: `defaultLabels`. |
 | `extensions` | Your own features, added to the built-in ones. See [Your own features](#your-own-features). |
 | `onImageUpload` | Stores an image file. See [Images](#images). |
 | `onError` | Failed uploads |
 
-`toolbar`, `labels`, `extensions`, `autoFocus` and whether there is an `onImageUpload` are read once. To change them later, give the component a new `key`.
+`toolbar`, `labels`, `extensions`, `autoFocus`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once. To change them later, give the component a new `key`.
 
-A `ref` has `getHTML()`, `setHTML(html)`, `getText()`, `isEmpty()`, `focus()` and `run(command, args)`. See [Commands](#commands).
+A `ref` has `getHTML()`, `setHTML(html)`, `getText()`, `isEmpty()`, `getStats()` (words and characters), `focus()` and `run(command, args)`. See [Commands](#commands).
 
 ### Toolbar
 
@@ -66,7 +68,7 @@ All buttons, in their normal order:
 - `align`, `lineHeight`, `bulletList`, `orderedList`, `checklist`, `outdent`, `indent`
 - `link`, `image`, `video`, `table`, `blockquote`, `codeBlock`, `horizontalRule`
 - `code`, `subscript`, `superscript`
-- `findReplace`
+- `findReplace`, `fullscreen`
 
 ```tsx
 const toolbar = ["bold", "italic", "|", "bulletList", "link"]; // outside the component
@@ -108,7 +110,7 @@ Browsers cannot read images inside a Word document, so those must be added separ
 
 ### Keyboard
 
-Alt+F10 moves from the text to the toolbar, and Escape closes a menu. Ctrl+K (⌘K) adds a link, and Ctrl+F (⌘F) opens find and replace, where Enter and Shift+Enter move between matches. Find also works in a read-only editor. In a table, Tab and Shift+Tab move between cells, and Tab in the last cell adds a row. Shift with an arrow key at the edge of a cell selects several cells, for example to merge them. In a list, Tab and Shift+Tab nest and lift, and Ctrl+Enter ticks a checklist item.
+Alt+F10 moves from the text to the toolbar, and Escape closes a menu. Ctrl+K (⌘K) adds a link, and Ctrl+F (⌘F) opens find and replace, where Enter and Shift+Enter move between matches. Find also works in a read-only editor. Escape leaves full screen. In a table, Tab and Shift+Tab move between cells, and Tab in the last cell adds a row. Shift with an arrow key at the edge of a cell selects several cells, for example to merge them. In a list, Tab and Shift+Tab nest and lift, and Ctrl+Enter ticks a checklist item.
 
 ### Commands
 
