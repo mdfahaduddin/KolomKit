@@ -185,6 +185,15 @@ const cases: Record<string, () => ReactNode> = {
   normalised: () => <Controlled back={(h) => h.replaceAll("</p>", "</p>\n")} />,
   "normalised-late": () => <Controlled delay={200} back={(h) => h.replaceAll("</p>", "</p>\n")} />,
   null: () => <KFEditor value={null} placeholder="Empty" />,
+  mentions: () => (
+    <Controlled
+      mentions={async (query) => {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        return [{ id: "1", label: "Rahim" }, { id: "2", label: "Rakib" }, { id: "3", label: "Sumi" }]
+          .filter((p) => p.label.toLowerCase().startsWith(query.toLowerCase()));
+      }}
+    />
+  ),
   external: () => (
     <Controlled>{(set) => <button id="external" onClick={() => set("<p>external</p>")}>Replace</button>}</Controlled>
   ),

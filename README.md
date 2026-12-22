@@ -49,6 +49,8 @@ In the Next.js Pages Router, import `kfeditor/styles.css` in `pages/_app.tsx`.
 | `theme` | `"auto"` (default), `"light"` or `"dark"` |
 | `adaptColors` | `false` (default) shows text colours exactly as chosen. `true` shows chosen colours that are hard to read on the background, such as black text from Word in dark mode, in a readable shade. The saved HTML keeps the chosen colour either way. |
 | `autoFormat` | `true` (default) turns `**bold**`, `*italic*`, `` `code` ``, `~~strike~~`, `...`, `--`, `(c)` and `->` into formatting and symbols as you type, and a typed web address into a link. Backspace right after undoes it. |
+| `slashMenu` | `true` (default): typing `/` at the start of a word lists blocks to add, such as headings, lists and tables |
+| `mentions` | `(query) => [{ id, label }]` or a promise of it. Typing `@` lists what it finds, and the chosen one is saved as `<span class="kf-mention" data-mention="id">@label</span>`. See [Mentions](#mentions). |
 | `wordCount` | Shows the number of words and characters below the text |
 | `maxLength` | The most characters people can type or paste. Content you load can be longer, and people can still shorten it. Check the length on the server too. |
 | `labels` | Replaces interface text, for example `{ bold: "মোটা" }`. Keys: `defaultLabels`. |
@@ -69,7 +71,7 @@ All buttons, in their normal order:
 - `align`, `lineHeight`, `direction`, `bulletList`, `orderedList`, `checklist`, `outdent`, `indent`
 - `link`, `image`, `video`, `table`, `specialCharacters`, `blockquote`, `codeBlock`, `horizontalRule`
 - `code`, `subscript`, `superscript`
-- `findReplace`, `sourceView`, `print`, `fullscreen`
+- `findReplace`, `sourceView`, `print`, `fullscreen`, `shortcuts`
 
 `sourceView` shows the HTML for editing. When you go back, the HTML is cleaned the same way as loaded HTML, so scripts and unknown tags are removed. `specialCharacters` has symbols, currency signs such as ৳, arrows, maths, Bangla digits and emoji.
 
@@ -111,9 +113,22 @@ Text from Word, Excel, Google Docs, Google Sheets and web pages keeps its headin
 
 Browsers cannot read images inside a Word document, so those must be added separately.
 
+### Mentions
+
+```tsx
+async function findPeople(query: string) {
+  const response = await fetch(`/api/people?q=${encodeURIComponent(query)}`);
+  return response.json(); // [{ "id": "42", "label": "Rahim" }]
+}
+
+<KFEditor value={html} onChange={setHtml} mentions={findPeople} />
+```
+
+To find the people mentioned in saved HTML on the server, read the `data-mention` attributes. Allow `span` with `class` and `data-mention` in your HTML cleaner.
+
 ### Keyboard
 
-Alt+F10 moves from the text to the toolbar, and Escape closes a menu. Ctrl+K (⌘K) adds a link, and Ctrl+F (⌘F) opens find and replace, where Enter and Shift+Enter move between matches. Find also works in a read-only editor. Escape leaves full screen. In a table, Tab and Shift+Tab move between cells, and Tab in the last cell adds a row. Shift with an arrow key at the edge of a cell selects several cells, for example to merge them. In a list, Tab and Shift+Tab nest and lift, and Ctrl+Enter ticks a checklist item.
+Alt+F10 moves from the text to the toolbar, and Escape closes a menu. Ctrl+K (⌘K) adds a link, and Ctrl+F (⌘F) opens find and replace, where Enter and Shift+Enter move between matches. Find also works in a read-only editor. Escape leaves full screen, and Ctrl+/ (⌘/) lists all shortcuts. In a table, Tab and Shift+Tab move between cells, and Tab in the last cell adds a row. Shift with an arrow key at the edge of a cell selects several cells, for example to merge them. In a list, Tab and Shift+Tab nest and lift, and Ctrl+Enter ticks a checklist item.
 
 ### Commands
 
@@ -214,9 +229,10 @@ using Ganss.Xss;
 var sanitizer = new HtmlSanitizer();
 sanitizer.AllowedTags.Add("mark");
 sanitizer.AllowedTags.Add("iframe");
-foreach (var name in new[] { "class", "data-checked", "loading", "allow", "allowfullscreen", "referrerpolicy" })
+foreach (var name in new[] { "class", "data-checked", "data-mention", "loading", "allow", "allowfullscreen", "referrerpolicy" })
     sanitizer.AllowedAttributes.Add(name);
 sanitizer.AllowedClasses.Add("kf-checklist");
+sanitizer.AllowedClasses.Add("kf-mention");
 sanitizer.AllowedSchemes.Add("mailto");
 sanitizer.AllowedSchemes.Add("tel");
 // Only videos from YouTube and Vimeo.
@@ -247,13 +263,14 @@ const clean = sanitizeHtml(html, {
     ol: ["start"],
     ul: ["class"],
     li: ["data-checked"],
+    span: ["class", "data-mention"],
     img: ["src", "alt", "width"],
     td: ["colspan", "rowspan"],
     th: ["colspan", "rowspan"],
     iframe: ["src", "width", "height", "title", "loading", "allow", "allowfullscreen", "referrerpolicy"],
   },
   allowedIframeHostnames: ["www.youtube-nocookie.com", "player.vimeo.com"],
-  allowedClasses: { ul: ["kf-checklist"] },
+  allowedClasses: { ul: ["kf-checklist"], span: ["kf-mention"] },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   allowedStyles: {
     "*": {

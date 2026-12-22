@@ -480,3 +480,37 @@ html.kf-fullscreen-page {
   border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
   border-radius: 6px;
 }
+.kf .kf-suggest {
+  min-width: 200px;
+  max-height: 280px;
+}
+.kf .kf-suggest .kf-option svg {
+  width: 16px;
+  height: 16px;
+}
+.kf .kf-suggest-empty {
+  padding: 6px 10px;
+  opacity: 0.75;
+}
+.kf .kf-shortcuts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  max-height: 60vh;
+  overflow: auto;
+}
+.kf .kf-shortcuts dd {
+  margin: 0;
+}
+.kf .kf-shortcuts kbd {
+  font: inherit;
+  font-size: 0.9em;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.kf .kf-shortcuts-panel {
+  width: 360px;
+}

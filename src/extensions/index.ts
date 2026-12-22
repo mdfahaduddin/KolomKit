@@ -9,6 +9,7 @@ import { indent } from "./indent";
 import { link } from "./link";
 import { lists } from "./lists";
 import { marks } from "./marks";
+import { mention } from "./mention";
 import { fullscreen } from "./fullscreen";
 import { paste } from "./paste";
 import { search } from "./search";
@@ -25,6 +26,6 @@ import { video } from "./video";
 export function defaultExtensions(): Extension[] {
   return [
     base(), history(), lists(), checklist(), blocks(), indent(), link(), marks(), textStyle(), image(), video(),
-    tables(), paste(), search(), source(), fullscreen(), characters(), typing(),
+    tables(), paste(), search(), source(), fullscreen(), characters(), typing(), mention(),
   ];
 }

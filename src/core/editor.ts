@@ -11,7 +11,9 @@ import { readableColorsPlugin } from "../extensions/readable-colors";
 import { defaultLabels } from "../ui/labels";
 import { linkDialog } from "../ui/link-dialog";
 import { openPopup } from "../ui/popup";
-import { defaultToolbar, Toolbar } from "../ui/toolbar";
+import { icons } from "../ui/icons.generated";
+import { shortcutsPanel } from "../ui/shortcuts";
+import { defaultToolbar, Toolbar, type ToolbarItem } from "../ui/toolbar";
 import { blend, ensureContrast, isDark, parseColor, toCSS, type RGB } from "./color";
 import { combineExtensions, type Extension, type ExtensionCommand } from "./extension";
 import { isEmptyDocument, modelParser, parseHTML, serializeHTML } from "./html";
@@ -21,6 +23,8 @@ import {
 } from "./uploads";
 import { countText, maxLengthPlugin, type TextStats } from "./stats";
 import { statusBar } from "../ui/status-bar";
+import type { MentionItem } from "../extensions/mention";
+import { mentionMenu, slashMenu } from "../ui/slash-menu";
 import { keepSearch } from "../extensions/search";
 import { measureBackground, watchTheme, type Theme } from "./theme";
 
@@ -51,6 +55,10 @@ export interface EditorOptions {
   adaptColors?: boolean;
   /** Turns **bold**, *italic*, `code`, ~~strike~~, ... and (c) into formatting and symbols as you type, and typed web addresses into links. On by default. */
   autoFormat?: boolean;
+  /** Typing "/" at the start of a word lists blocks to add. On by default. */
+  slashMenu?: boolean;
+  /** Typing "@" lists what this finds for the text after it, and inserts the chosen item as a mention. */
+  mentions?(query: string): MentionItem[] | Promise<MentionItem[]>;
   /** Shows the number of words and characters below the text. */
   wordCount?: boolean;
   /** The most characters people can type or paste. Longer content you load is kept. */
@@ -116,12 +124,16 @@ export class Editor {
       label: this.label("imageUploading"),
     };
     this.plugins = [
+      // Before the other keys, so that Enter and the arrows work in the lists.
+      ...(options.slashMenu !== false ? [slashMenu(this)] : []),
+      ...(options.mentions ? [mentionMenu(this, (query) => this.options.mentions!(query))] : []),
       uploadsPlugin(this.uploads),
       ...combined.plugins,
       keymap({
         "Mod-k": () => this.openLinkDialog(),
         // Without the button, the browser's own find runs.
         "Mod-f": () => this.toolbar?.open("findReplace") ?? false,
+        "Mod-/": () => this.toolbar?.open("shortcuts") ?? false,
         "Alt-F10": () => {
           this.toolbar?.focus();
           return !!this.toolbar;
@@ -160,7 +172,15 @@ export class Editor {
     this.setSize(options.minHeight, options.maxHeight);
     if (options.wordCount) this.root.append(statusBar(this, options.maxLength));
     if (options.toolbar !== false) {
-      this.toolbar = new Toolbar(this, combined.toolbar, options.toolbar ?? defaultToolbar);
+      const shortcuts: ToolbarItem = {
+        name: "shortcuts",
+        icon: icons.shortcuts,
+        shortcut: "Mod-/",
+        readOnly: true,
+        inSourceView: true,
+        popup: (editor) => shortcutsPanel(editor, combined.toolbar),
+      };
+      this.toolbar = new Toolbar(this, [...combined.toolbar, shortcuts], options.toolbar ?? defaultToolbar);
       this.root.prepend(this.toolbar.dom);
     }
     // Changes to our own fields must not look like changes to a form around the editor.
@@ -383,6 +403,16 @@ export class Editor {
   setSize(minHeight?: number | string, maxHeight?: number | string): void {
     this.view.dom.style.minHeight = cssSize(minHeight);
     this.view.dom.style.maxHeight = cssSize(maxHeight);
+  }
+
+  /** Opens the popup of a toolbar button, such as "image". False if the toolbar does not show it. */
+  openToolbarItem(name: string): boolean {
+    return !!this.toolbar?.open(name);
+  }
+
+  /** Whether the toolbar shows this button. */
+  hasToolbarItem(name: string): boolean {
+    return !!this.toolbar?.has(name);
   }
 
   /** The number of words and characters. */

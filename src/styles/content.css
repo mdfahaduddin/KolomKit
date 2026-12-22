@@ -188,3 +188,10 @@
 .kf-content :is(td, th) > :last-child {
   margin-bottom: 0;
 }
+.kf-content .kf-mention {
+  padding: 0 2px;
+  border-radius: 4px;
+  color: var(--kf-accent, var(--kf-auto-accent, #2563eb));
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  white-space: nowrap;
+}

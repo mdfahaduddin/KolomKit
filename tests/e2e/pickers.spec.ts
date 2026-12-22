@@ -147,7 +147,8 @@ test("a click on an empty part of a popup keeps it open and keeps the selected t
     expect(await popup.evaluate((element) => element.contains(document.activeElement)), name).toBe(true);
     await page.keyboard.press("Escape");
     await expect(popup).toHaveCount(0);
-    expect(await page.evaluate(() => getSelection()!.toString()), name).toBe("two");
+    // The editor puts the selection back when the focus returns, which can take a moment on a busy computer.
+    await expect.poll(() => page.evaluate(() => getSelection()!.toString()), { message: name }).toBe("two");
   }
   await button(page, "Highlight").click();
   await page.locator(".kf-popup .kf-swatch").nth(22).click();

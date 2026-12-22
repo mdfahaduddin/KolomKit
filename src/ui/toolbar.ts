@@ -28,7 +28,7 @@ export interface ToolbarItem {
 export const defaultToolbar =
   ("undo redo | blockType | fontFamily fontSize | bold italic underline strike textColor highlight clearFormatting | " +
     "align lineHeight direction | bulletList orderedList checklist outdent indent | link image video table specialCharacters blockquote codeBlock horizontalRule | " +
-    "code subscript superscript | findReplace sourceView print fullscreen").split(" ");
+    "code subscript superscript | findReplace sourceView print fullscreen shortcuts").split(" ");
 
 /** A toolbar button for a command that takes no arguments. */
 export const commandItem = (
@@ -43,7 +43,7 @@ export const commandItem = (
   ...rest,
 });
 
-function showShortcut(shortcut: string): string {
+export function showShortcut(shortcut: string): string {
   if (!/Mac|iP(hone|ad)/.test(navigator.platform)) return shortcut.replace("Mod", "Ctrl").replaceAll("-", "+");
   return (shortcut.includes("Shift-") ? "⇧" : "") + "⌘" + shortcut.replace(/^(Mod-|Shift-)+/, "");
 }
@@ -82,6 +82,10 @@ export class Toolbar {
   /** Moves focus to the toolbar's current button. */
   focus(): void {
     this.dom.querySelector<HTMLElement>('button[tabindex="0"]')?.focus();
+  }
+
+  has(name: string): boolean {
+    return this.buttons.some((b) => b.item.name === name && !b.button.disabled);
   }
 
   /** Opens the popup of an item. False if the toolbar does not show it. */

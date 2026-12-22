@@ -109,4 +109,11 @@ export const defaultLabels: Record<string, string> = {
   ltr: "Left to right",
   rtl: "Right to left",
   print: "Print",
+  insert: "Insert",
+  mention: "Mention",
+  shortcuts: "Keyboard shortcuts",
+  shortcutPastePlain: "Paste as plain text",
+  shortcutToolbar: "Move to the toolbar",
+  shortcutTab: "Next table cell, or nest a list item",
+  shortcutCheck: "Tick a checklist item",
 };
