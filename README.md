@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mdfahaduddin/KolomKit/main/assets/logo-dark.png">
+    <img src="https://raw.githubusercontent.com/mdfahaduddin/KolomKit/main/assets/logo-light.png" alt="KolomKit" width="480">
+  </picture>
+</p>
+
 # KolomKit
 
 A free rich text editor for React and Next.js. MIT licensed: no paid tier, licence key, usage limit or tracking, in open or closed source products.

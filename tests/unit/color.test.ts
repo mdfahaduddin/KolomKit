@@ -40,3 +40,15 @@ describe("adaptColors", () => {
     expect(editor.getHTML()).toBe(html);
   });
 });
+test("the default accent is the brand green, in a shade that is readable on the page", () => {
+  const accentOn = (background: string) => {
+    document.body.style.background = background;
+    const { element } = make({ content: "<p>a</p>" });
+    document.body.style.background = "";
+    return parseColor(element.querySelector<HTMLElement>(".kolom")!.style.getPropertyValue("--kolom-auto-accent"))!;
+  };
+  expect(accentOn("#ffffff").slice(0, 3)).toEqual([15, 118, 110]);
+  const [r, g, b] = accentOn("#0b0f19");
+  expect(contrast([r, g, b], [11, 15, 25])).toBeGreaterThanOrEqual(4.5);
+  expect(g).toBeGreaterThan(r);
+});

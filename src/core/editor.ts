@@ -71,7 +71,7 @@ export interface EditorOptions {
   onError?(error: Error): void;
 }
 
-const accent: RGB = [37, 99, 235];
+const accent: RGB = [15, 118, 110];
 const fixedThemes: Record<"light" | "dark", { surface: RGB; text: RGB }> = {
   light: { surface: [255, 255, 255], text: [24, 24, 27] },
   dark: { surface: [24, 24, 27], text: [228, 228, 231] },

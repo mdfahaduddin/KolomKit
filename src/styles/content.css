@@ -191,7 +191,7 @@
 .kolom-content .kolom-mention {
   padding: 0 2px;
   border-radius: 4px;
-  color: var(--kolom-accent, var(--kolom-auto-accent, #2563eb));
+  color: var(--kolom-accent, var(--kolom-auto-accent, #0f766e));
   background: color-mix(in srgb, currentColor 12%, transparent);
   white-space: nowrap;
 }
