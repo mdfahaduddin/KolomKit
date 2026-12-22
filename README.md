@@ -47,6 +47,7 @@ In the Next.js Pages Router, import `kfeditor/styles.css` in `pages/_app.tsx`.
 | `placeholder`, `readOnly`, `autoFocus` | As usual |
 | `minHeight`, `maxHeight` | A number means px. Content scrolls past the maximum. |
 | `theme` | `"auto"` (default), `"light"` or `"dark"` |
+| `adaptColors` | `true` (default) shows coloured text that is hard to read on the background, such as white on white, in a readable shade. `false` shows it as chosen. The saved HTML keeps the chosen colour either way. |
 | `labels` | Replaces interface text, for example `{ bold: "মোটা" }`. Keys: `defaultLabels`. |
 | `extensions` | Your own features, added to the built-in ones. See [Your own features](#your-own-features). |
 | `onImageUpload` | Stores an image file. See [Images](#images). |
@@ -171,7 +172,7 @@ With `theme="auto"` the editor measures the colours around it, so it does not ma
 
 With shadcn/ui and Tailwind 4: `--kf-accent: var(--primary)`. The editor is tested with Tailwind 3 and 4, shadcn/ui, MUI and Bootstrap, on pages and in their dialogs.
 
-Colours that would be hard to read on the current theme, such as black text in dark mode, are shown in a readable shade. The saved HTML keeps the original colour.
+Colours that would be hard to read on the current theme, such as black text in dark mode, are shown in a readable shade. The saved HTML keeps the original colour. Set `adaptColors={false}` to show colours exactly as chosen.
 
 If the editor sits on a background image, set `theme` or `--kf-surface`. If a rule in your app with an ID selector or `!important` changes the editor, exclude `.kf` from it.
 

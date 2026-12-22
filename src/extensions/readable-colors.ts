@@ -36,14 +36,15 @@ function findUnreadable(doc: Node, { background, text, link }: Surroundings): De
 
 /**
  * Shows coloured text in a readable shade when the theme makes the saved colour hard to see.
- * These are decorations, so the saved HTML keeps the original colours.
+ * These are decorations, so the saved HTML keeps the original colours. `get` returns null to show them as saved.
  */
-export function readableColorsPlugin(get: () => Surroundings): Plugin {
+export function readableColorsPlugin(get: () => Surroundings | null): Plugin {
   let last: { doc: Node; key: string; set: DecorationSet } | null = null;
   return new Plugin({
     props: {
       decorations({ doc }) {
         const surroundings = get();
+        if (!surroundings) return DecorationSet.empty; // the app wants the colours as they are
         const key = Object.values(surroundings).map(toCSS).join();
         if (last?.doc !== doc || last.key !== key)
           last = { doc, key, set: DecorationSet.create(doc, findUnreadable(doc, surroundings)) };

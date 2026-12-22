@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { content as editorText, open as openCase } from "./helpers";
 
 const open = async (page: Page, query = "") => {
   await page.goto(`/?case=theme&html=${encodeURIComponent("<p>Text</p>")}${query}`);
@@ -118,4 +119,14 @@ test("destroy stops all theme listeners", async ({ page }) => {
   await page.locator("#dark-class").click();
   await page.waitForTimeout(100);
   expect(await surface()).toBe(before);
+});
+
+test("adaptColors={false} shows white text as white", async ({ page }) => {
+  const white = '<p><span style="color: rgb(255, 255, 255);">white</span></p>';
+  for (const [query, expected] of [["&adapt=off", "rgb(255, 255, 255)"], ["", null]] as const) {
+    await openCase(page, "toolbar", white, query);
+    const color = await editorText(page).getByText("white").evaluate((e) => getComputedStyle(e).color);
+    if (expected) expect(color).toBe(expected);
+    else expect(color).not.toBe("rgb(255, 255, 255)");
+  }
 });

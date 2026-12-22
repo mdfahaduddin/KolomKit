@@ -40,6 +40,11 @@ export interface EditorOptions {
   labels?: Record<string, string>;
   /** "auto", the default, follows the host app. */
   theme?: Theme;
+  /**
+   * Shows coloured text that would be hard to read on the background, such as white text on white, in a
+   * readable shade. On by default. The saved HTML keeps the chosen colour either way.
+   */
+  adaptColors?: boolean;
   /** Called after user changes and `run()`, never on mount or from `setHTML()`. */
   onChange?(html: string): void;
   /** Stores an image file and returns its address. Without it, images can only be added by URL. */
@@ -70,6 +75,7 @@ export class Editor {
   private readonly themeListeners = new Set<() => void>();
   private readonly stopWatching: () => void;
   private theme: Theme;
+  private adaptColors: boolean;
   private currentBackground: RGB = [255, 255, 255];
   private currentText: RGB = [0, 0, 0];
   private currentLink: RGB = accent;
@@ -104,9 +110,9 @@ export class Editor {
       dropCursor({ color: false, class: "kf-dropcursor" }),
       gapCursor(),
       placeholderPlugin(() => this.placeholder),
-      readableColorsPlugin(() => ({
+      readableColorsPlugin(() => this.adaptColors ? {
         background: this.currentBackground, text: this.currentText, link: this.currentLink,
-      })),
+      } : null),
     ];
 
     this.root = document.createElement("div");
@@ -152,6 +158,7 @@ export class Editor {
       });
     options.element.append(this.root);
     this.theme = options.theme ?? "auto";
+    this.adaptColors = options.adaptColors ?? true;
     this.updateTheme();
     this.stopWatching = watchTheme(this.root, () => this.updateTheme());
     if (options.autoFocus) this.focus();
@@ -293,6 +300,13 @@ export class Editor {
   setTheme(theme: Theme): void {
     this.theme = theme;
     this.updateTheme();
+  }
+
+  /** See `adaptColors` in the options. */
+  setAdaptColors(on: boolean): void {
+    if (on === this.adaptColors) return;
+    this.adaptColors = on;
+    this.view.setProps({}); // draws the colours again
   }
 
   /** Calls `listener` when the colours around the text change. Returns an unsubscribe function. */

@@ -94,6 +94,7 @@ const options: Partial<KFEditorProps> = {
   readOnly: params.has("readonly"),
   toolbar: list === "false" ? false : list?.split(","),
   labels: bold ? { bold } : undefined,
+  adaptColors: params.get("adapt") !== "off",
 };
 
 const picture = (color: string) => `/picture.svg?${color}`;

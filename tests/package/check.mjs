@@ -46,7 +46,7 @@ export function App() {
     <KFEditor ref={ref} value="" defaultValue="" onChange={(html: string) => html + read()} onError={(e: Error) => e}
       onImageUpload={async (file: File) => ({ url: "/" + file.name, alt: "" })}
       toolbar={["bold", "|", "x"]} extensions={[extension]} placeholder="a" readOnly autoFocus minHeight={1}
-      maxHeight="50vh" theme="auto" labels={{ bold: "B" }} className="c" />
+      maxHeight="50vh" theme="auto" adaptColors={false} labels={{ bold: "B" }} className="c" />
   );
 }
 // @ts-expect-error unknown props are rejected

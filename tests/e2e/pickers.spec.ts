@@ -140,7 +140,8 @@ test("a click on an empty part of a popup keeps it open and keeps the selected t
     // The gap between the first two items, or the padding at the popup's edge.
     const first = (await popup.locator("button, input").first().boundingBox())!;
     await page.mouse.click(first.x + first.width + 1, first.y + first.height / 2);
-    await page.mouse.click((await popup.boundingBox())!.x + 2, (await popup.boundingBox())!.y + 2);
+    const box = (await popup.boundingBox())!;
+    await page.mouse.click(box.x + 3, box.y + box.height / 2);
     await expect(popup, name).toBeVisible();
     // The focus stays in the popup, so its keys still work.
     expect(await popup.evaluate((element) => element.contains(document.activeElement)), name).toBe(true);
