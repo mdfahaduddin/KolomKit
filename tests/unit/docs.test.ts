@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import * as kolomkit from "../../src";
-import { defaultLabels, defaultToolbar, Editor } from "../../src";
+import { defaultLabels, defaultToolbar } from "../../src";
+import { make as makeEditor } from "./helpers";
 
 const readme = readFileSync("README.md", "utf8");
 /** Names written as `code` in one section. */
@@ -9,7 +10,7 @@ const codes = (heading: string) => {
   const section = readme.split(`### ${heading}\n`)[1].split(/\n##/)[0];
   return new Set([...section.matchAll(/`([a-zA-Z]+)(?:\(|`)/g)].map((m) => m[1]));
 };
-const make = (options = {}) => new Editor({ element: document.body.appendChild(document.createElement("div")), ...options });
+const make = (options = {}) => makeEditor(options).editor; // closed after the tests
 
 test("the README names every toolbar button", () => {
   const names = codes("Toolbar");
