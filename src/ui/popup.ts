@@ -66,6 +66,10 @@ export function openPopup(options: {
   const onFocusOut = (event: FocusEvent) => {
     if (event.relatedTarget && !inside(event.relatedTarget)) close();
   };
+  // A click between the controls would move the focus out, to the page, so that no key reaches the popup.
+  const onMouseDown = (event: MouseEvent) => {
+    if (!(event.target as Element).closest("button, input, select, textarea, label, a, [tabindex]")) event.preventDefault();
+  };
   const onScroll = (event: Event) => {
     if (!popup.contains(event.target as Node)) place();
   };
@@ -74,6 +78,7 @@ export function openPopup(options: {
   window.addEventListener("scroll", onScroll, true);
   window.addEventListener("resize", place);
   popup.addEventListener("focusout", onFocusOut);
+  popup.addEventListener("mousedown", onMouseDown);
   // Some content changes while it is open, for example from a menu to a colour picker.
   const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
   sizes?.observe(content);

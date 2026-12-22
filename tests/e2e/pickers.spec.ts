@@ -129,3 +129,26 @@ test("Escape that cancels an input method keeps the link dialog open", async ({ 
     e.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, isComposing: true })));
   await expect(page.locator(".kf-popup")).toBeVisible();
 });
+
+test("a click on an empty part of a popup keeps it open and keeps the selected text", async ({ page }) => {
+  await open(page, "toolbar", "<p>one two</p>");
+  await selectText(page, "two");
+  for (const name of ["Highlight", "Text color", "Font", "Table", "Link"]) {
+    await button(page, name).click();
+    const popup = page.locator(".kf-popup");
+    await expect(popup).toBeVisible();
+    // The gap between the first two items, or the padding at the popup's edge.
+    const first = (await popup.locator("button, input").first().boundingBox())!;
+    await page.mouse.click(first.x + first.width + 1, first.y + first.height / 2);
+    await page.mouse.click((await popup.boundingBox())!.x + 2, (await popup.boundingBox())!.y + 2);
+    await expect(popup, name).toBeVisible();
+    // The focus stays in the popup, so its keys still work.
+    expect(await popup.evaluate((element) => element.contains(document.activeElement)), name).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(popup).toHaveCount(0);
+    expect(await page.evaluate(() => getSelection()!.toString()), name).toBe("two");
+  }
+  await button(page, "Highlight").click();
+  await page.locator(".kf-popup .kf-swatch").nth(22).click();
+  await expectHTML(page, '<p>one <mark style="background-color: rgb(236, 200, 19);">two</mark></p>');
+});
