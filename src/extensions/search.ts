@@ -20,6 +20,8 @@ export interface SearchState extends Required<SearchQuery> {
 /** More matches than this are not marked, so a search for "a" in a long text stays fast. */
 const mostMatches = 10000;
 const empty: SearchState = { query: "", matchCase: false, wholeWord: false, matches: [], current: -1 };
+/** Drawn once for each search, not again whenever the cursor moves. */
+const drawn = new WeakMap<SearchState, DecorationSet>();
 const searchKey = new PluginKey<SearchState>("search");
 
 export const searchState = (state: EditorState): SearchState => searchKey.getState(state) ?? empty;
@@ -145,14 +147,19 @@ export function search(): Extension {
         },
         props: {
           decorations(state) {
-            const { matches, current } = searchState(state);
+            const found = searchState(state);
+            const { matches, current } = found;
             if (!matches.length) return null;
-            return DecorationSet.create(
+            const known = drawn.get(found);
+            if (known) return known;
+            const set = DecorationSet.create(
               state.doc,
               matches.map((m, i) =>
                 Decoration.inline(m.from, m.to, { class: i === current ? "kf-match kf-match-current" : "kf-match" }),
               ),
             );
+            drawn.set(found, set);
+            return set;
           },
         },
       }),

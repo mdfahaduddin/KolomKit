@@ -52,7 +52,7 @@ In the Next.js Pages Router, import `kfeditor/styles.css` in `pages/_app.tsx`.
 | `slashMenu` | `true` (default): typing `/` at the start of a word lists blocks to add, such as headings, lists and tables |
 | `mentions` | `(query) => [{ id, label }]` or a promise of it. Typing `@` lists what it finds, and the chosen one is saved as `<span class="kf-mention" data-mention="id">@label</span>`. See [Mentions](#mentions). |
 | `wordCount` | Shows the number of words and characters below the text |
-| `maxLength` | The most characters people can type or paste. Content you load can be longer, and people can still shorten it. Check the length on the server too. |
+| `maxLength` | The most characters people can type or paste. Content you load or edit in the HTML source view can be longer, and people can still shorten it. Check the length on the server too. |
 | `labels` | Replaces interface text, for example `{ bold: "মোটা" }`. Keys: `defaultLabels`. |
 | `extensions` | Your own features, added to the built-in ones. See [Your own features](#your-own-features). |
 | `onImageUpload` | Stores an image file. See [Images](#images). |

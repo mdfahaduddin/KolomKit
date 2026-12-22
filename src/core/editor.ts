@@ -21,7 +21,7 @@ import { startCursor, textSelection } from "./selection";
 import {
   currentUploads, uploadImages, uploadsKey, uploadsPlugin, type ImageUpload, type UploadOptions,
 } from "./uploads";
-import { countText, maxLengthPlugin, type TextStats } from "./stats";
+import { anyLength, countText, maxLengthPlugin, type TextStats } from "./stats";
 import { statusBar } from "../ui/status-bar";
 import type { MentionItem } from "../extensions/mention";
 import { mentionMenu, slashMenu } from "../ui/slash-menu";
@@ -209,8 +209,12 @@ export class Editor {
 
   getHTML(): string {
     // In the source view, the HTML being typed, cleaned as it will be when it goes back to the text.
-    if (this.source) return serializeHTML(parseHTML(this.source.value, this.schema));
-    return serializeHTML(this.view.state.doc);
+    return serializeHTML(this.doc);
+  }
+
+  /** The document, or what the HTML in the open source view stands for. */
+  private get doc(): Node {
+    return this.source ? parseHTML(this.source.value, this.schema) : this.view.state.doc;
   }
 
   /** Whether the HTML source view is open. */
@@ -231,7 +235,10 @@ export class Editor {
       area.readOnly = this.readOnly;
       area.setAttribute("aria-label", this.label("sourceView"));
       area.value = sourceLines(this.getHTML());
-      area.addEventListener("input", () => this.options.onChange?.(this.getHTML()));
+      area.addEventListener("input", () => {
+        this.notify(); // for the word count
+        this.options.onChange?.(this.getHTML());
+      });
       this.source = area;
       this.view.dom.hidden = true;
       this.view.dom.after(area);
@@ -244,7 +251,7 @@ export class Editor {
       if (html !== this.getHTML()) {
         const doc = parseHTML(html, this.schema);
         const tr = this.view.state.tr.replaceWith(0, this.view.state.doc.content.size, doc.content);
-        this.view.dispatch(tr.setSelection(Selection.atStart(tr.doc)));
+        this.view.dispatch(tr.setSelection(Selection.atStart(tr.doc)).setMeta(anyLength, true));
       }
       this.view.focus();
     }
@@ -290,28 +297,28 @@ export class Editor {
   }
 
   getText(): string {
-    const { doc } = this.view.state;
+    const { doc } = this;
     return doc.textBetween(0, doc.content.size, "\n");
   }
 
   isEmpty(): boolean {
-    return isEmptyDocument(this.view.state.doc);
+    return isEmptyDocument(this.doc);
   }
 
   focus(): void {
     this.view.focus();
   }
 
-  /** Runs a command. Returns false if it does not apply here. */
+  /** Runs a command. Returns false if it does not apply here, and in the source view, where the text is hidden. */
   run(name: string, args?: unknown): boolean {
     const command = this.command(name)(args);
-    return !this.readOnly && command(this.view.state, this.view.dispatch, this.view);
+    return !this.readOnly && !this.source && command(this.view.state, this.view.dispatch, this.view);
   }
 
   /** Whether a command would apply, without changing anything. */
   can(name: string, args?: unknown): boolean {
     const command = this.command(name)(args);
-    return !this.readOnly && command(this.view.state);
+    return !this.readOnly && !this.source && command(this.view.state);
   }
 
   /** Whether all selected text has a mark, or the next typed text will have it. */
@@ -417,7 +424,7 @@ export class Editor {
 
   /** The number of words and characters. */
   getStats(): TextStats {
-    return countText(this.view.state.doc);
+    return countText(this.doc);
   }
 
   /** Calls `listener` after every change of content, selection or mode. Returns an unsubscribe function. */

@@ -1,5 +1,6 @@
 import { Plugin, PluginKey, TextSelection, type EditorState } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
+import { inertDocument } from "./inert";
 import { insertBlock } from "./insert";
 import { safeImageUrl } from "./safe";
 
@@ -79,7 +80,7 @@ function finish(view: EditorView, id: number, attrs: { src: string; alt: string 
 }
 
 const hasText = (html: string) =>
-  !!new window.DOMParser().parseFromString(html, "text/html").body.textContent!.trim();
+  !!inertDocument(html).body.textContent!.trim();
 
 export function uploadsPlugin(options: UploadOptions): Plugin<Upload[]> {
   return new Plugin<Upload[]>({

@@ -1,5 +1,5 @@
 import type { Editor } from "../core/editor";
-import type { MentionItem } from "../extensions/mention";
+import { oneLine, type MentionItem } from "../extensions/mention";
 import { icons } from "./icons.generated";
 import { suggestPlugin, type SuggestItem } from "./suggest";
 
@@ -57,7 +57,7 @@ export function mentionMenu(editor: Editor, search: (query: string) => MentionIt
       return (Array.isArray(found) ? found : [])
         .filter((item) => typeof item?.id === "string" && typeof item.label === "string")
         .slice(0, 50)
-        .map(({ id, label }) => ({ id, label }));
+        .map(({ id, label }) => ({ id, label: oneLine(label) }));
     },
     pick(view, item, from, to) {
       const { schema } = view.state;

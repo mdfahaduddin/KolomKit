@@ -1,6 +1,7 @@
 import { DOMParser as ModelParser, DOMSerializer, Fragment, Slice, type Node, type Schema } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
 import { fixTables } from "prosemirror-tables";
+import { inertDocument } from "./inert";
 import { doubleLastBreaks, tidy } from "./tidy";
 
 const ignored = ["script", "style", "title", "meta", "template", "noscript", "textarea", "select", "svg"];
@@ -75,8 +76,7 @@ const writeSpaces = (doc: Node) =>
 
 /** Parses in an inert document, so scripts and event attributes never run. */
 export function parseHTML(html: string, schema: Schema): Node {
-  const inert = new window.DOMParser().parseFromString(html, "text/html");
-  const doc = readSpaces(modelParser(schema).parse(inert.body));
+  const doc = readSpaces(modelParser(schema).parse(inertDocument(html).body));
   // Repairs what is left to repair in tables now, not with the first edit, as if the user had done it.
   return fixTables(EditorState.create({ doc }))?.doc ?? doc;
 }

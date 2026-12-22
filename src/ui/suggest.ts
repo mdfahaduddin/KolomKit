@@ -28,13 +28,14 @@ export function suggestPlugin<T extends SuggestItem>(options: SuggestOptions<T>)
   const escaped = options.char.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
   const trigger = new RegExp(`(?:^|\\s)${escaped}([^\\s${escaped}]{0,40})$`);
   const id = `kf-suggest-${++count}`;
-  let open: { from: number; to: number; query: string; items: T[]; index: number } | null = null;
+  let open: { from: number; query: string; items: T[]; index: number } | null = null;
   let dismissed: number | null = null;
   let request = 0;
   let list: HTMLElement | null = null;
   let editorView: EditorView;
 
   const close = () => {
+    request++; // an answer still on its way must not open the list again
     open = null;
     list?.remove();
     list = null;
@@ -43,7 +44,9 @@ export function suggestPlugin<T extends SuggestItem>(options: SuggestOptions<T>)
 
   const choose = (item: T) => {
     if (!open) return;
-    const { from, to } = open;
+    // Up to the cursor: more may have been typed since these items were asked for.
+    const { from } = open;
+    const to = editorView.state.selection.from;
     close();
     options.pick(editorView, item, from, to);
   };
@@ -98,7 +101,7 @@ export function suggestPlugin<T extends SuggestItem>(options: SuggestOptions<T>)
     const asked = ++request;
     const show = (items: T[]) => {
       if (asked !== request) return;
-      open = { from, to: $from.pos, query, items, index: 0 };
+      open = { from, query, items, index: 0 };
       render();
     };
     const items = options.items(query);

@@ -20,20 +20,29 @@ const countCharacters = (text: string) => {
   return count;
 };
 
+const counted = new WeakMap<Node, TextStats>();
+
 export function countText(doc: Node): TextStats {
+  const known = counted.get(doc); // moving the cursor does not change the document
+  if (known) return known;
   const characters = countCharacters(doc.textBetween(0, doc.content.size, ""));
   const text = doc.textBetween(0, doc.content.size, " ", " ");
   let count = 0;
   if (words) for (const segment of words.segment(text)) count += segment.isWordLike ? 1 : 0;
   else count = text.split(/\s+/).filter(Boolean).length;
-  return { words: count, characters };
+  const stats = { words: count, characters };
+  counted.set(doc, stats);
+  return stats;
 }
+
+/** Set on a transaction that brings content back from the source view, so that nobody loses their work. */
+export const anyLength = "kf-any-length";
 
 /** Stops changes that would make the text longer than `max` characters. Content loaded with `setHTML` is kept. */
 export function maxLengthPlugin(max: number): Plugin {
   return new Plugin({
     filterTransaction(tr, state) {
-      if (!tr.docChanged) return true;
+      if (!tr.docChanged || tr.getMeta(anyLength)) return true;
       const after = countText(tr.doc).characters;
       return after <= max || after <= countText(state.doc).characters;
     },

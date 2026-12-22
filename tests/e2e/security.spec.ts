@@ -43,3 +43,26 @@ test("a pasted table whose merged cells would cover millions of places is quick"
   });
   expect(took).toBeLessThan(3000);
 });
+
+// Each of these once hid document.body or a method, or sent the reader round in circles for ever.
+for (const [name, markup] of Object.entries({
+  body: '<img name="body" src="/x.png"><p>text</p>',
+  method: '<img name="createElement" src="/x.png"><p>text</p><font color="red">a</font>',
+  circle: '<input form="f" name="nextSibling"><form id="f"><p>a</p></form><p>text</p>',
+  attributes: '<form style="color: red"><input name="style"><input name="matches"><p>text</p></form>',
+}))
+  test(`names in HTML cannot break the editor: ${name}`, async ({ page }) => {
+    await open(page, "toolbar", markup);
+    await expect(html(page)).toContainText("text");
+    await expect(content(page)).toContainText("text");
+    await open(page, "toolbar", "");
+    await content(page).click();
+    await content(page).evaluate((element, markup) => {
+      const data = new DataTransfer();
+      data.setData("text/html", markup);
+      const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+      Object.defineProperty(event, "clipboardData", { value: data });
+      element.dispatchEvent(event);
+    }, markup);
+    await expect(html(page)).toContainText("text");
+  });

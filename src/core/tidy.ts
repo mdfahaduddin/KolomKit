@@ -201,6 +201,10 @@ function tidyTables(dom: ParentNode, document: Document): void {
       table.before(text);
     }
     table.caption?.remove();
+    if (![...table.rows].some((row) => row.cells.length)) {
+      table.remove();
+      continue;
+    }
     tidyBackgrounds(table);
     for (const row of table.rows) for (const cell of row.cells) tidyCell(cell, document);
 

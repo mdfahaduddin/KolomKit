@@ -1,4 +1,5 @@
 import { parseColor } from "../core/color";
+import { disarm } from "../core/inert";
 import { toPixels } from "../core/tidy";
 import { rebuildWordLists } from "./word-lists";
 
@@ -131,12 +132,13 @@ function unwrapSingleCell(document: Document): void {
 
 /**
  * Turns HTML from Word, Excel, Google Docs and web pages into plain HTML with the formatting this editor supports.
- * Returns null for a copy from this editor, which needs none of this.
+ * A copy from this editor is `own` and needs none of this.
  */
-export function cleanPastedHTML(html: string): string | null {
+export function cleanPastedHTML(html: string): { html: string; own: boolean } {
   const inert = document.implementation.createHTMLDocument("");
   inert.documentElement.innerHTML = html;
-  if (inert.querySelector("[data-pm-slice]")) return null;
+  disarm(inert);
+  if (inert.querySelector("[data-pm-slice]")) return { html: inert.body.innerHTML, own: true };
 
   const isSheet = /office:excel|Excel\.Sheet|google-sheets|data-sheets/i.test(html);
   // First, because it reads Word's own properties, which browsers drop from a style once it changes.
@@ -149,5 +151,5 @@ export function cleanPastedHTML(html: string): string | null {
   cleanGoogleDocs(inert);
   markChecklists(inert);
   if (isSheet) unwrapSingleCell(inert);
-  return inert.body.innerHTML;
+  return { html: inert.body.innerHTML, own: false };
 }

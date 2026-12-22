@@ -26,8 +26,8 @@ export function paste(): Extension {
             // A copy from this editor carries its surrounding nodes in data-pm-slice. Any page can write that, but
             // ProseMirror skips nodes whose attributes the schema refuses, and every attribute is checked there.
             const clean = cleanPastedHTML(html);
-            own = clean === null;
-            return clean ?? html;
+            own = clean.own;
+            return clean.html;
           },
           transformPasted: (slice, view, plain) =>
             keepFirstSettings(plain || own ? slice : readSpacesIn(slice), view),
