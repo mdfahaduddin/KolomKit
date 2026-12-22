@@ -512,8 +512,7 @@ html.kf-fullscreen-page {
   grid-template-columns: auto 1fr;
   gap: 6px 14px;
   margin: 0;
-  max-height: 60vh;
-  overflow: auto;
+  outline: none; /* it has the focus only so that keys scroll the popup */
 }
 .kf .kf-shortcuts dd {
   margin: 0;

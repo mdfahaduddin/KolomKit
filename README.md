@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mdfahaduddin/KFTextEditor/main/assets/logo.png" alt="KFEditor" width="480">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mdfahaduddin/KFTextEditor/main/assets/logo-dark.png">
+    <img src="https://raw.githubusercontent.com/mdfahaduddin/KFTextEditor/main/assets/logo-light.png" alt="KFEditor" width="480">
+  </picture>
 </p>
 
 # KFEditor
@@ -11,6 +14,9 @@ A free rich text editor for React and Next.js. MIT licensed: no paid tier, licen
 - YouTube and Vimeo videos
 - Tables: merge and split cells, header rows, column widths, cell colours
 - Clean pasting from Word, Excel, Google Docs and web pages
+- Find and replace, word count, character limit, full screen, print and an HTML source view
+- "/" menu, @mentions, emoji, special characters and typing shortcuts such as `**bold**`
+- Right-to-left text
 - Follows your app's theme, light, dark or custom, with no setup
 - Menus work inside modal dialogs
 - Plain HTML in and out
