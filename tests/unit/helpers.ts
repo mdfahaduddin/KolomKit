@@ -1,11 +1,16 @@
 import { AllSelection, TextSelection } from "prosemirror-state";
 import { Editor, type EditorOptions } from "../../src/core/editor";
 
+const made: Editor[] = [];
+// An editor left open can still have a timer that runs after the page of the test file is gone, which fails the run.
+afterAll(() => made.splice(0).forEach((editor) => editor.destroy()));
+
 export function make(options: Partial<EditorOptions> = {}) {
   const element = document.createElement("div");
   document.body.append(element);
   const calls: string[] = [];
   const editor = new Editor({ element, onChange: (html) => calls.push(html), ...options });
+  made.push(editor);
   return { editor, element, calls };
 }
 

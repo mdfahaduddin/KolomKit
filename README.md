@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mdfahaduddin/KFTextEditor/main/assets/logo-dark.png">
-    <img src="https://raw.githubusercontent.com/mdfahaduddin/KFTextEditor/main/assets/logo-light.png" alt="KFEditor" width="480">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mdfahaduddin/KFEditor/main/assets/logo-dark.png">
+    <img src="https://raw.githubusercontent.com/mdfahaduddin/KFEditor/main/assets/logo-light.png" alt="KFEditor" width="480">
   </picture>
 </p>
 
