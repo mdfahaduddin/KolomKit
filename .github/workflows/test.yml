@@ -24,7 +24,9 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
+      - run: set -o pipefail; npm test 2>&1 | tee unit.log
+      - if: failure()
+        run: node scripts/ci-log.mjs unit.log "Unit tests"
       - run: npm run build
       - run: npm run size
       - run: npm run test:package
@@ -57,6 +59,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm install --no-save --legacy-peer-deps react@18 react-dom@18
-      - run: npm test
+      - run: set -o pipefail; npm test 2>&1 | tee unit.log
+      - if: failure()
+        run: node scripts/ci-log.mjs unit.log "Unit tests with React 18"
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e -- --project=chromium
