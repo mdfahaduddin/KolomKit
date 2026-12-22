@@ -15,6 +15,7 @@ import { search } from "./search";
 import { source } from "./source";
 import { tables } from "./tables";
 import { textStyle } from "./text-style";
+import { typing } from "./typing";
 import { video } from "./video";
 
 /**
@@ -24,6 +25,6 @@ import { video } from "./video";
 export function defaultExtensions(): Extension[] {
   return [
     base(), history(), lists(), checklist(), blocks(), indent(), link(), marks(), textStyle(), image(), video(),
-    tables(), paste(), search(), source(), fullscreen(), characters(),
+    tables(), paste(), search(), source(), fullscreen(), characters(), typing(),
   ];
 }

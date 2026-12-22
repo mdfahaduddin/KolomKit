@@ -105,3 +105,13 @@ test("Enter keeps the paragraph settings, and leaves a heading", () => {
     '<p style="text-align: center;">a</p><p style="text-align: center;"></p>');
   expect(press("<h1>a</h1>")).toBe("<h1>a</h1><p></p>");
 });
+
+test("setDirection makes blocks right to left, and null removes it", () => {
+  const { editor } = make({ content: "<p>a</p><h2>b</h2>" });
+  selectAll(editor);
+  expect(editor.run("setDirection", "rtl")).toBe(true);
+  expect(editor.getHTML()).toBe('<p dir="rtl">a</p><h2 dir="rtl">b</h2>');
+  expect(editor.run("setDirection", "up")).toBe(false);
+  editor.run("setDirection", null);
+  expect(editor.getHTML()).toBe("<p>a</p><h2>b</h2>");
+});

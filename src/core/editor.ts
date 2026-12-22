@@ -49,6 +49,8 @@ export interface EditorOptions {
    * colour stays readable on highlights and cell colours either way, and the saved HTML never changes.
    */
   adaptColors?: boolean;
+  /** Turns **bold**, *italic*, `code`, ~~strike~~, ... and (c) into formatting and symbols as you type, and typed web addresses into links. On by default. */
+  autoFormat?: boolean;
   /** Shows the number of words and characters below the text. */
   wordCount?: boolean;
   /** The most characters people can type or paste. Longer content you load is kept. */
@@ -102,7 +104,8 @@ export class Editor {
   private source: HTMLTextAreaElement | null = null;
 
   constructor(private readonly options: EditorOptions) {
-    const combined = combineExtensions([...defaultExtensions(), ...(options.extensions ?? [])]);
+    const builtIn = defaultExtensions().filter((e) => options.autoFormat !== false || e.name !== "typing");
+    const combined = combineExtensions([...builtIn, ...(options.extensions ?? [])]);
     this.schema = combined.schema;
     this.commands = combined.commands;
     this.placeholder = options.placeholder ?? "";

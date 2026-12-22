@@ -48,6 +48,7 @@ In the Next.js Pages Router, import `kfeditor/styles.css` in `pages/_app.tsx`.
 | `minHeight`, `maxHeight` | A number means px. Content scrolls past the maximum. |
 | `theme` | `"auto"` (default), `"light"` or `"dark"` |
 | `adaptColors` | `false` (default) shows text colours exactly as chosen. `true` shows chosen colours that are hard to read on the background, such as black text from Word in dark mode, in a readable shade. The saved HTML keeps the chosen colour either way. |
+| `autoFormat` | `true` (default) turns `**bold**`, `*italic*`, `` `code` ``, `~~strike~~`, `...`, `--`, `(c)` and `->` into formatting and symbols as you type, and a typed web address into a link. Backspace right after undoes it. |
 | `wordCount` | Shows the number of words and characters below the text |
 | `maxLength` | The most characters people can type or paste. Content you load can be longer, and people can still shorten it. Check the length on the server too. |
 | `labels` | Replaces interface text, for example `{ bold: "মোটা" }`. Keys: `defaultLabels`. |
@@ -55,7 +56,7 @@ In the Next.js Pages Router, import `kfeditor/styles.css` in `pages/_app.tsx`.
 | `onImageUpload` | Stores an image file. See [Images](#images). |
 | `onError` | Failed uploads |
 
-`toolbar`, `labels`, `extensions`, `autoFocus`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once. To change them later, give the component a new `key`.
+`toolbar`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once. To change them later, give the component a new `key`.
 
 A `ref` has `getHTML()`, `setHTML(html)`, `getText()`, `isEmpty()`, `getStats()` (words and characters), `focus()` and `run(command, args)`. See [Commands](#commands).
 
@@ -65,10 +66,10 @@ All buttons, in their normal order:
 
 - `undo`, `redo`, `blockType`, `fontFamily`, `fontSize`
 - `bold`, `italic`, `underline`, `strike`, `textColor`, `highlight`, `clearFormatting`
-- `align`, `lineHeight`, `bulletList`, `orderedList`, `checklist`, `outdent`, `indent`
+- `align`, `lineHeight`, `direction`, `bulletList`, `orderedList`, `checklist`, `outdent`, `indent`
 - `link`, `image`, `video`, `table`, `specialCharacters`, `blockquote`, `codeBlock`, `horizontalRule`
 - `code`, `subscript`, `superscript`
-- `findReplace`, `sourceView`, `fullscreen`
+- `findReplace`, `sourceView`, `print`, `fullscreen`
 
 `sourceView` shows the HTML for editing. When you go back, the HTML is cleaned the same way as loaded HTML, so scripts and unknown tags are removed. `specialCharacters` has symbols, currency signs such as ৳, arrows, maths, Bangla digits and emoji.
 
@@ -127,6 +128,7 @@ Run these with `run(command, args)` on the `ref`. They return `false` if they do
 | `setHeading` | `1` to `6` |
 | `setTextColor`, `setHighlight`, `setFontFamily`, `setFontSize` | A CSS value, or `null` to remove it |
 | `setAlign`, `setLineHeight` | `"center"`, `"1.5"` and so on, or `null` |
+| `setDirection` | `"ltr"`, `"rtl"` or `null` |
 
 Links, images, videos and tables:
 

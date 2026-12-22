@@ -27,8 +27,8 @@ export interface ToolbarItem {
 /** "|" starts a new group. */
 export const defaultToolbar =
   ("undo redo | blockType | fontFamily fontSize | bold italic underline strike textColor highlight clearFormatting | " +
-    "align lineHeight | bulletList orderedList checklist outdent indent | link image video table specialCharacters blockquote codeBlock horizontalRule | " +
-    "code subscript superscript | findReplace sourceView fullscreen").split(" ");
+    "align lineHeight direction | bulletList orderedList checklist outdent indent | link image video table specialCharacters blockquote codeBlock horizontalRule | " +
+    "code subscript superscript | findReplace sourceView print fullscreen").split(" ");
 
 /** A toolbar button for a command that takes no arguments. */
 export const commandItem = (

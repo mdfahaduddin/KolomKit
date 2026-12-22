@@ -106,9 +106,10 @@ const blockTypeItem: ToolbarItem = {
 };
 
 const settingItem = (
-  name: "align" | "lineHeight",
+  name: "align" | "lineHeight" | "direction",
   command: string,
   items: (editor: Editor) => ListItem[],
+  attr: string = name,
 ): ToolbarItem => ({
   name,
   icon: icons[name],
@@ -117,7 +118,7 @@ const settingItem = (
     listPicker({
       label: editor.label(name),
       items: [{ label: editor.label("default"), value: null }, ...items(editor)],
-      current: editor.blockValue(name) as string | null,
+      current: editor.blockValue(attr) as string | null,
       onPick: (value) => {
         close();
         editor.focus();
@@ -175,6 +176,10 @@ export function blocks(): Extension {
       settingItem("align", "setAlign", (editor) =>
         alignments.map((value) => ({ label: editor.label(value), value, icon: alignIcons[value] }))),
       settingItem("lineHeight", "setLineHeight", () => lineHeights.map((value) => ({ label: value, value }))),
+      settingItem("direction", "setDirection", (editor) => [
+        { label: editor.label("ltr"), value: "ltr", icon: icons.direction },
+        { label: editor.label("rtl"), value: "rtl", icon: icons.directionRtl },
+      ], "dir"),
     ],
 
     commands: ({ schema }) => {
@@ -195,6 +200,7 @@ export function blocks(): Extension {
         },
         setAlign: choice("align", alignments),
         setLineHeight: choice("lineHeight", lineHeights),
+        setDirection: choice("dir", ["ltr", "rtl"]),
       };
     },
 

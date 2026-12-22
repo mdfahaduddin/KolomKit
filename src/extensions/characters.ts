@@ -2,6 +2,7 @@ import type { Extension } from "../core/extension";
 import type { Editor } from "../core/editor";
 import { el, moveFocus } from "../ui/dom";
 import { icons } from "../ui/icons.generated";
+import { printHTML } from "../ui/print";
 
 /** Characters by group. The keys are label keys. */
 export const characterGroups: Record<string, string> = {
@@ -63,6 +64,13 @@ export function characters(): Extension {
       },
     }),
     toolbar: [
+      {
+        name: "print",
+        icon: icons.print,
+        readOnly: true,
+        inSourceView: true,
+        run: (editor) => printHTML(editor.getHTML(), document.title),
+      },
       {
         name: "specialCharacters",
         icon: icons.specialCharacters,

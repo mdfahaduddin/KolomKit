@@ -105,4 +105,8 @@ export const defaultLabels: Record<string, string> = {
   charMath: "Math",
   charBangla: "Bangla",
   charEmoji: "Emoji",
+  direction: "Text direction",
+  ltr: "Left to right",
+  rtl: "Right to left",
+  print: "Print",
 };
