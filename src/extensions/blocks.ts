@@ -6,6 +6,7 @@ import type { Attrs, NodeType, Schema } from "prosemirror-model";
 import { TextSelection, type Command, type Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import { alignments, blockAttrs, lineHeights } from "../core/block-attrs";
+import { oneOf } from "../core/safe";
 import type { Editor } from "../core/editor";
 import type { Extension, ExtensionCommand } from "../core/extension";
 import { textAfter } from "../core/insert";
@@ -139,7 +140,7 @@ export function blocks(): Extension {
     name: "blocks",
     nodes: {
       heading: {
-        attrs: { ...blockAttrs.attrs, level: { default: 1 } },
+        attrs: { ...blockAttrs.attrs, level: { default: 1, validate: oneOf(levels, "heading level") } },
         content: "inline*",
         group: "block",
         defining: true,
@@ -147,7 +148,7 @@ export function blocks(): Extension {
           tag: `h${level}`,
           getAttrs: (dom) => ({ ...blockAttrs.parse(dom), level }),
         })),
-        toDOM: (node) => [`h${node.attrs.level}`, blockAttrs.render(node), 0],
+        toDOM: (node) => [`h${levels.includes(node.attrs.level) ? node.attrs.level : 1}`, blockAttrs.render(node), 0],
       },
       blockquote: {
         content: "block+",

@@ -1,0 +1,64 @@
+import { make } from "./helpers";
+
+type Editor = ReturnType<typeof make>["editor"];
+const paste = (editor: Editor, html: string) => editor.view.pasteHTML(html, new Event("paste") as ClipboardEvent);
+/** Every tag and attribute in the saved HTML, and the editor's own DOM, must be one the editor writes. */
+const tags = (html: string) => {
+  const box = document.createElement("div");
+  box.innerHTML = html;
+  return [...box.querySelectorAll("*")].map((e) => e.tagName.toLowerCase());
+};
+
+describe("a pasted ProseMirror context cannot create unsafe nodes", () => {
+  test("a heading level that names a script element", () => {
+    const { editor } = make();
+    paste(editor, `<span data-pm-slice='0 0 ["heading",{"level":"ttp://www.w3.org/1999/xhtml script"}]'>alert(1)</span>`);
+    expect(editor.getHTML()).not.toMatch(/script/i);
+    expect(editor.view.dom.querySelector("script")).toBeNull();
+  });
+
+  test("block settings with CSS in them", () => {
+    const { editor } = make();
+    paste(editor,
+      `<span data-pm-slice='0 0 ["paragraph",{"align":"left; position: fixed; inset: 0","lineHeight":"1; background: url(//x)","indent":"1; x: y","dir":"rtl\\" onclick=\\"x"}]'>hello</span>`);
+    expect(editor.getHTML()).not.toMatch(/position|url|onclick|x: y/);
+  });
+
+  test("own copies still paste as before", () => {
+    const { editor } = make({ content: "<ul><li><p>a</p></li></ul>" });
+    paste(editor, `<ul data-pm-slice="3 3 []"><li><p>b</p></li></ul>`);
+    expect(tags(editor.getHTML())).toEqual(["ul", "li", "p"]);
+  });
+});
+
+test.each([
+  ["heading", { level: "x" }],
+  ["heading", { level: 9 }],
+  ["paragraph", { align: "left; color: red" }],
+  ["paragraph", { lineHeight: "9" }],
+  ["paragraph", { indent: 99 }],
+  ["paragraph", { dir: "auto" }],
+  ["image", { src: "javascript:alert(1)" }],
+  ["image", { src: "/a.png", width: "1; position: fixed" }],
+  ["image", { src: "/a.png", align: "center; x: y" }],
+  ["video", { src: "https://evil.example/embed" }],
+  ["table_cell", { background: "red; position: fixed" }],
+  ["mention", { id: 1, label: "a" }],
+])("%s refuses unsafe attributes %j", (type, attrs) => {
+  const { editor } = make();
+  expect(() => editor.schema.nodes[type].create(attrs)).toThrow();
+});
+
+test("links refuse unsafe addresses", () => {
+  const { editor } = make();
+  expect(() => editor.schema.marks.link.create({ href: "javascript:alert(1)" })).toThrow();
+});
+
+test.each([
+  `<span data-pm-slice='0 0 ["heading",{"level":2}]'>x</span>`,
+  `<span data-pm-slice="0 0 [&quot;heading&quot;,{&quot;level&quot;:2}]">x</span>`,
+])("the context of a pasted copy is not used: %s", (html) => {
+  const { editor } = make();
+  paste(editor, html);
+  expect(editor.getHTML()).toBe("<p>x</p>");
+});

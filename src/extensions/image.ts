@@ -4,7 +4,7 @@ import type { EditorView, NodeView } from "prosemirror-view";
 import { alignments } from "../core/block-attrs";
 import type { Extension, ExtensionCommand } from "../core/extension";
 import { addText, insertBlock } from "../core/insert";
-import { safeImageUrl, safeImageWidth } from "../core/safe";
+import { allow, oneOf, safeImageUrl, safeImageWidth } from "../core/safe";
 import { selectedNode } from "../core/selection";
 import { imageDialog } from "../ui/media-dialogs";
 import { commandItem } from "../ui/toolbar";
@@ -162,11 +162,11 @@ export function image(): Extension {
     nodes: {
       image: {
         attrs: {
-          src: { validate: "string" },
+          src: { validate: allow((v) => typeof v === "string" && safeImageUrl(v) !== null, "image address") },
           alt: { default: "", validate: "string" },
           caption: { default: "", validate: "string" },
-          width: { default: null, validate: "string|null" },
-          align: { default: null, validate: "string|null" },
+          width: { default: null, validate: allow((v) => v === null || (typeof v === "string" && safeImageWidth(v) === v), "image width") },
+          align: { default: null, validate: oneOf(alignments, "alignment") },
         },
         group: "block",
         draggable: true,

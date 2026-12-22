@@ -87,3 +87,16 @@ export function videoEmbedUrl(link: string): string | null {
   }
   return null;
 }
+
+/**
+ * A schema attribute check. Nodes are also made from attributes the editor did not parse, such as the context
+ * of a pasted ProseMirror copy, so every attribute that reaches the HTML must be checked here too.
+ */
+export const allow =
+  (ok: (value: unknown) => boolean, what: string) =>
+  (value: unknown): void => {
+    if (!ok(value)) throw new RangeError(`Invalid ${what}: ${String(value).slice(0, 50)}`);
+  };
+
+/** Null, or one of `values`. */
+export const oneOf = (values: readonly unknown[], what: string) => allow((v) => v === null || values.includes(v), what);

@@ -1,7 +1,7 @@
 import { TextSelection } from "prosemirror-state";
 import type { Extension, ExtensionCommand } from "../core/extension";
 import { insertBlock } from "../core/insert";
-import { videoEmbedUrl } from "../core/safe";
+import { allow, videoEmbedUrl } from "../core/safe";
 import { selectedNode } from "../core/selection";
 import { videoDialog } from "../ui/media-dialogs";
 import { commandItem } from "../ui/toolbar";
@@ -34,7 +34,7 @@ export function video(): Extension {
     name: "video",
     nodes: {
       video: {
-        attrs: { src: { validate: "string" } },
+        attrs: { src: { validate: allow((v) => typeof v === "string" && videoEmbedUrl(v) === v, "video address") } },
         group: "block",
         draggable: true,
         parseDOM: [

@@ -1,7 +1,7 @@
 import type { Mark, Node } from "prosemirror-model";
 import { Plugin, type Command, type EditorState } from "prosemirror-state";
 import type { Extension, ExtensionCommand } from "../core/extension";
-import { safeLinkUrl } from "../core/safe";
+import { allow, safeLinkUrl } from "../core/safe";
 import { textSelection } from "../core/selection";
 import { linkDialog } from "../ui/link-dialog";
 import { commandItem } from "../ui/toolbar";
@@ -78,7 +78,7 @@ export function link(): Extension {
     name: "link",
     marks: {
       link: {
-        attrs: { href: { validate: "string" }, newTab: { default: false, validate: "boolean" } },
+        attrs: { href: { validate: allow((v) => typeof v === "string" && safeLinkUrl(v) !== null, "link address") }, newTab: { default: false, validate: "boolean" } },
         inclusive: false,
         parseDOM: [
           {

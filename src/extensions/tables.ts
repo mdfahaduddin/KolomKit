@@ -6,7 +6,7 @@ import {
 } from "prosemirror-tables";
 import type { Extension, ExtensionCommand } from "../core/extension";
 import { insertBlock } from "../core/insert";
-import { asLoaded, safeColor } from "../core/safe";
+import { allow, asLoaded, safeColor } from "../core/safe";
 import { inTable, onTable } from "../core/table-selection";
 import { tablePopup } from "../ui/table-popup";
 import { commandItem } from "../ui/toolbar";
@@ -120,7 +120,7 @@ export function tables(): Extension {
     cellAttributes: {
       background: {
         default: null,
-        validate: "string|null",
+        validate: allow((v) => v === null || (typeof v === "string" && safeColor(v) === v), "cell colour"),
         getFromDOM: (dom) => safeColor(dom.getAttribute("bgcolor") ?? ""),
       },
     },
