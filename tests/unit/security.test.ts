@@ -62,3 +62,20 @@ test.each([
   paste(editor, html);
   expect(editor.getHTML()).toBe("<p>x</p>");
 });
+
+test.each([
+  `<table><tr><td bgcolor="rgb(${"1".repeat(40000)}!">a</td></tr></table>`,
+  `<table><colgroup><col width="${"1".repeat(40000)}x"></colgroup><tr><td>a</td></tr></table>`,
+  `<table><tr><td width="${"1".repeat(40000)}x">a</td></tr></table>`,
+])("long attribute values load quickly", (html) => {
+  const start = performance.now();
+  make({ content: html.repeat(5) });
+  expect(performance.now() - start).toBeLessThan(1000);
+});
+
+test("a very long Word list marker is read quickly", async () => {
+  const { readMarker } = await import("../../src/paste/list-marker");
+  const start = performance.now();
+  expect(readMarker("a" + ".".repeat(40000) + "!")).toEqual({ kind: "text" });
+  expect(performance.now() - start).toBeLessThan(100);
+});

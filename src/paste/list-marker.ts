@@ -30,6 +30,7 @@ function readRoman(text: string): number | null {
 }
 
 export function readMarker(text: string): Marker {
+  if (text.length > 20) return { kind: "text" }; // no list marker is longer
   if (!/[\p{L}\p{N}]/u.test(text) || bulletLetters.test(text)) return { kind: "bullet" };
   const label = /^[([]?([\p{L}\p{N}\p{M}.]+?)[.)\]:।\-–]*$/u.exec(text)?.[1];
   const number = label && /^(?:\p{Nd}+\.)*(\p{Nd}+)$/u.exec(label)?.[1];

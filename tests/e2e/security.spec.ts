@@ -24,3 +24,20 @@ for (const kind of ["paste", "drop"] as const)
     expect(await html(page).textContent()).not.toMatch(/<script/i);
     await expect(content(page).locator("script")).toHaveCount(0);
   });
+
+test("a pasted table whose merged cells would cover millions of places is quick", async ({ page }) => {
+  await open(page, "toolbar", "<p>start</p>");
+  await content(page).click();
+  const took = await content(page).evaluate((element) => {
+    const cells = `<td colspan="100" rowspan="999999">a</td>`.repeat(20);
+    const data = new DataTransfer();
+    data.setData("text/html", `<table><tr>${cells}</tr>${"<tr></tr>".repeat(40000)}</table>`);
+    data.setData("text/plain", "a");
+    const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "clipboardData", { value: data });
+    const start = performance.now();
+    element.dispatchEvent(event);
+    return performance.now() - start;
+  });
+  expect(took).toBeLessThan(3000);
+});

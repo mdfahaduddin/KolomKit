@@ -119,7 +119,9 @@ const unitSizes: Record<string, number> = { px: 1, "": 1, pt: 4 / 3, pc: 16, in:
 
 /** A length in whole pixels, or 0 if it depends on something else, like a percentage. */
 export function toPixels(length: string): number {
-  const [, number, unit] = /^(\d*\.?\d+)(px|pt|pc|in|cm|mm|)$/.exec(length.trim()) ?? [];
+  // Short, and a pattern without overlapping parts, so a long value cannot take long to check.
+  if (length.length > 30) return 0;
+  const [, number, unit] = /^(\d+(?:\.\d+)?|\.\d+)(px|pt|pc|in|cm|mm|)$/.exec(length.trim()) ?? [];
   return number ? Math.round(Number(number) * unitSizes[unit]) : 0;
 }
 const pixels = (element: HTMLElement) => toPixels(element.style.width || element.getAttribute("width") || "");
@@ -132,6 +134,8 @@ const columnWidths = (table: HTMLTableElement): number[] =>
 /** How many missing cells one document can get. Without a limit, a few crooked rows could freeze the page. */
 const mostPadding = 20_000;
 const mostColumns = 2000;
+/** Places in one table, including those merged cells cover, so that a few huge rowspans cannot freeze the page. */
+const mostPlaces = 100_000;
 
 /**
  * Makes every row equally long and every merged cell fit, the way browsers show the table. Returns the number
@@ -161,7 +165,7 @@ function evenOut(table: HTMLTableElement, document: Document, allowed: number): 
     for (let at = 0; at < covered.length; at++) covered[at] ??= 0;
     ends.push(covered.flatMap((left, at) => (left ? [at] : [])));
     covered.forEach((left, at) => (covered[at] = Math.max(left - 1, 0)));
-    if (covered.length > mostColumns) return null;
+    if (covered.length > mostColumns || (i + 1) * covered.length > mostPlaces) return null;
   }
   const width = covered.length;
   const padding = ends.reduce((sum, taken) => sum + width - taken.length, 0);

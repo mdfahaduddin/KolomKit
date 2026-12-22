@@ -21,6 +21,7 @@ export const safeImageUrl = (url: string) => safeUrl(url, ["http", "https"]);
 
 export function safeColor(value: string): string | null {
   const color = value.trim();
+  if (color.length > 100) return null; // no colour is longer, and the pattern below is slow on long text
   if (cssKeywords.test(color) || invisibleColor.test(color)) return null;
   return /^(#[0-9a-f]{3,8}|[a-z]+|(rgb|hsl|hwb|lab|lch|oklab|oklch)a?\([\d\s.,%/+-]*(deg)?[\d\s.,%/+-]*\))$/i.test(color)
     ? color
