@@ -22,6 +22,8 @@ export interface ToolbarItem {
   inSourceView?: boolean;
   /** The current value, for example "Heading 2". */
   text?(editor: Editor): string;
+  /** The current colour, shown as a bar under the icon. Null for none. */
+  color?(editor: Editor): string | null;
 }
 
 /** "|" starts a new group. */
@@ -50,7 +52,7 @@ export function showShortcut(shortcut: string): string {
 
 export class Toolbar {
   readonly dom: HTMLElement;
-  private readonly buttons: { item: ToolbarItem; button: HTMLButtonElement; value: HTMLElement | null }[] = [];
+  private readonly buttons: { item: ToolbarItem; button: HTMLButtonElement; value: HTMLElement | null; bar: HTMLElement | null }[] = [];
   private closePopup: (() => void) | null = null;
   private openItem: string | null = null;
   private readonly stop: () => void;
@@ -112,6 +114,7 @@ export class Toolbar {
     if (item.icon) button.innerHTML = item.icon;
     const value = item.text ? button.appendChild(el("span", { class: "kf-value" })) : null;
     if (!item.icon && !value) button.append(label);
+    const bar = item.color ? button.appendChild(el("span", { class: "kf-color" })) : null;
     if (item.popup) {
       button.setAttribute("aria-haspopup", "dialog");
       button.setAttribute("aria-expanded", "false");
@@ -124,7 +127,7 @@ export class Toolbar {
       this.editor.focus();
       item.run?.(this.editor);
     });
-    this.buttons.push({ item, button, value });
+    this.buttons.push({ item, button, value, bar });
     return button;
   }
 
@@ -149,10 +152,15 @@ export class Toolbar {
 
   private refresh(): void {
     const { editor } = this;
-    for (const { item, button, value } of this.buttons) {
+    for (const { item, button, value, bar } of this.buttons) {
       button.disabled =
         (editor.isReadOnly && !item.readOnly) || (editor.isSourceOpen && !item.inSourceView) || item.isEnabled?.(editor) === false;
       if (item.isActive) button.setAttribute("aria-pressed", String(item.isActive(editor)));
+      if (bar) {
+        const color = item.color!(editor);
+        bar.hidden = color === null;
+        bar.style.backgroundColor = color ?? "";
+      }
       if (value) {
         value.textContent = item.text!(editor);
         button.setAttribute("aria-label", `${editor.label(item.name)}: ${value.textContent}`);

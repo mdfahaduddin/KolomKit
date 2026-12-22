@@ -88,6 +88,7 @@ const listItem = (name: string, command: string, items: ListItem[], show: (value
 const colorItem = (name: "textColor" | "highlight", command: string): ToolbarItem => ({
   name,
   icon: icons[name],
+  color: (editor) => editor.markValue(name),
   isEnabled: (editor) => editor.can(command, null),
   popup: (editor, close) =>
     colorPicker({
