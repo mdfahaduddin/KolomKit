@@ -10,11 +10,11 @@ const cols = 8;
 function sizePicker(editor: Editor, close: () => void): HTMLElement {
   const header = el("input", { type: "checkbox" });
   header.checked = true;
-  const size = el("div", { class: "kf-size", "aria-hidden": "true" }, "1 × 1");
+  const size = el("div", { class: "kolom-size", "aria-hidden": "true" }, "1 × 1");
   const cells = Array.from({ length: rows * cols }, (_, i) => {
     const [row, col] = [Math.floor(i / cols) + 1, (i % cols) + 1];
     const label = `${row} × ${col}`;
-    const cell = el("button", { class: "kf-size-cell", "aria-label": label, tabindex: i ? "-1" : "0" });
+    const cell = el("button", { class: "kolom-size-cell", "aria-label": label, tabindex: i ? "-1" : "0" });
     const show = () => {
       size.textContent = label;
       cells.forEach((other, j) =>
@@ -30,9 +30,9 @@ function sizePicker(editor: Editor, close: () => void): HTMLElement {
     return cell;
   });
   cells[0].dataset.autofocus = "";
-  const grid = el("div", { class: "kf-size-grid", role: "group", "aria-label": editor.label("tableSize") }, ...cells);
+  const grid = el("div", { class: "kolom-size-grid", role: "group", "aria-label": editor.label("tableSize") }, ...cells);
   grid.addEventListener("keydown", (event) => moveFocus(event, cells, cols));
-  return el("div", {}, grid, size, el("div", { class: "kf-row" }, el("label", { class: "kf-check" }, header, editor.label("headerRow"))));
+  return el("div", {}, grid, size, el("div", { class: "kolom-row" }, el("label", { class: "kolom-check" }, header, editor.label("headerRow"))));
 }
 
 const menu = [
@@ -52,11 +52,11 @@ function tableMenu(editor: Editor, close: () => void): HTMLElement {
     editor.focus();
     editor.run(command, args);
   };
-  const box = el("div", { class: "kf-list", role: "menu", "aria-label": editor.label("table") });
+  const box = el("div", { class: "kolom-list", role: "menu", "aria-label": editor.label("table") });
   for (const group of menu) {
-    if (box.childElementCount) box.append(el("div", { class: "kf-line", role: "separator" }));
+    if (box.childElementCount) box.append(el("div", { class: "kolom-line", role: "separator" }));
     for (const name of group) {
-      const item = el("button", { class: "kf-option", role: "menuitem", tabindex: "-1" }, editor.label(name));
+      const item = el("button", { class: "kolom-option", role: "menuitem", tabindex: "-1" }, editor.label(name));
       item.disabled = name !== "cellColor" && !editor.can(name);
       item.addEventListener("click", () => {
         if (name !== "cellColor") return run(name);

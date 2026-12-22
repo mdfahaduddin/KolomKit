@@ -22,7 +22,7 @@ test("a table is picked from the grid, filled with Tab, and grows", async ({ pag
   await content(page).click();
   await button(page, "Table").click();
   await page.getByRole("button", { name: "2 × 2" }).hover();
-  await expect(page.locator(".kf-size-cell[data-on]")).toHaveCount(4);
+  await expect(page.locator(".kolom-size-cell[data-on]")).toHaveCount(4);
   await page.getByRole("button", { name: "2 × 2" }).click();
   for (const text of ["a", "b", "c", "d"]) {
     await page.keyboard.type(text);
@@ -49,7 +49,7 @@ test("cells are selected by dragging, then merged, coloured and split", async ({
   await expect(content(page).locator(".selectedCell")).toHaveCount(2);
   await button(page, "Table").click();
   await page.getByRole("menuitem", { name: "Cell color" }).click();
-  await page.locator(".kf-popup .kf-swatch").nth(3).click();
+  await page.locator(".kolom-popup .kolom-swatch").nth(3).click();
   await expect(content(page).locator("td[style*=background]")).toHaveCount(2);
   await choose(page, "Merge cells");
   await expect(html(page)).toContainText('colspan="2"');
@@ -96,8 +96,8 @@ test("a wide table scrolls inside the editor, not the page", async ({ page }) =>
   const wide = `<table><colgroup>${'<col style="width: 400px;">'.repeat(3)}</colgroup><tbody>${row("a", "b", "c")}</tbody></table>`;
   await open(page, "media", wide);
   const { editor, page: whole } = await page.evaluate(() => ({
-    editor: document.querySelector(".kf-content")!.scrollWidth - document.querySelector(".kf-content")!.clientWidth,
-    page: document.querySelector(".kf")!.scrollWidth - document.querySelector(".kf")!.clientWidth,
+    editor: document.querySelector(".kolom-content")!.scrollWidth - document.querySelector(".kolom-content")!.clientWidth,
+    page: document.querySelector(".kolom")!.scrollWidth - document.querySelector(".kolom")!.clientWidth,
   }));
   expect([editor, whole]).toEqual([0, 0]);
 });
@@ -139,7 +139,7 @@ test("after Ctrl+A on a table alone, the table button colours every cell", async
   await page.keyboard.press("Control+a");
   await button(page, "Table").click();
   await page.getByRole("menuitem", { name: "Cell color" }).click();
-  await page.locator(".kf-popup .kf-swatch").nth(3).click();
+  await page.locator(".kolom-popup .kolom-swatch").nth(3).click();
   await expect(content(page).locator("td[style*=background]")).toHaveCount(4);
 });
 

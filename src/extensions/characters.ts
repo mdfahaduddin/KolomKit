@@ -26,11 +26,11 @@ function charactersPanel(editor: Editor, close: () => void): HTMLElement {
   const groups = Object.keys(characterGroups);
   const select = el("select", { "aria-label": editor.label("specialCharacters") },
     ...groups.map((key) => el("option", { value: key }, editor.label(key))));
-  const grid = el("div", { class: "kf-characters", role: "group" });
+  const grid = el("div", { class: "kolom-characters", role: "group" });
   let buttons: HTMLButtonElement[] = [];
   const show = () => {
     buttons = segments(characterGroups[select.value]).map((char) => {
-      const button = el("button", { class: "kf-character", "aria-label": char, title: char, tabindex: "-1" }, names[char] ?? char);
+      const button = el("button", { class: "kolom-character", "aria-label": char, title: char, tabindex: "-1" }, names[char] ?? char);
       button.addEventListener("click", () => {
         close();
         editor.focus();
@@ -49,7 +49,7 @@ function charactersPanel(editor: Editor, close: () => void): HTMLElement {
   });
   show();
   select.dataset.autofocus = "";
-  return el("div", { class: "kf-dialog kf-characters-panel" }, select, grid);
+  return el("div", { class: "kolom-dialog kolom-characters-panel" }, select, grid);
 }
 
 export function characters(): Extension {

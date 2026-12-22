@@ -5,7 +5,7 @@ import { field, textInput } from "./form";
 import { icons } from "./icons.generated";
 
 const iconButton = (editor: Editor, name: "findNext" | "findPrevious") => {
-  const button = el("button", { class: "kf-button", "aria-label": editor.label(name), title: editor.label(name) });
+  const button = el("button", { class: "kolom-button", "aria-label": editor.label(name), title: editor.label(name) });
   button.innerHTML = icons[name];
   return button;
 };
@@ -19,7 +19,7 @@ export function findPanel(editor: Editor): HTMLElement {
   const find = textInput(selected.length <= 200 ? selected : "", { "data-autofocus": "", spellcheck: "false" });
   const matchCase = el("input", { type: "checkbox" });
   const wholeWord = el("input", { type: "checkbox" });
-  const status = el("div", { class: "kf-find-status", role: "status" });
+  const status = el("div", { class: "kolom-find-status", role: "status" });
   const previous = iconButton(editor, "findPrevious");
   const next = iconButton(editor, "findNext");
 
@@ -49,16 +49,16 @@ export function findPanel(editor: Editor): HTMLElement {
   });
 
   const parts: HTMLElement[] = [
-    el("div", { class: "kf-find" }, field(editor, "find", find), previous, next),
-    el("div", { class: "kf-row" }, el("label", { class: "kf-check" }, matchCase, editor.label("matchCase")),
-      el("label", { class: "kf-check" }, wholeWord, editor.label("wholeWord"))),
+    el("div", { class: "kolom-find" }, field(editor, "find", find), previous, next),
+    el("div", { class: "kolom-row" }, el("label", { class: "kolom-check" }, matchCase, editor.label("matchCase")),
+      el("label", { class: "kolom-check" }, wholeWord, editor.label("wholeWord"))),
     status,
   ];
   const replaceButtons: HTMLButtonElement[] = [];
   if (!editor.isReadOnly) {
     const replaceWith = textInput("", { spellcheck: "false" });
-    const replace = el("button", { class: "kf-text-button" }, editor.label("replace"));
-    const replaceAll = el("button", { class: "kf-text-button kf-primary" }, editor.label("replaceAll"));
+    const replace = el("button", { class: "kolom-text-button" }, editor.label("replace"));
+    const replaceAll = el("button", { class: "kolom-text-button kolom-primary" }, editor.label("replaceAll"));
     replaceButtons.push(replace, replaceAll);
     replace.addEventListener("click", () => editor.run("replace", { text: replaceWith.value }));
     replaceAll.addEventListener("click", () => editor.run("replaceAll", { text: replaceWith.value }));
@@ -67,10 +67,10 @@ export function findPanel(editor: Editor): HTMLElement {
       event.preventDefault();
       editor.run("replace", { text: replaceWith.value });
     });
-    parts.push(field(editor, "replaceWith", replaceWith), el("div", { class: "kf-row" }, replace, replaceAll));
+    parts.push(field(editor, "replaceWith", replaceWith), el("div", { class: "kolom-row" }, replace, replaceAll));
   }
 
-  const panel = el("div", { class: "kf-dialog kf-find-panel" }, ...parts);
+  const panel = el("div", { class: "kolom-dialog kolom-find-panel" }, ...parts);
   const stop = editor.onTransaction(show);
   // Runs when the panel leaves the page, however the popup closed.
   new MutationObserver((_, observer) => {

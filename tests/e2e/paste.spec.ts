@@ -61,7 +61,7 @@ test("Google Docs", async ({ page }) => {
       '<a href="https://example.com/"><span style="font-family: Georgia, serif"><span style="font-size: 18pt">link</span></span></a></p>' +
       "<p></p>" +
       '<ul><li><p dir="ltr">one</p><ul><li><p dir="ltr">two</p></li></ul></li></ul>' +
-      '<ul class="kf-checklist"><li data-checked="true"><p dir="ltr">done</p></li></ul>',
+      '<ul class="kolom-checklist"><li data-checked="true"><p dir="ltr">done</p></li></ul>',
   );
 });
 

@@ -46,16 +46,16 @@ test("read only: run returns false and content is unchanged", () => {
   expect(editor.run("undo")).toBe(true);
 });
 test("unknown command throws", () => expect(() => make().editor.run("nope")).toThrow('Unknown command "nope"'));
-test("destroy twice is safe and removes div.kf", () => {
+test("destroy twice is safe and removes div.kolom", () => {
   const { editor, element } = make();
-  expect(element.querySelector(".kf .kf-content")).not.toBeNull();
+  expect(element.querySelector(".kolom .kolom-content")).not.toBeNull();
   editor.destroy();
   editor.destroy();
   expect(element.innerHTML).toBe("");
 });
 test("placeholder shows only when empty", () => {
   const { editor } = make({ placeholder: "Write" });
-  const find = () => editor.root.querySelector(".kf-placeholder")?.getAttribute("data-placeholder");
+  const find = () => editor.root.querySelector(".kolom-placeholder")?.getAttribute("data-placeholder");
   expect(find()).toBe("Write");
   editor.setPlaceholder("Other");
   expect(find()).toBe("Other");

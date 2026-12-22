@@ -1,11 +1,4 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mdfahaduddin/KFEditor/main/assets/logo-dark.png">
-    <img src="https://raw.githubusercontent.com/mdfahaduddin/KFEditor/main/assets/logo-light.png" alt="KFEditor" width="480">
-  </picture>
-</p>
-
-# KFEditor
+# KolomKit
 
 A free rich text editor for React and Next.js. MIT licensed: no paid tier, licence key, usage limit or tracking, in open or closed source products.
 
@@ -25,23 +18,23 @@ A free rich text editor for React and Next.js. MIT licensed: no paid tier, licen
 ## Use
 
 ```bash
-npm install kfeditor
+npm install kolomkit
 ```
 
 ```tsx
 "use client"; // Next.js App Router
 
 import { useState } from "react";
-import { KFEditor } from "kfeditor/react";
-import "kfeditor/styles.css";
+import { KolomKit } from "kolomkit/react";
+import "kolomkit/styles.css";
 
 export function PostForm() {
   const [html, setHtml] = useState("");
-  return <KFEditor value={html} onChange={setHtml} placeholder="Write something..." />;
+  return <KolomKit value={html} onChange={setHtml} placeholder="Write something..." />;
 }
 ```
 
-In the Next.js Pages Router, import `kfeditor/styles.css` in `pages/_app.tsx`.
+In the Next.js Pages Router, import `kolomkit/styles.css` in `pages/_app.tsx`.
 
 ### Props
 
@@ -56,7 +49,7 @@ In the Next.js Pages Router, import `kfeditor/styles.css` in `pages/_app.tsx`.
 | `adaptColors` | `false` (default) shows text colours exactly as chosen. `true` shows chosen colours that are hard to read on the background, such as black text from Word in dark mode, in a readable shade. The saved HTML keeps the chosen colour either way. |
 | `autoFormat` | `true` (default) turns `**bold**`, `*italic*`, `` `code` ``, `~~strike~~`, `...`, `--`, `(c)` and `->` into formatting and symbols as you type, and a typed web address into a link. Backspace right after undoes it. |
 | `slashMenu` | `true` (default): typing `/` at the start of a word lists blocks to add, such as headings, lists and tables |
-| `mentions` | `(query) => [{ id, label }]` or a promise of it. Typing `@` lists what it finds, and the chosen one is saved as `<span class="kf-mention" data-mention="id">@label</span>`. See [Mentions](#mentions). |
+| `mentions` | `(query) => [{ id, label }]` or a promise of it. Typing `@` lists what it finds, and the chosen one is saved as `<span class="kolom-mention" data-mention="id">@label</span>`. See [Mentions](#mentions). |
 | `wordCount` | Shows the number of words and characters below the text |
 | `maxLength` | The most characters people can type or paste. Content you load or edit in the HTML source view can be longer, and people can still shorten it. Check the length on the server too. |
 | `labels` | Replaces interface text, for example `{ bold: "মোটা" }`. Keys: `defaultLabels`. |
@@ -84,7 +77,7 @@ All buttons, in their normal order:
 ```tsx
 const toolbar = ["bold", "italic", "|", "bulletList", "link"]; // outside the component
 
-<KFEditor toolbar={toolbar} />
+<KolomKit toolbar={toolbar} />
 ```
 
 ### Images
@@ -100,7 +93,7 @@ async function uploadImage(file: File) {
   return response.json(); // { "url": "https://...", "alt": "optional" }
 }
 
-<KFEditor value={html} onChange={setHtml} onImageUpload={uploadImage} onError={(e) => alert(e.message)} />
+<KolomKit value={html} onChange={setHtml} onImageUpload={uploadImage} onError={(e) => alert(e.message)} />
 ```
 
 People can then upload, paste and drop images. An unfinished upload is never part of the HTML, so wait for it before you save. On the server, check the size and type of every file. SVG files can contain scripts, so it is safest to refuse them.
@@ -127,7 +120,7 @@ async function findPeople(query: string) {
   return response.json(); // [{ "id": "42", "label": "Rahim" }]
 }
 
-<KFEditor value={html} onChange={setHtml} mentions={findPeople} />
+<KolomKit value={html} onChange={setHtml} mentions={findPeople} />
 ```
 
 To find the people mentioned in saved HTML on the server, read the `data-mention` attributes. Allow `span` with `class` and `data-mention` in your HTML cleaner. Anyone can write such an attribute into HTML they send you, so check that each id is a real person the writer may mention before you notify anyone.
@@ -176,7 +169,7 @@ Find and replace:
 An extension can add commands, keys, buttons and content. Built-in features are made the same way. Commands and content use [ProseMirror](https://prosemirror.net/docs/guide/).
 
 ```ts
-import type { Extension } from "kfeditor";
+import type { Extension } from "kolomkit";
 
 export const today: Extension = {
   name: "today",
@@ -191,7 +184,7 @@ export const today: Extension = {
 ```
 
 ```tsx
-<KFEditor extensions={[today]} toolbar={["bold", "today"]} labels={{ today: "Insert date" }} />
+<KolomKit extensions={[today]} toolbar={["bold", "today"]} labels={{ today: "Insert date" }} />
 ```
 
 ## Theme
@@ -200,28 +193,28 @@ With `theme="auto"` the editor measures the colours around it, so it does not ma
 
 ```css
 :root {
-  --kf-accent: #7c3aed;
-  --kf-surface: #ffffff;
-  --kf-border: #d4d4d8;
-  --kf-radius: 6px;
+  --kolom-accent: #7c3aed;
+  --kolom-surface: #ffffff;
+  --kolom-border: #d4d4d8;
+  --kolom-radius: 6px;
 }
 ```
 
-With shadcn/ui and Tailwind 4: `--kf-accent: var(--primary)`. The editor is tested with Tailwind 3 and 4, shadcn/ui, MUI and Bootstrap, on pages and in their dialogs.
+With shadcn/ui and Tailwind 4: `--kolom-accent: var(--primary)`. The editor is tested with Tailwind 3 and 4, shadcn/ui, MUI and Bootstrap, on pages and in their dialogs.
 
 Text without its own colour stays readable on highlights and coloured cells. Chosen text colours show exactly as chosen, unless you set `adaptColors`: then colours that are hard to read on the current theme, such as black text in dark mode, are shown in a readable shade. The saved HTML keeps the original colour.
 
-If the editor sits on a background image, set `theme` or `--kf-surface`. If a rule in your app with an ID selector or `!important` changes the editor, exclude `.kf` from it.
+If the editor sits on a background image, set `theme` or `--kolom-surface`. If a rule in your app with an ID selector or `!important` changes the editor, exclude `.kolom` from it.
 
 ## Show saved content
 
 ```tsx
-import "kfeditor/content.css";
+import "kolomkit/content.css";
 
-<div className="kf-content" dangerouslySetInnerHTML={{ __html: cleanHtml }} />
+<div className="kolom-content" dangerouslySetInnerHTML={{ __html: cleanHtml }} />
 ```
 
-`adaptContentColors(element)` from `kfeditor` keeps coloured text readable there too. It returns a function that stops it.
+`adaptContentColors(element)` from `kolomkit` keeps coloured text readable there too. It returns a function that stops it.
 
 ## Clean HTML on the server
 
@@ -241,8 +234,8 @@ foreach (var name in new[] { "class", "data-checked", "data-mention", "loading",
 sanitizer.AllowedCssProperties.Clear();
 foreach (var name in new[] { "color", "background-color", "font-family", "font-size", "text-align", "line-height", "margin-left", "width" })
     sanitizer.AllowedCssProperties.Add(name);
-sanitizer.AllowedClasses.Add("kf-checklist");
-sanitizer.AllowedClasses.Add("kf-mention");
+sanitizer.AllowedClasses.Add("kolom-checklist");
+sanitizer.AllowedClasses.Add("kolom-mention");
 sanitizer.AllowedSchemes.Add("mailto");
 sanitizer.AllowedSchemes.Add("tel");
 // Only videos from YouTube and Vimeo.
@@ -280,7 +273,7 @@ const clean = sanitizeHtml(html, {
     iframe: ["src", "width", "height", "title", "loading", "allow", "allowfullscreen", "referrerpolicy"],
   },
   allowedIframeHostnames: ["www.youtube-nocookie.com", "player.vimeo.com"],
-  allowedClasses: { ul: ["kf-checklist"], span: ["kf-mention"] },
+  allowedClasses: { ul: ["kolom-checklist"], span: ["kolom-mention"] },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   // A link that opens a new tab cannot reach this page.
   transformTags: {

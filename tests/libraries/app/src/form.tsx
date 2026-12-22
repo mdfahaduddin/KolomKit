@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KFEditor } from "../../../../src/react";
+import { KolomKit } from "../../../../src/react";
 
 const initial = new URLSearchParams(location.search).get("html") ?? "";
 
@@ -8,7 +8,7 @@ export function Editor({ id }: { id: string }) {
   const [html, setHtml] = useState(initial);
   return (
     <div id={id}>
-      <KFEditor value={html} onChange={setHtml} placeholder="Write something" adaptColors />
+      <KolomKit value={html} onChange={setHtml} placeholder="Write something" adaptColors />
       <output data-testid={`${id}-html`} hidden>{html}</output>
     </div>
   );

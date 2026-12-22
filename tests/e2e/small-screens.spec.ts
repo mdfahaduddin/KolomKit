@@ -8,13 +8,13 @@ for (const [width, height] of [[320, 568], [375, 667], [667, 375], [1280, 520]])
     await page.setViewportSize({ width, height });
     await open(page, "toolbar", table); // the table button shows its longer menu
     await content(page).getByText("one").click();
-    const buttons = page.locator('.kf-toolbar button[aria-haspopup="dialog"]');
+    const buttons = page.locator('.kolom-toolbar button[aria-haspopup="dialog"]');
     const problems: string[] = [];
     for (const button of await buttons.all()) {
       if (!(await button.isEnabled())) continue;
       const name = await button.getAttribute("aria-label");
       await button.click();
-      const popup = page.locator(".kf-popup");
+      const popup = page.locator(".kolom-popup");
       await expect(popup).toBeVisible();
       problems.push(...(await popup.evaluate((popup, name) => {
         const found: string[] = [];
@@ -29,7 +29,7 @@ for (const [width, height] of [[320, 568], [375, 667], [667, 375], [1280, 520]])
       await page.keyboard.press("Escape");
       await expect(popup).toHaveCount(0);
     }
-    expect(await page.locator(".kf").evaluate((editor) => editor.getBoundingClientRect().right <= innerWidth)).toBe(true);
+    expect(await page.locator(".kolom").evaluate((editor) => editor.getBoundingClientRect().right <= innerWidth)).toBe(true);
     expect(problems).toEqual([]);
   });
 
@@ -40,6 +40,6 @@ test("the end of the shortcut list can be reached with the keyboard", async ({ p
   await page.keyboard.press("ControlOrMeta+/");
   await expect(async () => {
     await page.keyboard.press("PageDown");
-    await expect(page.locator(".kf-shortcuts dd").last()).toBeInViewport({ ratio: 1, timeout: 300 });
+    await expect(page.locator(".kolom-shortcuts dd").last()).toBeInViewport({ ratio: 1, timeout: 300 });
   }).toPass({ timeout: 8000 });
 });

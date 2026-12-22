@@ -7,7 +7,7 @@ const press = (editor: ReturnType<typeof make>["editor"], key: string, init: Key
 test.each([
   "<ul><li><p>a</p><ol><li><p>b</p></li></ol></li><li><p>c</p></li></ul>",
   '<ol start="3"><li><p>a</p></li></ol>',
-  '<ul class="kf-checklist"><li data-checked="true"><p>a</p></li><li data-checked="false"><p>b</p></li></ul>',
+  '<ul class="kolom-checklist"><li data-checked="true"><p>a</p></li><li data-checked="false"><p>b</p></li></ul>',
 ])("round trip %s", (html) => expect(roundTrip(html)).toBe(html));
 test("<li>plain</li> is read as a paragraph in an item", () =>
   expect(roundTrip("<ul><li>a</li></ul>")).toBe("<ul><li><p>a</p></li></ul>"));
@@ -35,7 +35,7 @@ test("bullet to ordered converts in place and keeps nesting and cursor", () => {
 test("bullet to checklist and back keeps the text", () => {
   const { editor } = make({ content: "<ul><li><p>a</p></li></ul>" });
   editor.run("toggleChecklist");
-  expect(editor.getHTML()).toBe('<ul class="kf-checklist"><li data-checked="false"><p>a</p></li></ul>');
+  expect(editor.getHTML()).toBe('<ul class="kolom-checklist"><li data-checked="false"><p>a</p></li></ul>');
   editor.run("toggleBulletList");
   expect(editor.getHTML()).toBe("<ul><li><p>a</p></li></ul>");
 });
@@ -57,7 +57,7 @@ test("Enter splits; on an empty item it leaves the list", () => {
   expect(editor.getHTML()).toBe("<ul><li><p>a</p></li></ul><p></p>");
 });
 test("a new checklist item starts unchecked", () => {
-  const { editor } = make({ content: '<ul class="kf-checklist"><li data-checked="true"><p>a</p></li></ul>' });
+  const { editor } = make({ content: '<ul class="kolom-checklist"><li data-checked="true"><p>a</p></li></ul>' });
   select(editor, "a", true);
   press(editor, "Enter");
   expect(editor.getHTML()).toContain('<li data-checked="false"><p></p></li>');
@@ -67,8 +67,8 @@ test.each([
   ["* ", "<ul><li><p></p></li></ul>"],
   ["1. ", "<ol><li><p></p></li></ol>"],
   ["3. ", '<ol start="3"><li><p></p></li></ol>'],
-  ["[] ", '<ul class="kf-checklist"><li data-checked="false"><p></p></li></ul>'],
-  ["[x] ", '<ul class="kf-checklist"><li data-checked="true"><p></p></li></ul>'],
+  ["[] ", '<ul class="kolom-checklist"><li data-checked="false"><p></p></li></ul>'],
+  ["[x] ", '<ul class="kolom-checklist"><li data-checked="true"><p></p></li></ul>'],
 ])("typing %j", (text, html) => {
   const { editor } = make();
   typeKeys(editor, text);

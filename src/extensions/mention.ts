@@ -8,7 +8,7 @@ export interface MentionItem {
 /** A name has no line breaks. They would change with every save. */
 export const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
-/** A mention of a person or thing, saved as `<span class="kf-mention" data-mention="id">@label</span>`. */
+/** A mention of a person or thing, saved as `<span class="kolom-mention" data-mention="id">@label</span>`. */
 export function mention(): Extension {
   return {
     name: "mention",
@@ -28,7 +28,7 @@ export function mention(): Extension {
             }),
           },
         ],
-        toDOM: (node) => ["span", { class: "kf-mention", "data-mention": node.attrs.id }, `@${node.attrs.label}`],
+        toDOM: (node) => ["span", { class: "kolom-mention", "data-mention": node.attrs.id }, `@${node.attrs.label}`],
         leafText: (node) => `@${node.attrs.label}`,
       },
     },

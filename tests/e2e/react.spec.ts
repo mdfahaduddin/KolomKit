@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 const open = (page: Page, name: string, html = "") =>
   page.goto(`/?case=${name}&html=${encodeURIComponent(html)}`);
 const html = (page: Page) => page.getByTestId("html");
-const content = (page: Page) => page.locator(".kf-content");
+const content = (page: Page) => page.locator(".kolom-content");
 
 for (const name of ["controlled", "normalised"])
   test(`${name}: typing in the middle keeps the cursor`, async ({ page }) => {
@@ -35,13 +35,13 @@ test("external: button replaces content without onChange", async ({ page }) => {
   await expect(page.getByTestId("count")).toHaveText("0");
 });
 
-test("strict mode: exactly one .kf, and typing works once", async ({ page }) => {
+test("strict mode: exactly one .kolom, and typing works once", async ({ page }) => {
   await open(page, "strict");
-  await expect(page.locator(".kf")).toHaveCount(1);
+  await expect(page.locator(".kolom")).toHaveCount(1);
   await content(page).click();
   await page.keyboard.type("x");
   await expect(html(page)).toHaveText("<p>x</p>");
-  await expect(page.locator(".kf")).toHaveCount(1);
+  await expect(page.locator(".kolom")).toHaveCount(1);
 });
 
 test("external value during composition waits for it to end", async ({ page, browserName }) => {
@@ -76,6 +76,6 @@ for (const name of ["normalised", "normalised-late", "debounced"])
 
 test("null value is an empty document", async ({ page }) => {
   await open(page, "null");
-  await expect(page.locator(".kf-placeholder")).toHaveCount(1);
+  await expect(page.locator(".kolom-placeholder")).toHaveCount(1);
   await expect(content(page)).toHaveText("");
 });

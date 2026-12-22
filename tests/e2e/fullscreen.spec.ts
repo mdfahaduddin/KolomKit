@@ -3,7 +3,7 @@ import { button, content, open } from "./helpers";
 
 test("full screen fills the window, and the button or Escape leaves it", async ({ page }) => {
   await open(page, "toolbar", "<p>a</p>");
-  const root = page.locator(".kf");
+  const root = page.locator(".kolom");
   await button(page, "Full screen").click();
   await expect(button(page, "Full screen")).toHaveAttribute("aria-pressed", "true");
   const box = (await root.boundingBox())!;

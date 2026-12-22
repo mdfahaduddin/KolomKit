@@ -155,7 +155,7 @@ export function search(): Extension {
             const set = DecorationSet.create(
               state.doc,
               matches.map((m, i) =>
-                Decoration.inline(m.from, m.to, { class: i === current ? "kf-match kf-match-current" : "kf-match" }),
+                Decoration.inline(m.from, m.to, { class: i === current ? "kolom-match kolom-match-current" : "kolom-match" }),
               ),
             );
             drawn.set(found, set);

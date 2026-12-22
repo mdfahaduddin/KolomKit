@@ -13,7 +13,7 @@ test("print prints only the content, with the page's styles", async ({ page }) =
               win.print = () => {
                 const doc = node.contentDocument!;
                 (window as unknown as { printed: unknown }).printed = {
-                  html: doc.querySelector(".kf-content")!.innerHTML,
+                  html: doc.querySelector(".kolom-content")!.innerHTML,
                   styles: doc.querySelectorAll("style, link[rel=stylesheet]").length,
                   editable: doc.querySelectorAll("[contenteditable]").length,
                 };

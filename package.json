@@ -1,14 +1,14 @@
 {
-  "name": "kfeditor",
+  "name": "kolomkit",
   "version": "1.0.0",
   "description": "Free, full-featured rich text editor for React and Next.js. MIT licensed, with no paid tier.",
   "license": "MIT",
   "author": "mdfahaduddin (https://github.com/mdfahaduddin)",
-  "homepage": "https://github.com/mdfahaduddin/KFEditor#readme",
-  "bugs": "https://github.com/mdfahaduddin/KFEditor/issues",
+  "homepage": "https://github.com/mdfahaduddin/KolomKit#readme",
+  "bugs": "https://github.com/mdfahaduddin/KolomKit/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mdfahaduddin/KFEditor.git"
+    "url": "git+https://github.com/mdfahaduddin/KolomKit.git"
   },
   "type": "module",
   "keywords": [

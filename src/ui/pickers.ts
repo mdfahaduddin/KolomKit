@@ -17,7 +17,7 @@ export function listPicker(options: {
 }): HTMLElement {
   const buttons = options.items.map(({ label, value, style, icon }) => {
     const selected = String(value === options.current);
-    const button = el("button", { class: "kf-option", role: "option", "aria-selected": selected, tabindex: "-1" });
+    const button = el("button", { class: "kolom-option", role: "option", "aria-selected": selected, tabindex: "-1" });
     if (icon) button.innerHTML = icon;
     button.append(el("span", style ? { style } : {}, label));
     button.addEventListener("click", () => options.onPick(value));
@@ -25,7 +25,7 @@ export function listPicker(options: {
   });
   (buttons.find((b) => b.getAttribute("aria-selected") === "true") ?? buttons[0]).dataset.autofocus = "";
 
-  const list = el("div", { class: "kf-list", role: "listbox", "aria-label": options.label }, ...buttons);
+  const list = el("div", { class: "kolom-list", role: "listbox", "aria-label": options.label }, ...buttons);
   let typed = "";
   let timer: ReturnType<typeof setTimeout> | undefined;
   list.addEventListener("keydown", (event) => {
@@ -74,7 +74,7 @@ export function colorPicker(options: {
   const buttons = swatches.map(({ value, name, level }) => {
     const label = `${text(name)} ${level}`;
     const button = el("button", {
-      class: "kf-swatch",
+      class: "kolom-swatch",
       style: `background-color: ${value}`,
       title: label,
       "aria-label": label,
@@ -87,15 +87,15 @@ export function colorPicker(options: {
   const first = buttons.find((b) => b.getAttribute("aria-pressed") === "true") ?? buttons[0];
   first.tabIndex = 0;
   first.dataset.autofocus = "";
-  const grid = el("div", { class: "kf-swatches", role: "group", "aria-label": options.label }, ...buttons);
+  const grid = el("div", { class: "kolom-swatches", role: "group", "aria-label": options.label }, ...buttons);
   grid.addEventListener("keydown", (event) => moveFocus(event, buttons, 10));
 
-  const reset = el("button", { class: "kf-text-button" }, text("default"));
+  const reset = el("button", { class: "kolom-text-button" }, text("default"));
   reset.addEventListener("click", () => onPick(null));
   const custom = el("input", { type: "color" });
   if (current) custom.value = hex(current.slice(0, 3));
   custom.addEventListener("change", () => onPick(custom.value));
 
-  return el("div", { class: "kf-colors" }, grid,
-    el("div", { class: "kf-row" }, reset, el("label", { class: "kf-custom" }, text("customColor"), custom)));
+  return el("div", { class: "kolom-colors" }, grid,
+    el("div", { class: "kolom-row" }, reset, el("label", { class: "kolom-custom" }, text("customColor"), custom)));
 }

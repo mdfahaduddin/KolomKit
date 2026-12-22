@@ -6,7 +6,7 @@ import { parseHTML, serializeHTML } from "../core/html";
 import type { TextStats } from "../core/stats";
 import { ValueSync } from "./value-sync";
 
-export interface KFEditorProps extends Omit<EditorOptions, "element" | "content"> {
+export interface KolomKitProps extends Omit<EditorOptions, "element" | "content"> {
   /** HTML, controlled. Pass back what `onChange` gives you. Null is an empty document. */
   value?: string | null;
   /** Starting HTML, uncontrolled. */
@@ -14,7 +14,7 @@ export interface KFEditorProps extends Omit<EditorOptions, "element" | "content"
   className?: string;
 }
 
-export interface KFEditorRef {
+export interface KolomKitRef {
   getHTML(): string;
   setHTML(html: string): void;
   getText(): string;
@@ -28,7 +28,7 @@ export interface KFEditorRef {
  * `toolbar`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once, when the
  * editor mounts. Other props can change.
  */
-export const KFEditor = forwardRef<KFEditorRef, KFEditorProps>(function KFEditor(props, ref) {
+export const KolomKit = forwardRef<KolomKitRef, KolomKitProps>(function KolomKit(props, ref) {
   const value = props.value === null ? "" : props.value;
   const host = useRef<HTMLDivElement>(null);
   const editorRef = useRef<Editor | null>(null);
@@ -105,7 +105,7 @@ export const KFEditor = forwardRef<KFEditorRef, KFEditorProps>(function KFEditor
     ref,
     () => {
       const editor = () => {
-        if (!editorRef.current) throw new Error("KFEditor is not mounted");
+        if (!editorRef.current) throw new Error("KolomKit is not mounted");
         return editorRef.current;
       };
       return {

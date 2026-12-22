@@ -33,18 +33,18 @@ test("colour swatch and custom colour apply; Default removes", async ({ page }) 
   await open(page, "toolbar", "<p>one two</p>");
   await selectText(page, "two");
   await button(page, "Text color").click();
-  await expect(page.locator(".kf-popup .kf-swatch")).toHaveCount(40);
-  await page.locator(".kf-swatch").first().click();
+  await expect(page.locator(".kolom-popup .kolom-swatch")).toHaveCount(40);
+  await page.locator(".kolom-swatch").first().click();
   await expectHTML(page, '<p>one <span style="color: rgb(0, 0, 0);">two</span></p>');
   await button(page, "Text color").click();
-  await expect(page.locator(".kf-swatch").first()).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".kolom-swatch").first()).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Custom color").evaluate((input: HTMLInputElement) => {
     input.value = "#123456";
     input.dispatchEvent(new Event("change", { bubbles: true }));
   });
   await expectHTML(page, '<p>one <span style="color: rgb(18, 52, 86);">two</span></p>');
   await button(page, "Text color").click();
-  await page.locator(".kf-popup").getByRole("button", { name: "Default" }).click();
+  await page.locator(".kolom-popup").getByRole("button", { name: "Default" }).click();
   await expectHTML(page, "<p>one two</p>");
 });
 
@@ -52,7 +52,7 @@ test("pickers work by keyboard only", async ({ page }) => {
   await open(page, "toolbar", "<p>one two</p>");
   await selectText(page, "two");
   await page.keyboard.press("Alt+F10");
-  await page.locator('.kf-toolbar button[tabindex="0"]').press("Home");
+  await page.locator('.kolom-toolbar button[tabindex="0"]').press("Home");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("option", { name: "Paragraph" })).toBeFocused();
   await page.keyboard.press("ArrowDown");
@@ -127,7 +127,7 @@ test("Escape that cancels an input method keeps the link dialog open", async ({ 
   await button(page, "Link").click();
   await page.getByLabel("URL").evaluate((e) =>
     e.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, isComposing: true })));
-  await expect(page.locator(".kf-popup")).toBeVisible();
+  await expect(page.locator(".kolom-popup")).toBeVisible();
 });
 
 test("a click on an empty part of a popup keeps it open and keeps the selected text", async ({ page }) => {
@@ -135,7 +135,7 @@ test("a click on an empty part of a popup keeps it open and keeps the selected t
   await selectText(page, "two");
   for (const name of ["Highlight", "Text color", "Font", "Table", "Link"]) {
     await button(page, name).click();
-    const popup = page.locator(".kf-popup");
+    const popup = page.locator(".kolom-popup");
     await expect(popup).toBeVisible();
     // The gap between the first two items, or the padding at the popup's edge.
     const first = (await popup.locator("button, input").first().boundingBox())!;
@@ -151,6 +151,6 @@ test("a click on an empty part of a popup keeps it open and keeps the selected t
     await expect.poll(() => page.evaluate(() => getSelection()!.toString()), { message: name }).toBe("two");
   }
   await button(page, "Highlight").click();
-  await page.locator(".kf-popup .kf-swatch").nth(22).click();
+  await page.locator(".kolom-popup .kolom-swatch").nth(22).click();
   await expectHTML(page, '<p>one <mark style="background-color: rgb(236, 200, 19);">two</mark></p>');
 });

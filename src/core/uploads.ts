@@ -20,7 +20,7 @@ export interface Upload {
   pos: number;
 }
 
-export const uploadsKey = new PluginKey<Upload[]>("kf-uploads");
+export const uploadsKey = new PluginKey<Upload[]>("kolom-uploads");
 export const currentUploads = (state: EditorState): Upload[] => uploadsKey.getState(state) ?? [];
 let lastId = 0;
 
@@ -103,12 +103,12 @@ export function uploadsPlugin(options: UploadOptions): Plugin<Upload[]> {
             $pos.parent.isTextblock ? $pos.after() : pos, // below the line, where it cannot disturb typing
             () => {
               const box = document.createElement("span");
-              box.className = "kf-uploading";
+              box.className = "kolom-uploading";
               box.setAttribute("role", "status");
               box.textContent = options.label;
               return box;
             },
-            { key: `kf-upload-${id}`, side: -1 },
+            { key: `kolom-upload-${id}`, side: -1 },
           );
         };
         return DecorationSet.create(state.doc, currentUploads(state).map(place));

@@ -3,18 +3,18 @@ import { expect, type Page } from "@playwright/test";
 export async function open(page: Page, name: string, html = "", query = "") {
   await page.goto(`/?case=${name}&html=${encodeURIComponent(html)}${query}`);
   if (name === "modal" || name === "radix") await page.locator("#open").click();
-  await page.locator(".kf").waitFor();
+  await page.locator(".kolom").waitFor();
 }
 export const html = (page: Page) => page.getByTestId("html");
-export const content = (page: Page) => page.locator(".kf-content");
+export const content = (page: Page) => page.locator(".kolom-content");
 export const button = (page: Page, name: string) =>
-  page.locator(".kf-toolbar").getByRole("button", { name: new RegExp(`^${name}( \\(|:|$)`) });
+  page.locator(".kolom-toolbar").getByRole("button", { name: new RegExp(`^${name}( \\(|:|$)`) });
 
 export async function selectText(page: Page, text: string) {
   await content(page).click();
   await page.waitForTimeout(300); // ProseMirror settles the selection just after focus
   await page.evaluate((wanted) => {
-    const walker = document.createTreeWalker(document.querySelector(".kf-content")!, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(document.querySelector(".kolom-content")!, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const index = walker.currentNode.textContent!.indexOf(wanted);
       if (index >= 0) return getSelection()!.setBaseAndExtent(walker.currentNode, index, walker.currentNode, index + wanted.length);

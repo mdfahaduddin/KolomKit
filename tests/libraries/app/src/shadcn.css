@@ -30,6 +30,6 @@
   }
   .shadcn {
     @apply bg-background text-foreground;
-    --kf-accent: var(--primary);
+    --kolom-accent: var(--primary);
   }
 }

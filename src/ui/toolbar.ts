@@ -58,8 +58,8 @@ export class Toolbar {
   private readonly stop: () => void;
 
   constructor(private readonly editor: Editor, items: ToolbarItem[], names: string[]) {
-    this.dom = el("div", { class: "kf-toolbar", role: "toolbar", "aria-label": editor.label("toolbar") });
-    const addGroup = () => this.dom.appendChild(el("div", { class: "kf-group", role: "group" }));
+    this.dom = el("div", { class: "kolom-toolbar", role: "toolbar", "aria-label": editor.label("toolbar") });
+    const addGroup = () => this.dom.appendChild(el("div", { class: "kolom-group", role: "group" }));
     let group = addGroup();
     for (const name of names) {
       if (name === "|") {
@@ -106,20 +106,20 @@ export class Toolbar {
   private createButton(item: ToolbarItem): HTMLButtonElement {
     const label = this.editor.label(item.name);
     const button = el("button", {
-      class: "kf-button",
+      class: "kolom-button",
       "aria-label": label,
       title: item.shortcut ? `${label} (${showShortcut(item.shortcut)})` : label,
       tabindex: "-1",
     });
     if (item.icon) button.innerHTML = item.icon;
-    const value = item.text ? button.appendChild(el("span", { class: "kf-value" })) : null;
+    const value = item.text ? button.appendChild(el("span", { class: "kolom-value" })) : null;
     if (!item.icon && !value) button.append(label);
-    const bar = item.color ? button.appendChild(el("span", { class: "kf-color" })) : null;
+    const bar = item.color ? button.appendChild(el("span", { class: "kolom-color" })) : null;
     if (item.popup) {
       button.setAttribute("aria-haspopup", "dialog");
       button.setAttribute("aria-expanded", "false");
       button.insertAdjacentHTML("beforeend", icons.chevron);
-      button.lastElementChild!.classList.add("kf-chevron");
+      button.lastElementChild!.classList.add("kolom-chevron");
     }
     button.addEventListener("click", () => {
       if (item.popup) return this.toggle(item, button);

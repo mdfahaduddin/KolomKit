@@ -66,8 +66,8 @@ export function checklist(): Extension {
       check_list: {
         content: "check_item+",
         group: "block",
-        parseDOM: [{ tag: "ul.kf-checklist", priority: 60 }],
-        toDOM: () => ["ul", { class: "kf-checklist" }, 0],
+        parseDOM: [{ tag: "ul.kolom-checklist", priority: 60 }],
+        toDOM: () => ["ul", { class: "kolom-checklist" }, 0],
       },
       check_item: {
         attrs: { checked: { default: false, validate: "boolean" } },

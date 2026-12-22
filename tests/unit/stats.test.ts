@@ -11,17 +11,17 @@ test("an empty editor has no words", () => {
 
 test("wordCount shows the count below the text, and it follows typing", () => {
   const { editor } = make({ content: "<p>one two</p>", wordCount: true });
-  const bar = () => editor.root.querySelector(".kf-status")?.textContent;
+  const bar = () => editor.root.querySelector(".kolom-status")?.textContent;
   expect(bar()).toBe("2 words, 7 characters");
   select(editor, "two", true);
   type(editor, " three");
   expect(bar()).toBe("3 words, 13 characters");
-  expect(make({ content: "<p>a</p>" }).editor.root.querySelector(".kf-status")).toBeNull();
+  expect(make({ content: "<p>a</p>" }).editor.root.querySelector(".kolom-status")).toBeNull();
 });
 
 test("maxLength stops text past the limit, but allows deleting", () => {
   const { editor } = make({ content: "<p>abc</p>", maxLength: 5, wordCount: true });
-  expect(editor.root.querySelector(".kf-status")?.textContent).toBe("1 word, 3 / 5 characters");
+  expect(editor.root.querySelector(".kolom-status")?.textContent).toBe("1 word, 3 / 5 characters");
   type(editor, "de");
   type(editor, "f");
   expect(editor.getHTML()).toBe("<p>deabc</p>");

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import ts from "typescript";
-import * as kfeditor from "../../src";
+import * as kolomkit from "../../src";
 import { defaultLabels, defaultToolbar, Editor } from "../../src";
 
 const readme = readFileSync("README.md", "utf8");
@@ -24,9 +24,9 @@ test("the README names every command, and no others", () => {
 test("the extension in the README works", () => {
   const source = readme.split("### Your own features")[1].match(/```ts\n([\s\S]*?)```/)![1];
   const code = ts.transpile(source, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 });
-  const module = { exports: {} as { today: kfeditor.Extension } };
+  const module = { exports: {} as { today: kolomkit.Extension } };
   new Function("module", "exports", "require", code)(module, module.exports, (name: string) => {
-    if (name === "kfeditor") return kfeditor;
+    if (name === "kolomkit") return kolomkit;
     throw new Error(name);
   });
   const editor = make({ extensions: [module.exports.today], toolbar: ["bold", "today"], labels: { today: "Insert date" } });

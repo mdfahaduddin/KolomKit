@@ -24,7 +24,7 @@ export function linkDialog(editor: Editor, close: () => void): HTMLElement {
   const newTab = el("input", { type: "checkbox" });
   newTab.checked = !!link?.newTab;
   const error = errorMessage();
-  const remove = el("button", { class: "kf-text-button" }, editor.label("linkRemove"));
+  const remove = el("button", { class: "kolom-text-button" }, editor.label("linkRemove"));
 
   const finish = (command: string, args?: unknown) => {
     close();
@@ -42,7 +42,7 @@ export function linkDialog(editor: Editor, close: () => void): HTMLElement {
     field(editor, "linkUrl", url),
     error.box,
     ...(oneBlock ? [field(editor, "linkText", text)] : []),
-    el("label", { class: "kf-check" }, newTab, editor.label("linkNewTab")),
+    el("label", { class: "kolom-check" }, newTab, editor.label("linkNewTab")),
   ];
   return form(editor, submit, parts, link ? [remove] : []);
 }

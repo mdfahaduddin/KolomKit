@@ -1,6 +1,6 @@
 import Head from "next/head";
 import { useState } from "react";
-import { KFEditor } from "kfeditor/react";
+import { KolomKit } from "kolomkit/react";
 
 /** The same editor in the Pages Router. */
 export default function Legacy() {
@@ -8,10 +8,10 @@ export default function Legacy() {
   return (
     <>
       <Head>
-        <title>KFEditor, Pages Router</title>
+        <title>KolomKit, Pages Router</title>
         <link rel="icon" href="data:," />
       </Head>
-      <KFEditor value={html} onChange={setHtml} minHeight={200} />
+      <KolomKit value={html} onChange={setHtml} minHeight={200} />
       <pre data-testid="html">{html}</pre>
     </>
   );

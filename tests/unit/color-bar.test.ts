@@ -1,7 +1,7 @@
 import { make, select } from "./helpers";
 
 const bar = (element: HTMLElement, label: string) =>
-  element.querySelector<HTMLElement>(`button[aria-label="${label}"] .kf-color`)!;
+  element.querySelector<HTMLElement>(`button[aria-label="${label}"] .kolom-color`)!;
 
 test.each([
   ["Text color", "setTextColor"],

@@ -140,7 +140,7 @@ describe("uploads", () => {
     }));
     return { finish, fail, onImageUpload };
   }
-  const waiting = (editor: ReturnType<typeof make>["editor"]) => editor.root.querySelectorAll(".kf-uploading").length;
+  const waiting = (editor: ReturnType<typeof make>["editor"]) => editor.root.querySelectorAll(".kolom-uploading").length;
 
   test("shows a placeholder that follows the text and is never in the HTML", async () => {
     const { finish, onImageUpload } = pendingUploads();
@@ -307,7 +307,7 @@ describe("list items that start with an image", () => {
     expect(editor.getHTML()).toBe(html);
   });
   test("checklists stay checklists", () => {
-    const html = roundTrip('<ul class="kf-checklist"><li data-checked="true"><img src="/a.png"></li><li data-checked="true">b</li></ul>');
+    const html = roundTrip('<ul class="kolom-checklist"><li data-checked="true"><img src="/a.png"></li><li data-checked="true">b</li></ul>');
     expect(html.match(/data-checked="true"/g)).toHaveLength(2);
   });
   test("changing the list type keeps the image selected", () => {

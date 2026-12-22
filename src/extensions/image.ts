@@ -45,7 +45,7 @@ class ImageView implements NodeView {
     private readonly view: EditorView,
     private readonly getPos: () => number | undefined,
   ) {
-    this.frame.className = "kf-image";
+    this.frame.className = "kolom-image";
     this.img.draggable = false; // the figure is dragged instead
     this.frame.append(this.img, this.handle("left"), this.handle("right"));
     this.dom.append(this.frame);
@@ -60,7 +60,7 @@ class ImageView implements NodeView {
   }
 
   stopEvent(event: Event): boolean {
-    return event.target instanceof Element && event.target.classList.contains("kf-resize");
+    return event.target instanceof Element && event.target.classList.contains("kolom-resize");
   }
 
   ignoreMutation(): boolean {
@@ -87,7 +87,7 @@ class ImageView implements NodeView {
 
   private handle(side: "left" | "right"): HTMLElement {
     const handle = document.createElement("span");
-    handle.className = "kf-resize";
+    handle.className = "kolom-resize";
     handle.dataset.side = side;
     handle.addEventListener("mousedown", (event) => event.preventDefault()); // or the figure is dragged
     handle.addEventListener("pointerdown", (down) => {

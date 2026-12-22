@@ -5,20 +5,20 @@ import { ratio } from "../e2e/helpers";
 const document =
   '<h2>Heading</h2><p>Text with <a href="https://example.com">a link</a>, <span style="color: #000000">black</span>, ' +
   '<span style="color: #ffffff">white</span> and <mark style="background-color: yellow">marked</mark></p>' +
-  '<ul><li><p>bullet</p></li></ul><ol><li><p>number</p></li></ol><ul class="kf-checklist"><li data-checked="true"><p>done</p></li></ul>' +
+  '<ul><li><p>bullet</p></li></ul><ol><li><p>number</p></li></ol><ul class="kolom-checklist"><li data-checked="true"><p>done</p></li></ul>' +
   '<blockquote><p>quote</p></blockquote><pre><code>code</code></pre><hr><table><tbody><tr><th><p>head</p></th></tr><tr><td><p>cell</p></td></tr></tbody></table>';
 
 async function open(page: Page, query: string, place: string) {
   await page.goto(`/?lib=${query}&html=${encodeURIComponent(document)}`);
   if (place === "dialog") await page.locator("#open").click();
-  await page.locator(`#${place} .kf`).waitFor();
+  await page.locator(`#${place} .kolom`).waitFor();
   await page.waitForTimeout(400); // dialogs fade in
   return page.locator(`#${place}`);
 }
 
 /** Every piece of text with its colour and the colour really behind it, as the browser shows them. */
 const texts = (page: Page, place: string) =>
-  page.locator(`#${place} .kf`).evaluate((root) => {
+  page.locator(`#${place} .kolom`).evaluate((root) => {
     const canvas = window.document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
     const behind = (element: Element | null): string[] => {
       if (!element) return ["white"];
@@ -55,7 +55,7 @@ for (const lib of ["tailwind3", "tailwind4", "shadcn", "mui", "bootstrap"])
         const errors: string[] = [];
         page.on("pageerror", (error) => errors.push(error.message));
         const area = await open(page, `${lib}${theme}`, place);
-        const content = area.locator(".kf-content");
+        const content = area.locator(".kolom-content");
         const style = (selector: string, property: string) =>
           content.locator(selector).first().evaluate((e, p) => getComputedStyle(e).getPropertyValue(p), property);
 
@@ -64,9 +64,9 @@ for (const lib of ["tailwind3", "tailwind4", "shadcn", "mui", "bootstrap"])
             expect(ratio(color, background), `"${text}": ${color} on ${background}`).toBeGreaterThanOrEqual(4.5);
         });
         await test.step("the editor has measured the background really behind it", async () => {
-          const measured = await area.locator(".kf").evaluate((root) => {
+          const measured = await area.locator(".kolom").evaluate((root) => {
             const probe = window.document.createElement("i");
-            probe.style.color = "var(--kf-auto-surface)";
+            probe.style.color = "var(--kolom-auto-surface)";
             root.append(probe);
             const color = getComputedStyle(probe).color;
             probe.remove();
@@ -95,7 +95,7 @@ for (const lib of ["tailwind3", "tailwind4", "shadcn", "mui", "bootstrap"])
           expect(box.width).toBeLessThan(18);
         });
         await test.step("toolbar buttons keep their size", async () => {
-          const sizes = await area.locator(".kf-toolbar button").evaluateAll((all) => all.map((b) => b.getBoundingClientRect().height));
+          const sizes = await area.locator(".kolom-toolbar button").evaluateAll((all) => all.map((b) => b.getBoundingClientRect().height));
           expect(new Set(sizes)).toEqual(new Set([32]));
         });
         await test.step("popups work and stay readable", async () => {
@@ -107,10 +107,10 @@ for (const lib of ["tailwind3", "tailwind4", "shadcn", "mui", "bootstrap"])
           await page.keyboard.press("Escape");
           await expect(address).toHaveCount(0);
           await expect(area, "Escape closes the popup, not the dialog").toBeVisible();
-          await area.locator(".kf-toolbar").getByRole("button", { name: /^Table/ }).click();
+          await area.locator(".kolom-toolbar").getByRole("button", { name: /^Table/ }).click();
           for (const { text, color, background } of await texts(page, place))
             expect(ratio(color, background), `popup "${text}"`).toBeGreaterThanOrEqual(4.5);
-          const grid = area.locator(".kf-size-cell");
+          const grid = area.locator(".kolom-size-cell");
           await grid.nth(9).click();
           await expect(content.locator("table")).toHaveCount(2);
           await page.keyboard.type("typed");
@@ -123,7 +123,7 @@ for (const lib of ["tailwind3", "tailwind4", "shadcn", "mui", "bootstrap"])
   test(`${lib}: the order of the stylesheets does not matter`, async ({ page }) => {
     const look = async (query: string) => {
       const area = await open(page, query, "page");
-      return area.locator(".kf").evaluate((root) =>
+      return area.locator(".kolom").evaluate((root) =>
         [...root.querySelectorAll(":scope, :scope *")].map((e) => {
           const s = getComputedStyle(e);
           const { width, height } = e.getBoundingClientRect();

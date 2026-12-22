@@ -3,13 +3,13 @@ import { content as editorText, open as openCase } from "./helpers";
 
 const open = async (page: Page, query = "") => {
   await page.goto(`/?case=theme&html=${encodeURIComponent("<p>Text</p>")}${query}`);
-  await page.locator(".kf").waitFor();
+  await page.locator(".kolom").waitFor();
 };
 
 /** What the editor thinks, next to what the page really shows. */
 const state = (page: Page) =>
   page.evaluate(() => {
-    const root = document.querySelector<HTMLElement>(".kf")!;
+    const root = document.querySelector<HTMLElement>(".kolom")!;
     const probe = document.createElement("i");
     root.append(probe);
     const resolve = (css: string) => {
@@ -17,9 +17,9 @@ const state = (page: Page) =>
       return getComputedStyle(probe).color;
     };
     const result = {
-      scheme: root.dataset.kfScheme,
-      surface: resolve("var(--kf-surface, var(--kf-auto-surface))"),
-      accent: resolve("var(--kf-accent, var(--kf-auto-accent))"),
+      scheme: root.dataset.kolomScheme,
+      surface: resolve("var(--kolom-surface, var(--kolom-auto-surface))"),
+      accent: resolve("var(--kolom-accent, var(--kolom-auto-accent))"),
       text: getComputedStyle(root).color,
     };
     probe.remove();
@@ -85,7 +85,7 @@ test("system theme change is followed", async ({ page }) => {
   await expect.poll(() => state(page)).toMatchObject({ scheme: "dark" });
 });
 
-test("--kf-accent set by the app is used unchanged", async ({ page }) => {
+test("--kolom-accent set by the app is used unchanged", async ({ page }) => {
   await open(page, "&accent=1");
   expect((await state(page)).accent).toBe("rgb(250, 240, 200)");
 });
@@ -95,15 +95,15 @@ test("theme='dark' on a light page gives a dark surface and light text", async (
   const s = await state(page);
   expect(s.scheme).toBe("dark");
   expect(ratio(s.text, s.surface)).toBeGreaterThanOrEqual(7);
-  expect(await page.locator(".kf").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(s.surface);
+  expect(await page.locator(".kolom").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(s.surface);
 });
 
 for (const layer of ["unlayered", "layered"])
   test(`${layer} reset keeps headings and paragraph spacing`, async ({ page }) => {
     await page.goto(`/?case=theme&reset=${layer}&html=${encodeURIComponent("<p>a</p><h2>b</h2><p>c</p>")}`);
-    const gap = await page.locator(".kf-content p").first().evaluate((e) => getComputedStyle(e).marginBottom);
+    const gap = await page.locator(".kolom-content p").first().evaluate((e) => getComputedStyle(e).marginBottom);
     expect(gap).toBe("12px");
-    const heading = await page.locator(".kf-content h2").evaluate((e) => {
+    const heading = await page.locator(".kolom-content h2").evaluate((e) => {
       const { fontSize, fontWeight } = getComputedStyle(e);
       return { fontSize, fontWeight };
     });
@@ -112,8 +112,8 @@ for (const layer of ["unlayered", "layered"])
 
 test("destroy stops all theme listeners", async ({ page }) => {
   await open(page);
-  const surface = () => page.evaluate(() => (window as unknown as { detachedRoot: HTMLElement }).detachedRoot.style.getPropertyValue("--kf-auto-surface"));
-  await page.evaluate(() => ((window as unknown as { detachedRoot: HTMLElement }).detachedRoot = document.querySelector<HTMLElement>(".kf")!));
+  const surface = () => page.evaluate(() => (window as unknown as { detachedRoot: HTMLElement }).detachedRoot.style.getPropertyValue("--kolom-auto-surface"));
+  await page.evaluate(() => ((window as unknown as { detachedRoot: HTMLElement }).detachedRoot = document.querySelector<HTMLElement>(".kolom")!));
   const before = await surface();
   await page.locator("#unmount").click();
   await page.locator("#dark-class").click();

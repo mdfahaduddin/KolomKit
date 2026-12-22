@@ -8,7 +8,7 @@ for (const path of ["/", "/legacy"])
     });
     page.on("pageerror", (e) => problems.push(e.message));
     await page.goto(path);
-    await page.locator(".kf-content").click();
+    await page.locator(".kolom-content").click();
     await page.keyboard.type("hello");
     await expect(page.getByTestId("html")).toHaveText("<p>hello</p>");
     expect(problems).toEqual([]);

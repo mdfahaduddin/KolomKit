@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { button, content, expectHTML, open, selectText } from "./helpers";
 
-const popup = (page: Page) => page.locator(".kf-popup");
+const popup = (page: Page) => page.locator(".kolom-popup");
 
 for (const name of ["toolbar", "card", "modal", "radix"])
   test.describe(`in ${name}`, () => {
@@ -29,7 +29,7 @@ for (const name of ["toolbar", "card", "modal", "radix"])
       await expect(popup(page)).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(popup(page)).toHaveCount(0);
-      await expect(page.locator(".kf")).toBeVisible();
+      await expect(page.locator(".kolom")).toBeVisible();
       await expect(content(page)).toBeFocused();
     });
 
@@ -39,7 +39,7 @@ for (const name of ["toolbar", "card", "modal", "radix"])
       await expect(popup(page)).toBeVisible();
       await page.getByTestId("html").click({ position: { x: 1, y: 1 }, force: true });
       await expect(popup(page)).toHaveCount(0);
-      await expect(page.locator(".kf")).toBeVisible();
+      await expect(page.locator(".kolom")).toBeVisible();
     });
   });
 

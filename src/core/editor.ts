@@ -29,7 +29,7 @@ import { keepSearch } from "../extensions/search";
 import { measureBackground, watchTheme, type Theme } from "./theme";
 
 export interface EditorOptions {
-  /** The editor adds one child, `div.kf`, to this element. */
+  /** The editor adds one child, `div.kolom`, to this element. */
   element: HTMLElement;
   content?: string;
   /** Added after the built-in features. */
@@ -140,7 +140,7 @@ export class Editor {
         },
       }),
       keymap(baseKeymap),
-      dropCursor({ color: false, class: "kf-dropcursor" }),
+      dropCursor({ color: false, class: "kolom-dropcursor" }),
       gapCursor(),
       placeholderPlugin(() => this.placeholder),
       ...(options.maxLength !== undefined ? [maxLengthPlugin(options.maxLength)] : []),
@@ -150,14 +150,14 @@ export class Editor {
     ];
 
     this.root = document.createElement("div");
-    this.root.className = "kf";
+    this.root.className = "kolom";
     this.view = new EditorView(
       { mount: this.root.appendChild(document.createElement("div")) },
       {
         state: this.createState(options.content ?? ""),
         editable: () => !this.readOnly,
         attributes: () => ({
-          class: "kf-content",
+          class: "kolom-content",
           role: "textbox",
           "aria-multiline": "true",
           "aria-label": this.placeholder || this.label("editor"),
@@ -230,7 +230,7 @@ export class Editor {
     const { source } = this;
     if (!source) {
       const area = document.createElement("textarea");
-      area.className = "kf-source";
+      area.className = "kolom-source";
       area.spellcheck = false;
       area.readOnly = this.readOnly;
       area.setAttribute("aria-label", this.label("sourceView"));
@@ -435,7 +435,7 @@ export class Editor {
 
   destroy(): void {
     if (this.view.isDestroyed) return;
-    if (this.root.classList.contains("kf-fullscreen")) document.documentElement.classList.remove("kf-fullscreen-page");
+    if (this.root.classList.contains("kolom-fullscreen")) document.documentElement.classList.remove("kolom-fullscreen-page");
     this.stopWatching();
     this.toolbar?.destroy();
     this.closeLinkPopup?.();
@@ -477,14 +477,14 @@ export class Editor {
   private updateTheme(): void {
     const { root, theme } = this;
     const fixed = theme === "auto" ? null : fixedThemes[theme];
-    root.dataset.kfTheme = theme;
-    const chosen = parseColor(getComputedStyle(root).getPropertyValue("--kf-surface"));
+    root.dataset.kolomTheme = theme;
+    const chosen = parseColor(getComputedStyle(root).getPropertyValue("--kolom-surface"));
     const background = chosen
       ? (chosen.slice(0, 3) as RGB)
       : (fixed?.surface ?? measureBackground(root.parentElement ?? root));
     const color = parseColor(getComputedStyle(root).color);
     const text = fixed?.text ?? (color ? blend(color, background) : this.currentText);
-    const ownAccent = parseColor(getComputedStyle(root).getPropertyValue("--kf-accent"));
+    const ownAccent = parseColor(getComputedStyle(root).getPropertyValue("--kolom-accent"));
     const autoAccent = ensureContrast(accent, background);
     const link = ownAccent ? blend(ownAccent, background) : autoAccent;
     const look = (...colors: RGB[]) => colors.map(toCSS).join();
@@ -492,11 +492,11 @@ export class Editor {
     this.currentLink = link;
     this.currentBackground = background;
     this.currentText = text;
-    root.dataset.kfScheme = isDark(background) ? "dark" : "light";
-    root.style.setProperty("--kf-auto-surface", toCSS(background));
-    root.style.setProperty("--kf-auto-accent", toCSS(autoAccent));
-    if (fixed) root.style.setProperty("--kf-auto-text", toCSS(fixed.text));
-    else root.style.removeProperty("--kf-auto-text");
+    root.dataset.kolomScheme = isDark(background) ? "dark" : "light";
+    root.style.setProperty("--kolom-auto-surface", toCSS(background));
+    root.style.setProperty("--kolom-auto-accent", toCSS(autoAccent));
+    if (fixed) root.style.setProperty("--kolom-auto-text", toCSS(fixed.text));
+    else root.style.removeProperty("--kolom-auto-text");
     if (!changed) return;
     this.view.setProps({}); // redraws colours adjusted for the background
     for (const listener of [...this.themeListeners]) listener();

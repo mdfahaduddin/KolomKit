@@ -3,20 +3,20 @@ import type { Editor } from "../core/editor";
 import type { Extension } from "../core/extension";
 import { icons } from "../ui/icons.generated";
 
-const className = "kf-fullscreen";
+const className = "kolom-fullscreen";
 const isFull = (editor: Editor) => editor.root.classList.contains(className);
 
 function setFull(root: HTMLElement, on: boolean) {
   root.classList.toggle(className, on);
   // The page behind should not scroll.
-  root.ownerDocument.documentElement.classList.toggle("kf-fullscreen-page", on);
+  root.ownerDocument.documentElement.classList.toggle("kolom-fullscreen-page", on);
 }
 
 /** Escape anywhere in the editor leaves full screen. Popups handle their own Escape first. */
 const escapePlugin = () =>
   new Plugin({
     view(view) {
-      const root = view.dom.parentElement?.closest<HTMLElement>(".kf") ?? view.dom.parentElement!;
+      const root = view.dom.parentElement?.closest<HTMLElement>(".kolom") ?? view.dom.parentElement!;
       const onKey = (event: KeyboardEvent) => {
         if (event.key !== "Escape" || event.isComposing || !root.classList.contains(className)) return;
         event.preventDefault();

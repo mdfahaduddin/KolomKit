@@ -27,7 +27,7 @@ let count = 0;
 export function suggestPlugin<T extends SuggestItem>(options: SuggestOptions<T>): Plugin {
   const escaped = options.char.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
   const trigger = new RegExp(`(?:^|\\s)${escaped}([^\\s${escaped}]{0,40})$`);
-  const id = `kf-suggest-${++count}`;
+  const id = `kolom-suggest-${++count}`;
   let open: { from: number; query: string; items: T[]; index: number } | null = null;
   let dismissed: number | null = null;
   let request = 0;
@@ -54,7 +54,7 @@ export function suggestPlugin<T extends SuggestItem>(options: SuggestOptions<T>)
   const render = () => {
     if (!open) return close();
     if (!list) {
-      list = el("div", { class: "kf-popup kf-suggest", popover: "manual", role: "listbox", id, "aria-label": options.label });
+      list = el("div", { class: "kolom-popup kolom-suggest", popover: "manual", role: "listbox", id, "aria-label": options.label });
       options.root().append(list);
       list.showPopover?.();
       // Clicks must not take the focus from the text.
@@ -64,13 +64,13 @@ export function suggestPlugin<T extends SuggestItem>(options: SuggestOptions<T>)
     list.replaceChildren(
       ...(items.length
         ? items.map((item, i) => {
-            const option = el("div", { class: "kf-option", role: "option", id: `${id}-${i}`, "aria-selected": String(i === index) });
+            const option = el("div", { class: "kolom-option", role: "option", id: `${id}-${i}`, "aria-selected": String(i === index) });
             if (item.icon) option.insertAdjacentHTML("beforeend", item.icon);
             option.append(item.label);
             option.addEventListener("click", () => choose(item));
             return option;
           })
-        : [el("div", { class: "kf-suggest-empty" }, options.empty)]),
+        : [el("div", { class: "kolom-suggest-empty" }, options.empty)]),
     );
     if (items.length) {
       editorView.dom.setAttribute("aria-activedescendant", `${id}-${index}`);

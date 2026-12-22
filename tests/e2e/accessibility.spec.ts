@@ -4,11 +4,11 @@ import { button, content, html, open } from "./helpers";
 
 const document =
   '<h2>Title</h2><p>Text <a href="https://example.com">link</a> <mark style="background-color: yellow">marked</mark></p>' +
-  '<ul class="kf-checklist"><li data-checked="true"><p>done</p></li></ul><figure><img src="/picture.svg" alt="Blue"></figure>' +
+  '<ul class="kolom-checklist"><li data-checked="true"><p>done</p></li></ul><figure><img src="/picture.svg" alt="Blue"></figure>' +
   "<table><tbody><tr><th><p>head</p></th></tr><tr><td><p>cell</p></td></tr></tbody></table><p>end</p>";
 
 const problems = async (page: Page) => {
-  const { violations } = await new AxeBuilder({ page }).include(".kf").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+  const { violations } = await new AxeBuilder({ page }).include(".kolom").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
   return violations.map((v) => `${v.id}: ${v.help} ${v.nodes.map((n) => n.html.slice(0, 160)).join(" | ")}`);
 };
 
@@ -24,7 +24,7 @@ for (const theme of ["light", "dark"])
       await content(page).getByText(place, { exact: true }).click();
       await page.waitForTimeout(300);
       await button(page, name).click();
-      await expect(page.locator(".kf-popup"), name).toBeVisible();
+      await expect(page.locator(".kolom-popup"), name).toBeVisible();
       expect.soft(await problems(page), `${name} at ${place}`).toEqual([]);
       await page.keyboard.press("Escape");
     }
@@ -42,7 +42,7 @@ test("the toolbar is one tab stop, and focus comes back to where it was", async 
   const last = await focused();
   await page.keyboard.press("Tab");
   expect(await focused()).not.toBe(last);
-  expect(await page.locator(".kf-toolbar button[tabindex='0']").count()).toBe(1);
+  expect(await page.locator(".kolom-toolbar button[tabindex='0']").count()).toBe(1);
   await page.keyboard.press("Shift+Tab");
   expect(await focused()).toBe(last);
 });
@@ -67,9 +67,9 @@ test("with reduced motion, forced colours and 400% zoom the editor still works",
   await page.setViewportSize({ width: 320, height: 256 });
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
   await open(page, "controlled", "<p>text</p>");
-  expect(await page.evaluate(() => window.document.querySelector(".kf")!.scrollWidth - window.document.querySelector(".kf")!.clientWidth)).toBe(0);
+  expect(await page.evaluate(() => window.document.querySelector(".kolom")!.scrollWidth - window.document.querySelector(".kolom")!.clientWidth)).toBe(0);
   await button(page, "Text color").click();
-  const box = (await page.locator(".kf-popup").boundingBox())!;
+  const box = (await page.locator(".kolom-popup").boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(320);
   expect(box.y + box.height).toBeLessThanOrEqual(256);

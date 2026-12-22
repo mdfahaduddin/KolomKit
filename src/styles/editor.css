@@ -1,24 +1,24 @@
 /* The doubled class beats element resets such as Tailwind Preflight, layered or not. */
-.kf.kf {
+.kolom.kolom {
   box-sizing: border-box;
   position: relative;
   color: inherit;
   font: inherit;
-  background: var(--kf-surface, transparent);
-  border: 1px solid var(--kf-border, color-mix(in srgb, currentColor 22%, transparent));
-  border-radius: var(--kf-radius, 8px);
+  background: var(--kolom-surface, transparent);
+  border: 1px solid var(--kolom-border, color-mix(in srgb, currentColor 22%, transparent));
+  border-radius: var(--kolom-radius, 8px);
 }
-.kf.kf[data-kf-scheme="dark"] {
+.kolom.kolom[data-kolom-scheme="dark"] {
   color-scheme: dark;
 }
-.kf.kf[data-kf-scheme="light"] {
+.kolom.kolom[data-kolom-scheme="light"] {
   color-scheme: light;
 }
-.kf.kf:is([data-kf-theme="light"], [data-kf-theme="dark"]) {
-  color: var(--kf-auto-text);
-  background: var(--kf-surface, var(--kf-auto-surface));
+.kolom.kolom:is([data-kolom-theme="light"], [data-kolom-theme="dark"]) {
+  color: var(--kolom-auto-text);
+  background: var(--kolom-surface, var(--kolom-auto-surface));
 }
-.kf .kf-content {
+.kolom .kolom-content {
   box-sizing: border-box;
   position: relative;
   min-height: 8em;
@@ -29,28 +29,28 @@
   white-space: break-spaces;
   font-variant-ligatures: none;
 }
-.kf .kf-content p:empty::before {
+.kolom .kolom-content p:empty::before {
   content: none;
 }
-.kf .kf-placeholder::before {
+.kolom .kolom-placeholder::before {
   content: attr(data-placeholder);
   float: left;
   height: 0;
   opacity: 0.6;
   pointer-events: none;
 }
-.kf .kf-dropcursor {
+.kolom .kolom-dropcursor {
   background: currentColor;
 }
-.kf .ProseMirror-gapcursor {
+.kolom .ProseMirror-gapcursor {
   display: none;
   position: absolute;
   pointer-events: none;
 }
-.kf .ProseMirror-focused .ProseMirror-gapcursor {
+.kolom .ProseMirror-focused .ProseMirror-gapcursor {
   display: block;
 }
-.kf .ProseMirror-gapcursor::after {
+.kolom .ProseMirror-gapcursor::after {
   content: "";
   display: block;
   position: absolute;
@@ -58,39 +58,39 @@
   width: 20px;
   border-top: 1px solid currentColor;
 }
-.kf .ProseMirror-selectednode {
-  outline: 2px solid var(--kf-accent, var(--kf-auto-accent, currentColor));
+.kolom .ProseMirror-selectednode {
+  outline: 2px solid var(--kolom-accent, var(--kolom-auto-accent, currentColor));
 }
-.kf .kf-checklist > li::before,
-.kf .kf-checklist > li[data-checked="true"]::after {
+.kolom .kolom-checklist > li::before,
+.kolom .kolom-checklist > li[data-checked="true"]::after {
   content: none;
 }
-.kf .kf-checklist > li > input {
+.kolom .kolom-checklist > li > input {
   position: absolute;
   top: 0.3em;
   left: 0.1em;
   width: 1em;
   height: 1em;
   margin: 0;
-  accent-color: var(--kf-accent, var(--kf-auto-accent));
+  accent-color: var(--kolom-accent, var(--kolom-auto-accent));
 }
-.kf .kf-toolbar {
+.kolom .kolom-toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 0;
   padding: 4px;
-  border-bottom: 1px solid var(--kf-border, color-mix(in srgb, currentColor 22%, transparent));
+  border-bottom: 1px solid var(--kolom-border, color-mix(in srgb, currentColor 22%, transparent));
 }
-.kf .kf-group {
+.kolom .kolom-group {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
   padding: 0 4px;
 }
-.kf .kf-group + .kf-group {
+.kolom .kolom-group + .kolom-group {
   border-inline-start: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
-.kf :is(button, input) {
+.kolom :is(button, input) {
   box-sizing: border-box;
   margin: 0;
   color: inherit;
@@ -98,14 +98,14 @@
   letter-spacing: normal;
   text-transform: none;
 }
-.kf button {
+.kolom button {
   appearance: none;
   border: 0;
   background: transparent;
   box-shadow: none;
   cursor: pointer;
 }
-.kf .kf-button {
+.kolom .kolom-button {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -118,19 +118,19 @@
   line-height: 1;
   border-radius: 6px;
 }
-.kf button svg {
+.kolom button svg {
   display: block;
   flex: none;
   width: 18px;
   height: 18px;
 }
-.kf .kf-button .kf-chevron {
+.kolom .kolom-button .kolom-chevron {
   width: 12px;
   height: 12px;
   opacity: 0.7;
 }
 /* The current colour, over the lower edge of the icon. The border keeps white visible on white. */
-.kf .kf-color {
+.kolom .kolom-color {
   position: absolute;
   inset-block-end: 5px;
   inset-inline-start: 5px;
@@ -140,10 +140,10 @@
   border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
   border-radius: 2px;
 }
-.kf .kf-color[hidden] {
+.kolom .kolom-color[hidden] {
   display: none;
 }
-.kf .kf-value {
+.kolom .kolom-value {
   width: 5.5em;
   overflow: hidden;
   text-align: start;
@@ -151,22 +151,22 @@
   white-space: nowrap;
   line-height: 1.4;
 }
-.kf :is(.kf-button, .kf-option, .kf-text-button):hover:enabled {
+.kolom :is(.kolom-button, .kolom-option, .kolom-text-button):hover:enabled {
   background: color-mix(in srgb, currentColor 10%, transparent);
 }
-.kf .kf-button:is([aria-pressed="true"], [aria-expanded="true"]),
-.kf .kf-option[aria-selected="true"] {
-  background: color-mix(in srgb, var(--kf-accent, var(--kf-auto-accent)) 18%, transparent);
+.kolom .kolom-button:is([aria-pressed="true"], [aria-expanded="true"]),
+.kolom .kolom-option[aria-selected="true"] {
+  background: color-mix(in srgb, var(--kolom-accent, var(--kolom-auto-accent)) 18%, transparent);
 }
-.kf .kf-button:disabled {
+.kolom .kolom-button:disabled {
   opacity: 0.4;
   cursor: default;
 }
-.kf :is(button, input):focus-visible {
-  outline: 2px solid var(--kf-accent, var(--kf-auto-accent));
+.kolom :is(button, input):focus-visible {
+  outline: 2px solid var(--kolom-accent, var(--kolom-auto-accent));
   outline-offset: 1px;
 }
-.kf .kf-popup {
+.kolom .kolom-popup {
   position: fixed;
   inset: auto;
   box-sizing: border-box;
@@ -179,17 +179,17 @@
   color: inherit;
   font-size: 14px;
   line-height: 1.4;
-  background: var(--kf-surface, var(--kf-auto-surface));
-  border: 1px solid var(--kf-border, color-mix(in srgb, currentColor 22%, transparent));
-  border-radius: var(--kf-radius, 8px);
+  background: var(--kolom-surface, var(--kolom-auto-surface));
+  border: 1px solid var(--kolom-border, color-mix(in srgb, currentColor 22%, transparent));
+  border-radius: var(--kolom-radius, 8px);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
 }
-.kf .kf-list {
+.kolom .kolom-list {
   display: flex;
   flex-direction: column;
   min-width: 140px;
 }
-.kf .kf-option {
+.kolom .kolom-option {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -197,55 +197,55 @@
   text-align: start;
   border-radius: 4px;
 }
-.kf .kf-swatches {
+.kolom .kolom-swatches {
   display: grid;
   grid-template-columns: repeat(10, 22px);
   gap: 5px;
   padding: 4px;
 }
-.kf .kf-swatch {
+.kolom .kolom-swatch {
   width: 22px;
   height: 22px;
   padding: 0;
   border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
   border-radius: 4px;
 }
-.kf .kf-swatch[aria-pressed="true"] {
+.kolom .kolom-swatch[aria-pressed="true"] {
   outline: 2px solid currentColor;
   outline-offset: 1px;
 }
-.kf .kf-row {
+.kolom .kolom-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 4px;
 }
-.kf :is(.kf-custom, .kf-check) {
+.kolom :is(.kolom-custom, .kolom-check) {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.kf .kf-custom input {
+.kolom .kolom-custom input {
   width: 36px;
   height: 24px;
   padding: 0;
   border: 0;
   background: transparent;
 }
-.kf .kf-text-button {
+.kolom .kolom-text-button {
   min-height: 32px;
   padding: 4px 12px;
   border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
   border-radius: 6px;
 }
-.kf .kf-primary {
+.kolom .kolom-primary {
   margin-inline-start: auto;
-  border-color: var(--kf-accent, var(--kf-auto-accent));
-  color: var(--kf-accent, var(--kf-auto-accent));
+  border-color: var(--kolom-accent, var(--kolom-auto-accent));
+  color: var(--kolom-accent, var(--kolom-auto-accent));
   font-weight: 600;
 }
-.kf .kf-dialog {
+.kolom .kolom-dialog {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -254,15 +254,15 @@
   max-width: 100%;
   padding: 6px;
 }
-.kf .kf-dialog .kf-row {
+.kolom .kolom-dialog .kolom-row {
   padding: 0;
 }
-.kf .kf-field {
+.kolom .kolom-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-.kf .kf-field input {
+.kolom .kolom-field input {
   width: 100%;
   height: 34px;
   padding: 0 8px;
@@ -270,41 +270,41 @@
   border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
   border-radius: 6px;
 }
-.kf .kf-field input[aria-invalid="true"] {
+.kolom .kolom-field input[aria-invalid="true"] {
   border-width: 2px;
 }
-.kf .kf-error {
+.kolom .kolom-error {
   font-weight: 600;
 }
-.kf .kf-error:empty {
+.kolom .kolom-error:empty {
   display: none;
 }
-.kf .kf-image {
+.kolom .kolom-image {
   display: inline-block;
   position: relative;
   max-width: 100%;
 }
 /* An image that cannot load still needs a place to click. */
-.kf .kf-image img {
+.kolom .kolom-image img {
   min-width: 24px;
   min-height: 24px;
 }
 /* The outline shows what is selected. The browser would also colour the space around it. */
-.kf .ProseMirror-hideselection *::selection {
+.kolom .ProseMirror-hideselection *::selection {
   background: transparent;
 }
-.kf .ProseMirror-hideselection {
+.kolom .ProseMirror-hideselection {
   caret-color: transparent;
 }
 /* A figure is as wide as the text, so what is in it gets the outline. */
-.kf figure.ProseMirror-selectednode {
+.kolom figure.ProseMirror-selectednode {
   outline: none;
 }
-.kf figure.ProseMirror-selectednode > :is(.kf-image, iframe) {
-  outline: 2px solid var(--kf-accent, var(--kf-auto-accent));
+.kolom figure.ProseMirror-selectednode > :is(.kolom-image, iframe) {
+  outline: 2px solid var(--kolom-accent, var(--kolom-auto-accent));
   outline-offset: 2px;
 }
-.kf .kf-resize {
+.kolom .kolom-resize {
   display: none;
   position: absolute;
   top: 50%;
@@ -312,26 +312,26 @@
   height: 36px;
   margin-top: -18px;
   box-sizing: border-box;
-  background: var(--kf-accent, var(--kf-auto-accent));
-  border: 2px solid var(--kf-surface, var(--kf-auto-surface));
+  background: var(--kolom-accent, var(--kolom-auto-accent));
+  border: 2px solid var(--kolom-surface, var(--kolom-auto-surface));
   border-radius: 6px;
   cursor: ew-resize;
   touch-action: none;
 }
-.kf .kf-resize[data-side="left"] {
+.kolom .kolom-resize[data-side="left"] {
   left: -6px;
 }
-.kf .kf-resize[data-side="right"] {
+.kolom .kolom-resize[data-side="right"] {
   right: -6px;
 }
-.kf [aria-readonly="false"] .ProseMirror-selectednode .kf-resize {
+.kolom [aria-readonly="false"] .ProseMirror-selectednode .kolom-resize {
   display: block;
 }
 /* While editing, a click selects the video. When read-only, it plays. */
-.kf [aria-readonly="false"] iframe {
+.kolom [aria-readonly="false"] iframe {
   pointer-events: none;
 }
-.kf .kf-uploading {
+.kolom .kolom-uploading {
   display: block;
   width: fit-content;
   margin: 4px 0;
@@ -341,116 +341,116 @@
   font-size: 14px;
   opacity: 0.75;
 }
-.kf .kf-dialog input[hidden] {
+.kolom .kolom-dialog input[hidden] {
   display: none;
 }
-.kf .tableWrapper {
+.kolom .tableWrapper {
   overflow-x: auto;
 }
-.kf .selectedCell::after {
+.kolom .selectedCell::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--kf-accent, var(--kf-auto-accent)) 22%, transparent);
+  background: color-mix(in srgb, var(--kolom-accent, var(--kolom-auto-accent)) 22%, transparent);
   pointer-events: none;
 }
-.kf .column-resize-handle {
+.kolom .column-resize-handle {
   position: absolute;
   top: 0;
   right: -2px;
   bottom: 0;
   width: 4px;
-  background: var(--kf-accent, var(--kf-auto-accent));
+  background: var(--kolom-accent, var(--kolom-auto-accent));
   pointer-events: none;
 }
-.kf .resize-cursor {
+.kolom .resize-cursor {
   cursor: col-resize;
 }
-.kf .kf-option:disabled {
+.kolom .kolom-option:disabled {
   opacity: 0.4;
   cursor: default;
 }
-.kf .kf-line {
+.kolom .kolom-line {
   height: 1px;
   margin: 4px 0;
   background: color-mix(in srgb, currentColor 18%, transparent);
 }
-.kf .kf-size-grid {
+.kolom .kolom-size-grid {
   display: grid;
   grid-template-columns: repeat(8, 22px);
   gap: 3px;
   padding: 4px;
 }
-.kf .kf-size-cell {
+.kolom .kolom-size-cell {
   width: 22px;
   height: 22px;
   padding: 0;
   border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
   border-radius: 3px;
 }
-.kf .kf-size-cell[data-on] {
-  background: color-mix(in srgb, var(--kf-accent, var(--kf-auto-accent)) 35%, transparent);
-  border-color: var(--kf-accent, var(--kf-auto-accent));
+.kolom .kolom-size-cell[data-on] {
+  background: color-mix(in srgb, var(--kolom-accent, var(--kolom-auto-accent)) 35%, transparent);
+  border-color: var(--kolom-accent, var(--kolom-auto-accent));
 }
-.kf .kf-size {
+.kolom .kolom-size {
   font-size: 12px;
   text-align: center;
 }
 /* High-contrast modes replace colours, which would make all swatches and all button states look the same. */
 @media (forced-colors: active) {
-  .kf :is(.kf-swatch, .kf-color) {
+  .kolom :is(.kolom-swatch, .kolom-color) {
     forced-color-adjust: none;
   }
-  .kf :is(.kf-button:is([aria-pressed="true"], [aria-expanded="true"]), .kf-option[aria-selected="true"], .kf-size-cell[data-on]) {
+  .kolom :is(.kolom-button:is([aria-pressed="true"], [aria-expanded="true"]), .kolom-option[aria-selected="true"], .kolom-size-cell[data-on]) {
     border: 2px solid Highlight;
   }
 }
-.kf .kf-find {
+.kolom .kolom-find {
   display: flex;
   align-items: flex-end;
   gap: 2px;
 }
-.kf .kf-find .kf-field {
+.kolom .kolom-find .kolom-field {
   flex: 1;
   margin-right: 4px;
 }
-.kf .kf-find-status:empty {
+.kolom .kolom-find-status:empty {
   display: none;
 }
 /* Found text. The current match also has an outline, so it does not depend on colour alone. */
-.kf .kf-match {
-  background: color-mix(in srgb, var(--kf-accent, var(--kf-auto-accent)) 22%, transparent);
+.kolom .kolom-match {
+  background: color-mix(in srgb, var(--kolom-accent, var(--kolom-auto-accent)) 22%, transparent);
   border-radius: 2px;
 }
-.kf .kf-match-current {
-  background: color-mix(in srgb, var(--kf-accent, var(--kf-auto-accent)) 40%, transparent);
-  outline: 2px solid var(--kf-accent, var(--kf-auto-accent));
+.kolom .kolom-match-current {
+  background: color-mix(in srgb, var(--kolom-accent, var(--kolom-auto-accent)) 40%, transparent);
+  outline: 2px solid var(--kolom-accent, var(--kolom-auto-accent));
 }
-.kf .kf-status {
+.kolom .kolom-status {
   padding: 4px 10px;
-  border-top: 1px solid var(--kf-border, color-mix(in srgb, currentColor 20%, transparent));
+  border-top: 1px solid var(--kolom-border, color-mix(in srgb, currentColor 20%, transparent));
   font-size: 0.8125em;
   opacity: 0.8;
   text-align: end;
 }
-.kf.kf-fullscreen {
+.kolom.kolom-fullscreen {
   position: fixed;
   inset: 0;
   z-index: 2147483000;
   display: flex;
   flex-direction: column;
   border-radius: 0;
-  background: var(--kf-surface, var(--kf-auto-surface));
+  background: var(--kolom-surface, var(--kolom-auto-surface));
 }
-.kf.kf-fullscreen .kf-content {
+.kolom.kolom-fullscreen .kolom-content {
   flex: 1;
   max-height: none !important;
   overflow: auto;
 }
-html.kf-fullscreen-page {
+html.kolom-fullscreen-page {
   overflow: hidden;
 }
-.kf .kf-source {
+.kolom .kolom-source {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -463,16 +463,16 @@ html.kf-fullscreen-page {
   resize: vertical;
   white-space: pre-wrap;
 }
-.kf.kf-fullscreen .kf-source {
+.kolom.kolom-fullscreen .kolom-source {
   flex: 1;
   resize: none;
 }
-.kf .kf-characters {
+.kolom .kolom-characters {
   display: grid;
   grid-template-columns: repeat(8, 30px);
   gap: 2px;
 }
-.kf .kf-character {
+.kolom .kolom-character {
   width: 30px;
   height: 30px;
   padding: 0;
@@ -482,42 +482,42 @@ html.kf-fullscreen-page {
   border-radius: 4px;
   color: inherit;
 }
-.kf .kf-character:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--kf-accent, var(--kf-auto-accent)) 18%, transparent);
+.kolom .kolom-character:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--kolom-accent, var(--kolom-auto-accent)) 18%, transparent);
 }
-.kf .kf-characters-panel {
+.kolom .kolom-characters-panel {
   width: auto;
 }
-.kf .kf-characters-panel select {
+.kolom .kolom-characters-panel select {
   height: 32px;
   color: inherit;
   background: transparent;
   border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
   border-radius: 6px;
 }
-.kf .kf-suggest {
+.kolom .kolom-suggest {
   min-width: 200px;
   max-height: 280px;
 }
-.kf .kf-suggest .kf-option svg {
+.kolom .kolom-suggest .kolom-option svg {
   width: 16px;
   height: 16px;
 }
-.kf .kf-suggest-empty {
+.kolom .kolom-suggest-empty {
   padding: 6px 10px;
   opacity: 0.75;
 }
-.kf .kf-shortcuts {
+.kolom .kolom-shortcuts {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 6px 14px;
   margin: 0;
   outline: none; /* it has the focus only so that keys scroll the popup */
 }
-.kf .kf-shortcuts dd {
+.kolom .kolom-shortcuts dd {
   margin: 0;
 }
-.kf .kf-shortcuts kbd {
+.kolom .kolom-shortcuts kbd {
   font: inherit;
   font-size: 0.9em;
   padding: 1px 6px;
@@ -525,6 +525,6 @@ html.kf-fullscreen-page {
   border-radius: 4px;
   white-space: nowrap;
 }
-.kf .kf-shortcuts-panel {
+.kolom .kolom-shortcuts-panel {
   width: 360px;
 }

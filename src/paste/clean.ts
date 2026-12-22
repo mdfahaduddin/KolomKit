@@ -110,7 +110,7 @@ function markChecklists(document: Document): void {
   for (const list of all(document, "ul")) {
     const items = [...list.children].filter((child) => child.matches("li"));
     if (!items.some((item) => item.matches("[role=checkbox]") || box(item))) continue;
-    list.className = "kf-checklist";
+    list.className = "kolom-checklist";
     for (const item of items) {
       const input = box(item);
       item.setAttribute("data-checked", String(input ? input.checked : item.getAttribute("aria-checked") === "true"));

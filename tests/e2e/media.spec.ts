@@ -11,7 +11,7 @@ const file = (name: string, mimeType = "image/png") => ({ name, mimeType, buffer
 test.beforeEach(({ page }) => page.route(/youtube|vimeo/, (route) => route.fulfill({ contentType: "text/html", body: "video" })));
 
 async function drag(page: Page, side: "left" | "right", by: number) {
-  const box = (await content(page).locator(`.kf-resize[data-side=${side}]`).boundingBox())!;
+  const box = (await content(page).locator(`.kolom-resize[data-side=${side}]`).boundingBox())!;
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -96,9 +96,9 @@ test("uploading from the dialog shows a placeholder and keeps typed text", async
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Upload from device" }).click();
   await (await chooser).setFiles([file("one"), file("two")]);
-  await expect(page.locator(".kf-uploading")).toHaveCount(2);
+  await expect(page.locator(".kolom-uploading")).toHaveCount(2);
   await page.keyboard.type("hello", { delay: 20 });
-  await expect(page.locator(".kf-uploading")).toHaveCount(0);
+  await expect(page.locator(".kolom-uploading")).toHaveCount(0);
   await page.keyboard.type(" world", { delay: 20 });
   await expect(html(page)).toContainText("hello world");
   await expect(html(page)).toHaveText(/\?one".*\?two"/);
@@ -117,9 +117,9 @@ test("typing goes on after an upload replaces the empty line the cursor was on",
 test("a refused upload is removed and reported", async ({ page }) => {
   await open(page, "media", "<p>a</p>", "&upload=fail");
   expect(await send(page, "drop")).toBe(true);
-  await expect(page.locator(".kf-uploading")).toHaveCount(1);
+  await expect(page.locator(".kolom-uploading")).toHaveCount(1);
   await expect(page.getByTestId("error")).toHaveText("refused");
-  await expect(page.locator(".kf-uploading")).toHaveCount(0);
+  await expect(page.locator(".kolom-uploading")).toHaveCount(0);
   await expectHTML(page, "<p>a</p>");
 });
 
@@ -127,8 +127,8 @@ test("dropping a file never makes the browser open it", async ({ page }) => {
   await open(page, "media", "<p>a</p>");
   expect(await send(page, "drop")).toBe(true);
   expect(await send(page, "drop", "application/pdf")).toBe(true);
-  expect(await send(page, "drop", "image/png", "", page.locator(".kf-toolbar"))).toBe(true);
-  expect(await send(page, "dragover", "image/png", "", page.locator(".kf-toolbar"))).toBe(true);
+  expect(await send(page, "drop", "image/png", "", page.locator(".kolom-toolbar"))).toBe(true);
+  expect(await send(page, "dragover", "image/png", "", page.locator(".kolom-toolbar"))).toBe(true);
   await expectHTML(page, "<p>a</p>");
   await open(page, "media", "<p>a</p>", "&readonly=1&upload=ok");
   expect(await send(page, "dragover")).toBe(true);
@@ -177,12 +177,12 @@ test("a video is added, selected by a click, and playable when read-only", async
 test("a read-only image has no handles", async ({ page }) => {
   await open(page, "media", figure(), "&readonly=1");
   await image(page).click();
-  await expect(content(page).locator(".kf-resize").first()).toBeHidden();
+  await expect(content(page).locator(".kolom-resize").first()).toBeHidden();
 });
 
 test("an image dropped on the toolbar by mistake is still added", async ({ page }) => {
   await open(page, "media", "<p>a</p>", "&upload=ok");
-  await send(page, "drop", "image/png", "", page.locator(".kf-toolbar"));
+  await send(page, "drop", "image/png", "", page.locator(".kolom-toolbar"));
   await expect(image(page)).toHaveCount(1);
 });
 
@@ -190,7 +190,7 @@ test("the first click selects an image at the top of a document", async ({ page 
   await open(page, "media", `${figure(' width="200"')}<p>text</p>`);
   await loaded(page);
   await image(page).click();
-  await expect(content(page).locator(".kf-resize").first()).toBeVisible();
+  await expect(content(page).locator(".kolom-resize").first()).toBeVisible();
 });
 
 test("a percentage means the same size while editing as on the page", async ({ page }) => {
@@ -200,7 +200,7 @@ test("a percentage means the same size while editing as on the page", async ({ p
   const size = async () => (await image(page).boundingBox())!;
   expect((await size()).width).toBeCloseTo(line / 2, 0);
   await image(page).click();
-  const [handle, box] = [(await content(page).locator(".kf-resize[data-side=right]").boundingBox())!, await size()];
+  const [handle, box] = [(await content(page).locator(".kolom-resize[data-side=right]").boundingBox())!, await size()];
   expect(Math.abs(handle.x + handle.width / 2 - box.x - box.width)).toBeLessThan(3);
   await drag(page, "right", -50);
   expect((await size()).width).toBeCloseTo(line / 2 - 50, -1);

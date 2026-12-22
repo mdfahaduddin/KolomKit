@@ -16,7 +16,7 @@ export function openPopup(options: {
 }): () => void {
   const { root, anchor, content, label, onClose } = options;
   const before = document.activeElement as HTMLElement | null;
-  const popup = el("div", { class: "kf-popup", popover: "manual", role: "dialog", "aria-label": label }, content);
+  const popup = el("div", { class: "kolom-popup", popover: "manual", role: "dialog", "aria-label": label }, content);
   root.append(popup);
   popup.showPopover?.();
 

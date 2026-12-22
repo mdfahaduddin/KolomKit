@@ -1,5 +1,5 @@
 import type { AppProps } from "next/app";
-import "kfeditor/styles.css";
+import "kolomkit/styles.css";
 
 export default function App({ Component, pageProps }: AppProps) {
   return <Component {...pageProps} />;

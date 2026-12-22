@@ -32,7 +32,7 @@ describe("the source view", () => {
     editor.toggleSource();
     typeSource(element, "<p>one two</p>");
     expect([editor.getText(), editor.isEmpty(), editor.getStats().words]).toEqual(["one two", false, 2]);
-    expect(element.querySelector(".kf-status")!.textContent).toContain("2 words");
+    expect(element.querySelector(".kolom-status")!.textContent).toContain("2 words");
   });
   test("commands do not change the hidden text", () => {
     const { editor } = make({ content: "<p>a</p>" });
@@ -67,7 +67,7 @@ describe("hostile or broken HTML", () => {
   });
   test("a mention's name is one line", () => {
     const { editor } = make({ content: '<p><span data-mention="1">@Abdur<br>\n Rahim</span></p>' });
-    expect(editor.getHTML()).toBe('<p><span class="kf-mention" data-mention="1">@Abdur Rahim</span></p>');
+    expect(editor.getHTML()).toBe('<p><span class="kolom-mention" data-mention="1">@Abdur Rahim</span></p>');
   });
 });
 
@@ -81,7 +81,7 @@ describe("mention suggestions that arrive late", () => {
     return made;
   };
   const settle = () => new Promise((done) => setTimeout(done));
-  const list = (element: HTMLElement) => element.querySelector(".kf-suggest");
+  const list = (element: HTMLElement) => element.querySelector(".kolom-suggest");
 
   test("do not open the list after the @ is gone", async () => {
     const { editor, element } = setup();
@@ -98,7 +98,7 @@ describe("mention suggestions that arrive late", () => {
     answers[0]([{ id: "1", label: "Rahim" }]);
     await settle();
     type(editor, "a"); // its answer has not come yet
-    list(element)!.querySelector<HTMLElement>(".kf-option")!.click();
+    list(element)!.querySelector<HTMLElement>(".kolom-option")!.click();
     expect(editor.getText()).toBe("x @Rahim ");
   });
 });

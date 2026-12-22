@@ -7,7 +7,7 @@ const found = (editor: ReturnType<typeof make>["editor"]) => {
   return { texts: matches.map((m) => doc.textBetween(m.from, m.to)), current, count: matches.length };
 };
 const marked = (editor: ReturnType<typeof make>["editor"]) =>
-  [...editor.view.dom.querySelectorAll(".kf-match")].map((e) => e.textContent);
+  [...editor.view.dom.querySelectorAll(".kolom-match")].map((e) => e.textContent);
 
 test("finds every match, ignoring case, and marks them without changing the HTML", () => {
   const html = "<p>Cat cat CAT</p><p>concat</p>";
@@ -15,7 +15,7 @@ test("finds every match, ignoring case, and marks them without changing the HTML
   expect(editor.run("find", { query: "cat" })).toBe(true);
   expect(found(editor)).toEqual({ texts: ["Cat", "cat", "CAT", "cat"], current: 0, count: 4 });
   expect(marked(editor)).toEqual(["Cat", "cat", "CAT", "cat"]);
-  expect(editor.view.dom.querySelectorAll(".kf-match-current")).toHaveLength(1);
+  expect(editor.view.dom.querySelectorAll(".kolom-match-current")).toHaveLength(1);
   expect(editor.getHTML()).toBe(html);
   expect(calls).toEqual([]);
 });

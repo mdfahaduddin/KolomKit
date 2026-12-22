@@ -36,7 +36,7 @@ export function countText(doc: Node): TextStats {
 }
 
 /** Set on a transaction that brings content back from the source view, so that nobody loses their work. */
-export const anyLength = "kf-any-length";
+export const anyLength = "kolom-any-length";
 
 /** Stops changes that would make the text longer than `max` characters. Content loaded with `setHTML` is kept. */
 export function maxLengthPlugin(max: number): Plugin {

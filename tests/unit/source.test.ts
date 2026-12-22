@@ -6,7 +6,7 @@ beforeAll(() => Object.assign(Range.prototype, { getClientRects: () => [], getBo
 
 const toggle = (editor: ReturnType<typeof make>["editor"]) =>
   editor.root.querySelector<HTMLButtonElement>('button[aria-label="HTML source"]')!.click();
-const area = (editor: ReturnType<typeof make>["editor"]) => editor.root.querySelector<HTMLTextAreaElement>("textarea.kf-source");
+const area = (editor: ReturnType<typeof make>["editor"]) => editor.root.querySelector<HTMLTextAreaElement>("textarea.kolom-source");
 
 test("shows the HTML, one block per line, in place of the text", () => {
   const { editor } = make({ content: "<h2>Title</h2><p>a <strong>b</strong></p>" });

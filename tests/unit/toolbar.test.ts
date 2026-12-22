@@ -8,7 +8,7 @@ test("an app extension can add a button", () => {
     toolbar: ["hello"],
     labels: { hello: "Say hello" },
   });
-  const button = editor.root.querySelector<HTMLButtonElement>(".kf-toolbar button")!;
+  const button = editor.root.querySelector<HTMLButtonElement>(".kolom-toolbar button")!;
   expect(button.getAttribute("aria-label")).toBe("Say hello");
   button.click();
   expect(editor.getHTML()).toBe("<p>hello</p>");

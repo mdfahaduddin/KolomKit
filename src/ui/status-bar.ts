@@ -3,7 +3,7 @@ import { el } from "./dom";
 
 /** The number of words and characters, below the text. */
 export function statusBar(editor: Editor, max?: number): HTMLElement {
-  const bar = el("div", { class: "kf-status" });
+  const bar = el("div", { class: "kolom-status" });
   const count = (key: string, n: number) => editor.label(n === 1 ? key : `${key}s`).replace("{count}", String(n));
   let last = "";
   const show = () => {

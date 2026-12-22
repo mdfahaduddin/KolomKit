@@ -21,7 +21,7 @@ test("button state follows the cursor", async ({ page }) => {
 test("no button submits the host form", async ({ page }) => {
   await open(page, "form", "<p>one two</p>");
   await selectText(page, "two");
-  const buttons = page.locator(".kf-toolbar button");
+  const buttons = page.locator(".kolom-toolbar button");
   for (let i = 0; i < (await buttons.count()); i++) {
     // Printing opens the browser's print dialog, which headless Firefox never closes. print.spec.ts tests it.
     if ((await buttons.nth(i).getAttribute("aria-label")) === "Print") {
@@ -50,8 +50,8 @@ test("editor fields are not part of the host form", async ({ page }) => {
 
 test("one tab stop; arrow keys, Home and End move; disabled items are skipped", async ({ page }) => {
   await open(page, "toolbar", "<p>a</p>");
-  await expect(page.locator('.kf-toolbar button[tabindex="0"]')).toHaveCount(1);
-  await page.locator('.kf-toolbar button[tabindex="0"]').focus();
+  await expect(page.locator('.kolom-toolbar button[tabindex="0"]')).toHaveCount(1);
+  await page.locator('.kolom-toolbar button[tabindex="0"]').focus();
   // Undo and redo are disabled, so the first stop is the block type.
   await expect(button(page, "Block type")).toBeFocused();
   await page.keyboard.press("ArrowRight");
@@ -64,7 +64,7 @@ test("one tab stop; arrow keys, Home and End move; disabled items are skipped", 
   await expect(button(page, "Keyboard shortcuts")).toBeFocused();
   await page.keyboard.press("Home");
   await expect(button(page, "Block type")).toBeFocused();
-  await expect(page.locator('.kf-toolbar button[tabindex="0"]')).toHaveCount(1);
+  await expect(page.locator('.kolom-toolbar button[tabindex="0"]')).toHaveCount(1);
 });
 
 test("Alt+F10 goes from the text to the toolbar", async ({ page }) => {
@@ -76,7 +76,7 @@ test("Alt+F10 goes from the text to the toolbar", async ({ page }) => {
 
 test("every button has a name and a tooltip with its shortcut", async ({ page, browserName }) => {
   await open(page, "toolbar");
-  for (const b of await page.locator(".kf-toolbar button").all()) expect(await b.getAttribute("aria-label")).toBeTruthy();
+  for (const b of await page.locator(".kolom-toolbar button").all()) expect(await b.getAttribute("aria-label")).toBeTruthy();
   const mac = await page.evaluate(() => /Mac/.test(navigator.platform));
   test.info().annotations.push({ type: "browser", description: browserName });
   await expect(button(page, "Bold")).toHaveAttribute("title", mac ? "Bold (⌘B)" : "Bold (Ctrl+B)");
@@ -84,9 +84,9 @@ test("every button has a name and a tooltip with its shortcut", async ({ page, b
 
 test("toolbar can be hidden, reordered and translated", async ({ page }) => {
   await open(page, "toolbar", "", "&toolbar=false");
-  await expect(page.locator(".kf-toolbar")).toHaveCount(0);
+  await expect(page.locator(".kolom-toolbar")).toHaveCount(0);
   await open(page, "toolbar", "", "&toolbar=italic,|,bold&bold=মোটা");
-  expect(await page.locator(".kf-toolbar button").evaluateAll((all) => all.map((b) => b.getAttribute("aria-label")))).toEqual(
+  expect(await page.locator(".kolom-toolbar button").evaluateAll((all) => all.map((b) => b.getAttribute("aria-label")))).toEqual(
     ["Italic", "মোটা"]);
 });
 

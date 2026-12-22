@@ -53,7 +53,7 @@ describe("web pages", () => {
   });
   test("task lists", () => {
     expect(paste('<ul class="contains-task-list"><li><input type="checkbox" checked> a</li><li><input type="checkbox"> b</li></ul>'))
-      .toBe('<ul class="kf-checklist"><li data-checked="true"><p>a</p></li><li data-checked="false"><p>b</p></li></ul>');
+      .toBe('<ul class="kolom-checklist"><li data-checked="true"><p>a</p></li><li data-checked="false"><p>b</p></li></ul>');
   });
   test("hidden and unsafe content is dropped", () => {
     expect(paste('<p>a<span style="display: none">b</span><script>x()</script><a href="javascript:x()" onclick="y()">c</a></p>')).toBe("<p>ac</p>");
@@ -161,6 +161,6 @@ test("small things", () => {
     '<h1 style="text-align: center;">T</h1><blockquote><p>a</p><p>b</p></blockquote>');
   expect(paste('<p><span style="background-color: rgba(0, 0, 0, 0)">a</span></p>')).toBe("<p>a</p>");
   expect(paste('<ul><li><input type="checkbox" checked>a</li><li>b</li></ul>')).toBe(
-    '<ul class="kf-checklist"><li data-checked="true"><p>a</p></li><li data-checked="false"><p>b</p></li></ul>');
+    '<ul class="kolom-checklist"><li data-checked="true"><p>a</p></li><li data-checked="false"><p>b</p></li></ul>');
   expect(paste("<p>a</p><p hidden>b</p>")).toBe("<p>a</p>");
 });

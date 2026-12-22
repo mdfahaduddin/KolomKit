@@ -1,7 +1,7 @@
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { KFEditor, type KFEditorProps } from "../../../src/react";
+import { KolomKit, type KolomKitProps } from "../../../src/react";
 import { adaptContentColors } from "../../../src";
 import "../../../src/styles/content.css";
 import "../../../src/styles/editor.css";
@@ -10,7 +10,7 @@ const params = new URLSearchParams(location.search);
 const initial = params.get("html") ?? "";
 
 /** An editor that holds its value in state and shows it, with the number of onChange calls. */
-export function Controlled({ back = (h) => h, delay = 0, children, ...props }: KFEditorProps & {
+export function Controlled({ back = (h) => h, delay = 0, children, ...props }: KolomKitProps & {
   back?: (html: string) => string; delay?: number; children?: (set: (html: string) => void) => ReactNode;
 }) {
   const [value, setValue] = useState(initial);
@@ -18,7 +18,7 @@ export function Controlled({ back = (h) => h, delay = 0, children, ...props }: K
   const count = useRef(0);
   return (
     <>
-      <KFEditor
+      <KolomKit
         {...props}
         value={value}
         onChange={(html) => {
@@ -79,10 +79,10 @@ function ThemeCase() {
       <div
         style={{
           ...(params.get("section") ? { background: "rgb(20, 20, 40)", color: "#eee" } : {}),
-          ...(params.get("accent") ? ({ "--kf-accent": "rgb(250, 240, 200)" } as object) : {}),
+          ...(params.get("accent") ? ({ "--kolom-accent": "rgb(250, 240, 200)" } as object) : {}),
         }}
       >
-        {mounted && <Controlled theme={(params.get("theme") ?? "auto") as KFEditorProps["theme"]} adaptColors={params.get("adapt") === "on"} />}
+        {mounted && <Controlled theme={(params.get("theme") ?? "auto") as KolomKitProps["theme"]} adaptColors={params.get("adapt") === "on"} />}
       </div>
     </>
   );
@@ -90,7 +90,7 @@ function ThemeCase() {
 
 const list = params.get("toolbar");
 const bold = params.get("bold");
-const options: Partial<KFEditorProps> = {
+const options: Partial<KolomKitProps> = {
   readOnly: params.has("readonly"),
   toolbar: list === "false" ? false : list?.split(","),
   labels: bold ? { bold } : undefined,
@@ -100,7 +100,7 @@ const options: Partial<KFEditorProps> = {
 const picture = (color: string) => `/picture.svg?${color}`;
 
 /** "ok" answers after a moment, "fail" refuses. The address carries the file name. */
-const upload: KFEditorProps["onImageUpload"] = (file) =>
+const upload: KolomKitProps["onImageUpload"] = (file) =>
   new Promise((resolve, reject) =>
     setTimeout(() => (params.get("upload") === "fail" ? reject(new Error("refused")) : resolve({ url: picture(file.name) })), 400));
 
@@ -174,7 +174,7 @@ function SavedCase() {
     <>
       <button id="dark" onClick={() => document.documentElement.classList.add("dark")}>dark</button>
       <button id="undo" onClick={() => undo.current()}>undo</button>
-      <div className="kf"><div id="saved" className="kf-content" ref={element} dangerouslySetInnerHTML={{ __html: initial }} /></div>
+      <div className="kolom"><div id="saved" className="kolom-content" ref={element} dangerouslySetInnerHTML={{ __html: initial }} /></div>
     </>
   );
 }
@@ -184,7 +184,7 @@ const cases: Record<string, () => ReactNode> = {
   debounced: () => <Controlled delay={300} />,
   normalised: () => <Controlled back={(h) => h.replaceAll("</p>", "</p>\n")} />,
   "normalised-late": () => <Controlled delay={200} back={(h) => h.replaceAll("</p>", "</p>\n")} />,
-  null: () => <KFEditor value={null} placeholder="Empty" />,
+  null: () => <KolomKit value={null} placeholder="Empty" />,
   mentions: () => (
     <Controlled
       mentions={async (query) => {

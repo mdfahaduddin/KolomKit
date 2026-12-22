@@ -33,7 +33,7 @@ export function imageDialog(editor: Editor, close: () => void): HTMLElement {
   ];
   if (editor.canUpload && !current) {
     const files = el("input", { type: "file", accept: "image/*", multiple: "", hidden: "" });
-    const upload = el("button", { class: "kf-text-button" }, editor.label("imageUpload"));
+    const upload = el("button", { class: "kolom-text-button" }, editor.label("imageUpload"));
     upload.addEventListener("click", () => files.click());
     files.addEventListener("change", () => {
       const chosen = [...(files.files ?? [])];

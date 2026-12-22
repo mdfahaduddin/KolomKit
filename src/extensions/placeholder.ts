@@ -10,7 +10,7 @@ export function placeholderPlugin(getText: () => string): Plugin {
         const text = getText();
         if (!text || !isEmptyDocument(doc)) return null;
         return DecorationSet.create(doc, [
-          Decoration.node(0, doc.content.size, { class: "kf-placeholder", "data-placeholder": text }),
+          Decoration.node(0, doc.content.size, { class: "kolom-placeholder", "data-placeholder": text }),
         ]);
       },
     },

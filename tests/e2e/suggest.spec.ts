@@ -53,5 +53,5 @@ test("@ suggests people from the app and inserts a mention", async ({ page }) =>
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await page.keyboard.type("!");
-  await expect(html(page)).toHaveText('<p>Hi <span class="kf-mention" data-mention="2">@Rakib</span> !</p>');
+  await expect(html(page)).toHaveText('<p>Hi <span class="kolom-mention" data-mention="2">@Rakib</span> !</p>');
 });

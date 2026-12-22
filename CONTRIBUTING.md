@@ -44,7 +44,7 @@ Add `-- --project=chromium` to a browser test to use one browser.
 - **Text is never lost,** and the cursor never jumps.
 - **Saved HTML loads back as exactly the same HTML.** Otherwise React apps that control the value lose undo.
 - **No `window` or `document` while importing,** so the package works on a server.
-- **CSS** selectors start with `.kf` or `.kf-content`, and variables with `--kf-`.
+- **CSS** selectors start with `.kolom` or `.kolom-content`, and variables with `--kolom-`.
 - **Interface text** goes in `src/ui/labels.ts`, so it can be translated.
 - **Every control** works by keyboard and has a name for screen readers.
 - The whole editor stays under 150 kB gzipped.

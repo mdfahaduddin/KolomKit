@@ -1,59 +1,59 @@
-/* Content: used by the editor, and on its own to show saved HTML inside an element with class "kf-content". */
-.kf-content {
+/* Content: used by the editor, and on its own to show saved HTML inside an element with class "kolom-content". */
+.kolom-content {
   overflow-wrap: break-word;
   line-height: 1.6;
 }
 /* "plaintext" makes each block follow the direction of its own text. */
-.kf-content :is(p, h1, h2, h3, h4, h5, h6, li, pre) {
+.kolom-content :is(p, h1, h2, h3, h4, h5, h6, li, pre) {
   unicode-bidi: plaintext;
   text-align: start;
 }
-.kf-content p {
+.kolom-content p {
   margin: 0 0 0.75em;
 }
-.kf-content p:empty::before {
+.kolom-content p:empty::before {
   content: "\200b";
 }
-.kf-content > :first-child {
+.kolom-content > :first-child {
   margin-top: 0;
 }
-.kf-content > :last-child {
+.kolom-content > :last-child {
   margin-bottom: 0;
 }
-.kf-content :is(h1, h2, h3, h4, h5, h6) {
+.kolom-content :is(h1, h2, h3, h4, h5, h6) {
   margin: 1.2em 0 0.5em;
   font-weight: 700;
   line-height: 1.3;
 }
-.kf-content h1 {
+.kolom-content h1 {
   font-size: 2em;
 }
-.kf-content h2 {
+.kolom-content h2 {
   font-size: 1.5em;
 }
-.kf-content h3 {
+.kolom-content h3 {
   font-size: 1.25em;
 }
-.kf-content h4 {
+.kolom-content h4 {
   font-size: 1.1em;
 }
-.kf-content h5 {
+.kolom-content h5 {
   font-size: 1em;
 }
-.kf-content h6 {
+.kolom-content h6 {
   font-size: 0.9em;
 }
-.kf-content blockquote {
+.kolom-content blockquote {
   margin: 0 0 0.75em;
   padding: 0 0 0 1em;
   border: 0 solid color-mix(in srgb, currentColor 30%, transparent);
   border-inline-start-width: 3px;
 }
-.kf-content :is(pre, code) {
+.kolom-content :is(pre, code) {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.9em;
 }
-.kf-content pre {
+.kolom-content pre {
   margin: 0 0 0.75em;
   padding: 0.8em 1em;
   overflow-x: auto;
@@ -61,55 +61,55 @@
   background: color-mix(in srgb, currentColor 8%, transparent);
   border-radius: 6px;
 }
-.kf-content pre code {
+.kolom-content pre code {
   font-size: inherit;
 }
-.kf-content :not(pre) > code {
+.kolom-content :not(pre) > code {
   padding: 0.1em 0.3em;
   background: color-mix(in srgb, currentColor 10%, transparent);
   border-radius: 4px;
 }
-.kf-content hr {
+.kolom-content hr {
   height: 0;
   margin: 1.25em 0;
   border: 0 solid color-mix(in srgb, currentColor 30%, transparent);
   border-top-width: 1px;
 }
-.kf-content mark {
+.kolom-content mark {
   color: inherit;
 }
-.kf-content strong {
+.kolom-content strong {
   font-weight: 700;
 }
-.kf-content :is(ul, ol) {
+.kolom-content :is(ul, ol) {
   margin: 0 0 0.75em;
   padding: 0 0 0 1.7em;
 }
-.kf-content ul {
+.kolom-content ul {
   list-style: disc;
 }
-.kf-content ul ul {
+.kolom-content ul ul {
   list-style: circle;
 }
-.kf-content ol {
+.kolom-content ol {
   list-style: decimal;
 }
-.kf-content li > :is(p, ul, ol) {
+.kolom-content li > :is(p, ul, ol) {
   margin-bottom: 0.25em;
 }
-.kf-content ul.kf-checklist {
+.kolom-content ul.kolom-checklist {
   padding-left: 0;
   list-style: none;
 }
-.kf-content li > ul.kf-checklist {
+.kolom-content li > ul.kolom-checklist {
   padding-left: 1.7em;
 }
 /* Saved checklists draw their box here, so they need no JavaScript. */
-.kf-content .kf-checklist > li {
+.kolom-content .kolom-checklist > li {
   position: relative;
   padding-left: 1.7em;
 }
-.kf-content .kf-checklist > li::before {
+.kolom-content .kolom-checklist > li::before {
   content: "";
   position: absolute;
   top: 0.3em;
@@ -120,7 +120,7 @@
   border: 1.5px solid currentColor;
   border-radius: 3px;
 }
-.kf-content .kf-checklist > li[data-checked="true"]::after {
+.kolom-content .kolom-checklist > li[data-checked="true"]::after {
   content: "";
   position: absolute;
   top: 0.42em;
@@ -132,27 +132,27 @@
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-.kf-content a {
-  color: var(--kf-accent, var(--kf-auto-accent, revert));
+.kolom-content a {
+  color: var(--kolom-accent, var(--kolom-auto-accent, revert));
   text-decoration: underline;
 }
-.kf-content figure {
+.kolom-content figure {
   margin: 0 0 0.75em;
   padding: 0;
 }
 /* Resets make images blocks, which would switch off their alignment. */
-.kf-content figure img {
+.kolom-content figure img {
   display: inline-block;
   max-width: 100%;
   height: auto;
   vertical-align: middle;
 }
-.kf-content figcaption {
+.kolom-content figcaption {
   margin-top: 0.4em;
   font-size: 0.9em;
   opacity: 0.8;
 }
-.kf-content figure iframe {
+.kolom-content figure iframe {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -162,36 +162,36 @@
   border: 0;
 }
 /* A table wider than the page scrolls instead of stretching it. */
-.kf-content {
+.kolom-content {
   overflow-x: auto;
 }
-.kf-content table {
+.kolom-content table {
   width: 100%;
   margin: 0 0 0.75em;
   border-collapse: collapse;
   table-layout: fixed;
 }
-.kf-content :is(td, th) {
+.kolom-content :is(td, th) {
   position: relative;
   padding: 0.4em 0.6em;
   vertical-align: top;
   text-align: start;
   border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
 }
-.kf-content th {
+.kolom-content th {
   font-weight: 700;
   background-color: color-mix(in srgb, currentColor 8%, transparent);
 }
-.kf-content :is(td, th) > :first-child {
+.kolom-content :is(td, th) > :first-child {
   margin-top: 0;
 }
-.kf-content :is(td, th) > :last-child {
+.kolom-content :is(td, th) > :last-child {
   margin-bottom: 0;
 }
-.kf-content .kf-mention {
+.kolom-content .kolom-mention {
   padding: 0 2px;
   border-radius: 4px;
-  color: var(--kf-accent, var(--kf-auto-accent, #2563eb));
+  color: var(--kolom-accent, var(--kolom-auto-accent, #2563eb));
   background: color-mix(in srgb, currentColor 12%, transparent);
   white-space: nowrap;
 }
