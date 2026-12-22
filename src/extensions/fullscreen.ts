@@ -1,4 +1,4 @@
-import type { Command } from "prosemirror-state";
+import { Plugin } from "prosemirror-state";
 import type { Editor } from "../core/editor";
 import type { Extension } from "../core/extension";
 import { icons } from "../ui/icons.generated";
@@ -12,26 +12,32 @@ function setFull(root: HTMLElement, on: boolean) {
   root.ownerDocument.documentElement.classList.toggle("kf-fullscreen-page", on);
 }
 
-/** Escape leaves full screen. */
-const leave: Command = (_state, dispatch, view) => {
-  const root = view?.dom.closest<HTMLElement>(".kf");
-  if (!root?.classList.contains(className)) return false;
-  if (dispatch) {
-    setFull(root, false);
-    view!.dispatch(view!.state.tr); // updates the button
-  }
-  return true;
-};
+/** Escape anywhere in the editor leaves full screen. Popups handle their own Escape first. */
+const escapePlugin = () =>
+  new Plugin({
+    view(view) {
+      const root = view.dom.parentElement?.closest<HTMLElement>(".kf") ?? view.dom.parentElement!;
+      const onKey = (event: KeyboardEvent) => {
+        if (event.key !== "Escape" || event.isComposing || !root.classList.contains(className)) return;
+        event.preventDefault();
+        setFull(root, false);
+        view.dispatch(view.state.tr); // updates the button
+      };
+      root.addEventListener("keydown", onKey);
+      return { destroy: () => root.removeEventListener("keydown", onKey) };
+    },
+  });
 
 export function fullscreen(): Extension {
   return {
     name: "fullscreen",
-    keys: () => ({ Escape: leave }),
+    plugins: () => [escapePlugin()],
     toolbar: [
       {
         name: "fullscreen",
         icon: icons.fullscreen,
         readOnly: true,
+        inSourceView: true,
         isActive: isFull,
         run(editor) {
           setFull(editor.root, !isFull(editor));

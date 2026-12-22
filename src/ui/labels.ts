@@ -97,4 +97,12 @@ export const defaultLabels: Record<string, string> = {
   characters: "{count} characters",
   charactersOf: "{count} / {max} characters",
   fullscreen: "Full screen",
+  sourceView: "HTML source",
+  specialCharacters: "Special characters",
+  charCommon: "Common",
+  charCurrency: "Currency",
+  charArrows: "Arrows",
+  charMath: "Math",
+  charBangla: "Bangla",
+  charEmoji: "Emoji",
 };

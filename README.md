@@ -66,9 +66,11 @@ All buttons, in their normal order:
 - `undo`, `redo`, `blockType`, `fontFamily`, `fontSize`
 - `bold`, `italic`, `underline`, `strike`, `textColor`, `highlight`, `clearFormatting`
 - `align`, `lineHeight`, `bulletList`, `orderedList`, `checklist`, `outdent`, `indent`
-- `link`, `image`, `video`, `table`, `blockquote`, `codeBlock`, `horizontalRule`
+- `link`, `image`, `video`, `table`, `specialCharacters`, `blockquote`, `codeBlock`, `horizontalRule`
 - `code`, `subscript`, `superscript`
-- `findReplace`, `fullscreen`
+- `findReplace`, `sourceView`, `fullscreen`
+
+`sourceView` shows the HTML for editing. When you go back, the HTML is cleaned the same way as loaded HTML, so scripts and unknown tags are removed. `specialCharacters` has symbols, currency signs such as ৳, arrows, maths, Bangla digits and emoji.
 
 ```tsx
 const toolbar = ["bold", "italic", "|", "bulletList", "link"]; // outside the component
@@ -118,6 +120,7 @@ Run these with `run(command, args)` on the `ref`. They return `false` if they do
 
 | Commands | Argument |
 |---|---|
+| `insertText` | `{ text }`, at the cursor, with the formatting there |
 | `undo`, `redo`, `clearFormatting`, `indent`, `outdent`, `insertHorizontalRule` | |
 | `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, `toggleSubscript`, `toggleSuperscript` | |
 | `toggleBulletList`, `toggleOrderedList`, `toggleChecklist`, `toggleChecked`, `toggleBlockquote`, `toggleCodeBlock`, `setParagraph` | |

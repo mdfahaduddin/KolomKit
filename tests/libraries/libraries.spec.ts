@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ratio } from "../e2e/helpers";
 
+// Chosen colours show exactly as chosen unless adaptColors is on, which this app sets, so all of it must be readable.
 const document =
   '<h2>Heading</h2><p>Text with <a href="https://example.com">a link</a>, <span style="color: #000000">black</span>, ' +
   '<span style="color: #ffffff">white</span> and <mark style="background-color: yellow">marked</mark></p>' +

@@ -37,4 +37,6 @@ export const icons = {
   findNext: svg('<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />'),
   findPrevious: svg('<path d="m5 12 7-7 7 7" /><path d="M12 19V5" />'),
   fullscreen: svg('<path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" />'),
+  sourceView: svg('<path d="m18 16 4-4-4-4" /><path d="m6 8-4 4 4 4" /><path d="m14.5 4-5 16" />'),
+  specialCharacters: svg('<path d="M3 20h4.5a.5.5 0 0 0 .5-.5v-.282a.52.52 0 0 0-.247-.437 8 8 0 1 1 8.494-.001.52.52 0 0 0-.247.438v.282a.5.5 0 0 0 .5.5H21" />'),
 };

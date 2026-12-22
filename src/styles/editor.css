@@ -435,3 +435,48 @@
 html.kf-fullscreen-page {
   overflow: hidden;
 }
+.kf .kf-source {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 200px;
+  padding: 12px 16px;
+  font: 0.875em/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+.kf.kf-fullscreen .kf-source {
+  flex: 1;
+  resize: none;
+}
+.kf .kf-characters {
+  display: grid;
+  grid-template-columns: repeat(8, 30px);
+  gap: 2px;
+}
+.kf .kf-character {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 1.05em;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+}
+.kf .kf-character:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--kf-accent, var(--kf-auto-accent)) 18%, transparent);
+}
+.kf .kf-characters-panel {
+  width: auto;
+}
+.kf .kf-characters-panel select {
+  height: 32px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 6px;
+}

@@ -8,7 +8,7 @@ export function Editor({ id }: { id: string }) {
   const [html, setHtml] = useState(initial);
   return (
     <div id={id}>
-      <KFEditor value={html} onChange={setHtml} placeholder="Write something" />
+      <KFEditor value={html} onChange={setHtml} placeholder="Write something" adaptColors />
       <output data-testid={`${id}-html`} hidden>{html}</output>
     </div>
   );

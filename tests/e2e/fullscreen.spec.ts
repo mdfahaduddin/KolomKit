@@ -15,6 +15,10 @@ test("full screen fills the window, and the button or Escape leaves it", async (
   await expect(button(page, "Full screen")).toHaveAttribute("aria-pressed", "false");
   expect((await root.boundingBox())!.height).toBeLessThan(size.height);
   await button(page, "Full screen").click();
+  // Escape also works from the toolbar.
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Full screen")).toHaveAttribute("aria-pressed", "false");
+  await button(page, "Full screen").click();
   await button(page, "Full screen").click();
   await expect(button(page, "Full screen")).toHaveAttribute("aria-pressed", "false");
 });

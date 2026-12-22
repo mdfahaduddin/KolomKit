@@ -1,6 +1,7 @@
 import type { Extension } from "../core/extension";
 import { base } from "./base";
 import { blocks } from "./blocks";
+import { characters } from "./characters";
 import { checklist } from "./checklist";
 import { history } from "./history";
 import { image } from "./image";
@@ -11,6 +12,7 @@ import { marks } from "./marks";
 import { fullscreen } from "./fullscreen";
 import { paste } from "./paste";
 import { search } from "./search";
+import { source } from "./source";
 import { tables } from "./tables";
 import { textStyle } from "./text-style";
 import { video } from "./video";
@@ -22,6 +24,6 @@ import { video } from "./video";
 export function defaultExtensions(): Extension[] {
   return [
     base(), history(), lists(), checklist(), blocks(), indent(), link(), marks(), textStyle(), image(), video(),
-    tables(), paste(), search(), fullscreen(),
+    tables(), paste(), search(), source(), fullscreen(), characters(),
   ];
 }

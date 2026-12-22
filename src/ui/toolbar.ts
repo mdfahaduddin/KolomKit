@@ -18,6 +18,8 @@ export interface ToolbarItem {
   popup?(editor: Editor, close: () => void): HTMLElement;
   /** Also works in a read-only editor. */
   readOnly?: boolean;
+  /** Also works while the HTML source view is open. */
+  inSourceView?: boolean;
   /** The current value, for example "Heading 2". */
   text?(editor: Editor): string;
 }
@@ -25,8 +27,8 @@ export interface ToolbarItem {
 /** "|" starts a new group. */
 export const defaultToolbar =
   ("undo redo | blockType | fontFamily fontSize | bold italic underline strike textColor highlight clearFormatting | " +
-    "align lineHeight | bulletList orderedList checklist outdent indent | link image video table blockquote codeBlock horizontalRule | " +
-    "code subscript superscript | findReplace fullscreen").split(" ");
+    "align lineHeight | bulletList orderedList checklist outdent indent | link image video table specialCharacters blockquote codeBlock horizontalRule | " +
+    "code subscript superscript | findReplace sourceView fullscreen").split(" ");
 
 /** A toolbar button for a command that takes no arguments. */
 export const commandItem = (
@@ -144,7 +146,8 @@ export class Toolbar {
   private refresh(): void {
     const { editor } = this;
     for (const { item, button, value } of this.buttons) {
-      button.disabled = (editor.isReadOnly && !item.readOnly) || item.isEnabled?.(editor) === false;
+      button.disabled =
+        (editor.isReadOnly && !item.readOnly) || (editor.isSourceOpen && !item.inSourceView) || item.isEnabled?.(editor) === false;
       if (item.isActive) button.setAttribute("aria-pressed", String(item.isActive(editor)));
       if (value) {
         value.textContent = item.text!(editor);

@@ -3,7 +3,7 @@ import { dropCursor } from "prosemirror-dropcursor";
 import { gapCursor } from "prosemirror-gapcursor";
 import { keymap } from "prosemirror-keymap";
 import type { Mark, Node, Schema } from "prosemirror-model";
-import { EditorState, TextSelection, type Plugin, type Transaction } from "prosemirror-state";
+import { EditorState, Selection, TextSelection, type Plugin, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { defaultExtensions } from "../extensions";
 import { placeholderPlugin } from "../extensions/placeholder";
@@ -70,6 +70,13 @@ const fixedThemes: Record<"light" | "dark", { surface: RGB; text: RGB }> = {
 /** The value all items share, or null. */
 const same = <T>(values: T[]): T | null => (new Set(values).size === 1 ? values[0] : null);
 
+/** HTML with each top-level block on a line of its own. */
+function sourceLines(html: string): string {
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  return [...template.content.children].map((child) => child.outerHTML).join("\n");
+}
+
 const cssSize = (value: number | string | undefined) =>
   value === undefined ? "" : typeof value === "number" ? `${value}px` : value;
 
@@ -92,6 +99,7 @@ export class Editor {
   private readonly uploads: UploadOptions;
   private placeholder: string;
   private readOnly: boolean;
+  private source: HTMLTextAreaElement | null = null;
 
   constructor(private readonly options: EditorOptions) {
     const combined = combineExtensions([...defaultExtensions(), ...(options.extensions ?? [])]);
@@ -177,7 +185,47 @@ export class Editor {
   }
 
   getHTML(): string {
+    // In the source view, the HTML being typed, cleaned as it will be when it goes back to the text.
+    if (this.source) return serializeHTML(parseHTML(this.source.value, this.schema));
     return serializeHTML(this.view.state.doc);
+  }
+
+  /** Whether the HTML source view is open. */
+  get isSourceOpen(): boolean {
+    return !!this.source;
+  }
+
+  /**
+   * Shows the HTML in a text area in place of the text, or goes back. The HTML goes back through the same
+   * cleaning as loaded HTML, as one undo step.
+   */
+  toggleSource(): void {
+    const { source } = this;
+    if (!source) {
+      const area = document.createElement("textarea");
+      area.className = "kf-source";
+      area.spellcheck = false;
+      area.readOnly = this.readOnly;
+      area.setAttribute("aria-label", this.label("sourceView"));
+      area.value = sourceLines(this.getHTML());
+      area.addEventListener("input", () => this.options.onChange?.(this.getHTML()));
+      this.source = area;
+      this.view.dom.hidden = true;
+      this.view.dom.after(area);
+      area.focus();
+    } else {
+      const html = this.getHTML();
+      this.source = null;
+      source.remove();
+      this.view.dom.hidden = false;
+      if (html !== this.getHTML()) {
+        const doc = parseHTML(html, this.schema);
+        const tr = this.view.state.tr.replaceWith(0, this.view.state.doc.content.size, doc.content);
+        this.view.dispatch(tr.setSelection(Selection.atStart(tr.doc)));
+      }
+      this.view.focus();
+    }
+    this.notify();
   }
 
   /** Replaces the document and clears undo history. Does not call `onChange`. */
@@ -204,6 +252,7 @@ export class Editor {
       state = state.apply(tr);
     }
     this.view.updateState(keepSearch(this.view.state, state));
+    if (this.source) this.source.value = sourceLines(serializeHTML(state.doc));
     this.notify();
   }
 
@@ -296,6 +345,7 @@ export class Editor {
 
   setReadOnly(value: boolean): void {
     this.readOnly = value;
+    if (this.source) this.source.readOnly = value;
     this.refresh();
   }
 
