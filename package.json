@@ -4,7 +4,7 @@
   "description": "Free, full-featured rich text editor for React and Next.js. MIT licensed, with no paid tier.",
   "license": "MIT",
   "author": "mdfahaduddin (https://github.com/mdfahaduddin)",
-  "homepage": "https://github.com/mdfahaduddin/KolomKit#readme",
+  "homepage": "https://kolom-kit.vercel.app",
   "bugs": "https://github.com/mdfahaduddin/KolomKit/issues",
   "repository": {
     "type": "git",

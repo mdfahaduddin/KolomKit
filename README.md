@@ -2,6 +2,8 @@
 
 A free rich text editor for React and Next.js. MIT licensed: no paid tier, licence key, usage limit or tracking, in open or closed source products.
 
+**[Try the demo](https://kolom-kit.vercel.app)** · **[Documentation](https://kolom-kit.vercel.app/docs)**
+
 - Text formatting, headings, lists, checklists, links, quotes and code blocks
 - Images: upload, paste, drop, resize, align and caption
 - YouTube and Vimeo videos
