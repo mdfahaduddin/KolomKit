@@ -1,7 +1,7 @@
 {
   "name": "kolomkit",
   "version": "1.0.1",
-  "description": "Free, full-featured rich text editor for React and Next.js. MIT licensed, with no paid tier.",
+  "description": "Free WYSIWYG rich text editor for React and Next.js, with tables, images, mentions and clean pasting from Word. MIT licensed, with no paid tier.",
   "license": "MIT",
   "author": "mdfahaduddin (https://github.com/mdfahaduddin)",
   "homepage": "https://kolom-kit.vercel.app",
@@ -14,10 +14,17 @@
   "keywords": [
     "editor",
     "rich-text",
+    "rich-text-editor",
+    "text-editor",
     "wysiwyg",
+    "wysiwyg-editor",
+    "html-editor",
     "react",
+    "react-editor",
+    "react-component",
     "nextjs",
-    "prosemirror"
+    "prosemirror",
+    "typescript"
   ],
   "files": [
     "dist",
