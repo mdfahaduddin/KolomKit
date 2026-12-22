@@ -63,7 +63,7 @@ export const KFEditor = forwardRef<KFEditorRef, KFEditorProps>(function KFEditor
     };
   }, []);
 
-  const { readOnly = false, placeholder = "", minHeight, maxHeight, theme = "auto", adaptColors = true } = props;
+  const { readOnly = false, placeholder = "", minHeight, maxHeight, theme = "auto", adaptColors = false } = props;
 
   useEffect(() => {
     const editor = editorRef.current;

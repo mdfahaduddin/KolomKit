@@ -5,8 +5,13 @@ const black = '<p>plain <span style="color: rgb(0, 0, 0);">black</span></p>';
 const shown = (page: Page, text: string) =>
   page.getByText(text, { exact: true }).last().evaluate((e) => getComputedStyle(e).color);
 
-test("black text on dark is readable, and the saved HTML keeps black", async ({ page }) => {
+test("chosen colours show exactly as chosen", async ({ page }) => {
   await open(page, "theme", black, "&start=dark");
+  expect(await shown(page, "black")).toBe("rgb(0, 0, 0)");
+});
+
+test("with adaptColors, black text on dark is readable, and the saved HTML keeps black", async ({ page }) => {
+  await open(page, "theme", black, "&start=dark&adapt=on");
   expect(ratio(await shown(page, "black"), "rgb(11, 15, 25)")).toBeGreaterThanOrEqual(4.5);
   await content(page).click();
   await page.keyboard.press("ControlOrMeta+End");
@@ -19,8 +24,8 @@ test("unstyled text on a yellow highlight in dark mode is readable", async ({ pa
   expect(ratio(await shown(page, "marked"), "rgb(255, 255, 0)")).toBeGreaterThanOrEqual(4.5);
 });
 
-test("switching theme updates shown colours without onChange", async ({ page }) => {
-  await open(page, "theme", black);
+test("with adaptColors, switching theme updates shown colours without onChange", async ({ page }) => {
+  await open(page, "theme", black, "&adapt=on");
   expect(await shown(page, "black")).toBe("rgb(0, 0, 0)");
   await page.locator("#dark-class").click();
   await expect.poll(async () => ratio(await shown(page, "black"), "rgb(11, 15, 25)")).toBeGreaterThanOrEqual(4.5);

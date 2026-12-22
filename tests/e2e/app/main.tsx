@@ -82,7 +82,7 @@ function ThemeCase() {
           ...(params.get("accent") ? ({ "--kf-accent": "rgb(250, 240, 200)" } as object) : {}),
         }}
       >
-        {mounted && <Controlled theme={(params.get("theme") ?? "auto") as KFEditorProps["theme"]} />}
+        {mounted && <Controlled theme={(params.get("theme") ?? "auto") as KFEditorProps["theme"]} adaptColors={params.get("adapt") === "on"} />}
       </div>
     </>
   );
@@ -94,7 +94,7 @@ const options: Partial<KFEditorProps> = {
   readOnly: params.has("readonly"),
   toolbar: list === "false" ? false : list?.split(","),
   labels: bold ? { bold } : undefined,
-  adaptColors: params.get("adapt") !== "off",
+  adaptColors: params.get("adapt") === "on",
 };
 
 const picture = (color: string) => `/picture.svg?${color}`;

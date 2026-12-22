@@ -121,9 +121,9 @@ test("destroy stops all theme listeners", async ({ page }) => {
   expect(await surface()).toBe(before);
 });
 
-test("adaptColors={false} shows white text as white", async ({ page }) => {
+test("white text shows as white, and adaptColors makes it readable", async ({ page }) => {
   const white = '<p><span style="color: rgb(255, 255, 255);">white</span></p>';
-  for (const [query, expected] of [["&adapt=off", "rgb(255, 255, 255)"], ["", null]] as const) {
+  for (const [query, expected] of [["", "rgb(255, 255, 255)"], ["&adapt=on", null]] as const) {
     await openCase(page, "toolbar", white, query);
     const color = await editorText(page).getByText("white").evaluate((e) => getComputedStyle(e).color);
     if (expected) expect(color).toBe(expected);

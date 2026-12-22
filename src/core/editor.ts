@@ -41,8 +41,9 @@ export interface EditorOptions {
   /** "auto", the default, follows the host app. */
   theme?: Theme;
   /**
-   * Shows coloured text that would be hard to read on the background, such as white text on white, in a
-   * readable shade. On by default. The saved HTML keeps the chosen colour either way.
+   * Also shows chosen text colours that are hard to read on the background, such as black text from Word in dark
+   * mode, in a readable shade. Off by default, so chosen colours show exactly as chosen. Text without its own
+   * colour stays readable on highlights and cell colours either way, and the saved HTML never changes.
    */
   adaptColors?: boolean;
   /** Called after user changes and `run()`, never on mount or from `setHTML()`. */
@@ -110,9 +111,9 @@ export class Editor {
       dropCursor({ color: false, class: "kf-dropcursor" }),
       gapCursor(),
       placeholderPlugin(() => this.placeholder),
-      readableColorsPlugin(() => this.adaptColors ? {
-        background: this.currentBackground, text: this.currentText, link: this.currentLink,
-      } : null),
+      readableColorsPlugin(() => ({
+        background: this.currentBackground, text: this.currentText, link: this.currentLink, chosen: this.adaptColors,
+      })),
     ];
 
     this.root = document.createElement("div");
@@ -158,7 +159,7 @@ export class Editor {
       });
     options.element.append(this.root);
     this.theme = options.theme ?? "auto";
-    this.adaptColors = options.adaptColors ?? true;
+    this.adaptColors = options.adaptColors ?? false;
     this.updateTheme();
     this.stopWatching = watchTheme(this.root, () => this.updateTheme());
     if (options.autoFocus) this.focus();

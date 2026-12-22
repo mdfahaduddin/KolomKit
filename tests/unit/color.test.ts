@@ -27,11 +27,11 @@ describe("adaptColors", () => {
   const html = '<p><span style="color: rgb(255, 255, 255);">white</span></p>';
   const shown = (editor: ReturnType<typeof make>["editor"]) =>
     [...editor.view.dom.querySelectorAll<HTMLElement>("span")].map((span) => span.style.color);
-  test("is on by default: white text on a light theme is shown darker", () => {
-    expect(shown(make({ content: html, theme: "light" }).editor)).not.toEqual(["rgb(255, 255, 255)"]);
+  test("is off by default: a colour shows exactly as chosen", () => {
+    expect(shown(make({ content: html, theme: "light" }).editor)).toEqual(["rgb(255, 255, 255)"]);
   });
   test("off shows the colour as chosen, and can be switched later", () => {
-    const { editor } = make({ content: html, theme: "light", adaptColors: false });
+    const { editor } = make({ content: html, theme: "light" });
     expect(shown(editor)).toEqual(["rgb(255, 255, 255)"]);
     editor.setAdaptColors(true);
     expect(shown(editor)).not.toEqual(["rgb(255, 255, 255)"]);
