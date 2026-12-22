@@ -43,6 +43,10 @@ test.each([
   ["image", { src: "/a.png", align: "center; x: y" }],
   ["video", { src: "https://evil.example/embed" }],
   ["table_cell", { background: "red; position: fixed" }],
+  ["table_cell", { rowspan: 999999 }],
+  ["table_cell", { colspan: 0 }],
+  ["table_cell", { colspan: 1.5 }],
+  ["table_header", { colwidth: [99999999] }],
   ["mention", { id: 1, label: "a" }],
 ])("%s refuses unsafe attributes %j", (type, attrs) => {
   const { editor } = make();
@@ -57,9 +61,15 @@ test("links refuse unsafe addresses", () => {
 test.each([
   `<span data-pm-slice='0 0 ["heading",{"level":2}]'>x</span>`,
   `<span data-pm-slice="0 0 [&quot;heading&quot;,{&quot;level&quot;:2}]">x</span>`,
-])("the context of a pasted copy is not used: %s", (html) => {
+])("a valid context of a copy from this editor is kept: %s", (html) => {
   const { editor } = make();
   paste(editor, html);
+  expect(editor.getHTML()).toBe("<h2>x</h2>");
+});
+
+test("an invalid context is ignored, and the text is kept", () => {
+  const { editor } = make();
+  paste(editor, `<span data-pm-slice='0 0 ["heading",{"level":"9"}]'>x</span>`);
   expect(editor.getHTML()).toBe("<p>x</p>");
 });
 

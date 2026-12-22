@@ -128,6 +128,17 @@ export function tables(): Extension {
       },
     },
   });
+  // Spans and widths a crafted copy could make huge. Tables made here never come close.
+  for (const cell of [nodes.table_cell, nodes.table_header]) {
+    const span = (most: number) => allow((v) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= most, "cell span");
+    cell.attrs!.colspan.validate = span(100);
+    cell.attrs!.rowspan.validate = span(1000);
+    const widths = cell.attrs!.colwidth.validate as (v: unknown) => void;
+    cell.attrs!.colwidth.validate = (v: unknown) => {
+      widths(v);
+      if (Array.isArray(v) && v.some((w) => w < 0 || w > maxWidth)) throw new RangeError("Invalid column width");
+    };
+  }
   return {
     name: "tables",
     nodes: {

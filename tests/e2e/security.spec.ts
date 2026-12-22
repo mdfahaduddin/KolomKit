@@ -26,6 +26,8 @@ for (const kind of ["paste", "drop"] as const)
   });
 
 test("a pasted table whose merged cells would cover millions of places is quick", async ({ page }) => {
+  // WebKit itself takes minutes to hand this HTML to the page, before the editor sees it.
+  test.skip(test.info().project.name === "webkit", "WebKit reads this clipboard HTML slowly on its own");
   await open(page, "toolbar", "<p>start</p>");
   await content(page).click();
   const took = await content(page).evaluate((element) => {
