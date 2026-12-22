@@ -2,8 +2,17 @@
 
 // Control characters, spaces and invisible characters, which browsers may ignore inside a scheme.
 const invisible = /[\u0000-\u0020\u007f-\u00a0\u200b-\u200f\u2028-\u2029\u2060\ufeff]/g;
-/** With an alpha of 0, as in rgba(0, 0, 0, 0) and rgb(0 0 0 / 0%). */
-const invisibleColor = /^\w+\((([^,]+,){3}|[^/]+\/)\s*0(\.0+)?%?\s*\)$/;
+/** The opacity of a colour, from 0 to 1. Unreadable values count as 0. */
+function alpha(color: string): number {
+  const hex = /^#([0-9a-f]{4}|[0-9a-f]{8})$/i.exec(color)?.[1];
+  if (hex) return parseInt(hex.length === 4 ? hex[3].repeat(2) : hex.slice(6), 16) / 255;
+  const inner = /\(([^)]*)\)$/.exec(color)?.[1];
+  const commas = inner?.split(",") ?? [];
+  const value = inner?.includes("/") ? inner.split("/")[1] : commas.length === 4 ? commas[3] : null;
+  if (value == null) return 1;
+  const number = parseFloat(value);
+  return Number.isNaN(number) ? 0 : value.trim().endsWith("%") ? number / 100 : number;
+}
 const cssKeywords = /^(inherit|initial|unset|revert|revert-layer|transparent|currentcolor|none|auto|windowtext)$/i;
 
 function safeUrl(url: string, schemes: string[]): string | null {
@@ -22,7 +31,8 @@ export const safeImageUrl = (url: string) => safeUrl(url, ["http", "https"]);
 export function safeColor(value: string): string | null {
   const color = value.trim();
   if (color.length > 100) return null; // no colour is longer, and the pattern below is slow on long text
-  if (cssKeywords.test(color) || invisibleColor.test(color)) return null;
+  // Nearly invisible colours would hide text.
+  if (cssKeywords.test(color) || alpha(color) < 0.1) return null;
   return /^(#[0-9a-f]{3,8}|[a-z]+|(rgb|hsl|hwb|lab|lch|oklab|oklch)a?\([\d\s.,%/+-]*(deg)?[\d\s.,%/+-]*\))$/i.test(color)
     ? color
     : null;
@@ -35,9 +45,15 @@ export function asLoaded(property: string, value: string): string {
   return style.getPropertyValue(property) || value;
 }
 
+/** Sizes from about 6px to 200px. Smaller ones hide text, and larger ones break the page. */
+const fontSizeRanges: Record<string, [number, number]> = { px: [6, 200], pt: [5, 150], em: [0.4, 12], rem: [0.4, 12], "%": [40, 1200] };
+
 export function safeFontSize(value: string): string | null {
   const size = value.trim();
-  return /^\d+(\.\d+)?(px|pt|em|rem|%)$/.test(size) ? size : null;
+  const [, number, unit] = /^(\d{1,5}(?:\.\d{1,4})?)(px|pt|em|rem|%)$/.exec(size) ?? [];
+  if (!unit) return null;
+  const [least, most] = fontSizeRanges[unit];
+  return Number(number) >= least && Number(number) <= most ? size : null;
 }
 
 export function safeFontFamily(value: string): string | null {
@@ -45,11 +61,15 @@ export function safeFontFamily(value: string): string | null {
   return /^[\p{L}\p{M}\p{N}\s,'"_-]+$/u.test(family) && !cssKeywords.test(family) ? family : null;
 }
 
+/** The widest image or table column, in pixels. */
+export const maxWidth = 5000;
+
 /** Pixels as "300" or a share of the line as "50%". */
 export function safeImageWidth(value: string): string | null {
   const [, number, unit] = /^(\d{1,5}(?:\.\d+)?)(px|%)?$/.exec(value.trim()) ?? [];
   const width = Math.round(Number(number));
-  return width > 0 ? `${width}${unit === "%" ? "%" : ""}` : null;
+  const percent = unit === "%";
+  return width > 0 && width <= (percent ? 100 : maxWidth) ? `${width}${percent ? "%" : ""}` : null;
 }
 
 function seconds(time: string | null): number {

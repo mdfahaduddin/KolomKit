@@ -79,3 +79,34 @@ test("a very long Word list marker is read quickly", async () => {
   expect(readMarker("a" + ".".repeat(40000) + "!")).toEqual({ kind: "text" });
   expect(performance.now() - start).toBeLessThan(100);
 });
+
+describe("values that hide text or break the layout are dropped", () => {
+  test.each(["#0000", "#00000000", "rgba(0,0,0,.0)", "rgba(0,0,0,-1)", "hsla(0,0%,0%,00)", "rgb(0 0 0 / .0)", "rgba(0,0,0,0.001)", "rgb(0 0 0 / 5%)"])(
+    "nearly invisible colour %s",
+    async (color) => {
+      const { safeColor } = await import("../../src/core/safe");
+      expect(safeColor(color)).toBeNull();
+    },
+  );
+  test.each(["#000", "#0008", "rgba(0,0,0,0.5)", "rgb(0 0 0 / 50%)", "red", "rgb(1, 2, 3)"])("visible colour %s", async (color) => {
+    const { safeColor } = await import("../../src/core/safe");
+    expect(safeColor(color)).toBe(color);
+  });
+  test.each(["0px", "2px", "90000px", "0.1em", "50em", "1%", "9999%", "1pt", "500pt"])("font size %s", async (size) => {
+    const { safeFontSize } = await import("../../src/core/safe");
+    expect(safeFontSize(size)).toBeNull();
+  });
+  test.each(["6px", "12px", "200px", "1.5em", "1rem", "120%", "11pt"])("usable font size %s", async (size) => {
+    const { safeFontSize } = await import("../../src/core/safe");
+    expect(safeFontSize(size)).toBe(size);
+  });
+  test("image widths over the page", async () => {
+    const { safeImageWidth } = await import("../../src/core/safe");
+    expect([safeImageWidth("99999%"), safeImageWidth("99999"), safeImageWidth("100%"), safeImageWidth("1200")]).toEqual([
+      null, null, "100%", "1200"]);
+  });
+  test("huge column widths", () => {
+    const { editor } = make({ content: '<table><tbody><tr><td data-colwidth="999999999999"><p>a</p></td></tr></tbody></table>' });
+    expect(editor.getHTML()).not.toContain("999999999999");
+  });
+});

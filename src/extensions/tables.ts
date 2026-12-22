@@ -6,7 +6,7 @@ import {
 } from "prosemirror-tables";
 import type { Extension, ExtensionCommand } from "../core/extension";
 import { insertBlock } from "../core/insert";
-import { allow, asLoaded, safeColor } from "../core/safe";
+import { allow, asLoaded, maxWidth, safeColor } from "../core/safe";
 import { inTable, onTable } from "../core/table-selection";
 import { tablePopup } from "../ui/table-popup";
 import { commandItem } from "../ui/toolbar";
@@ -92,7 +92,10 @@ const shiftTab: Command = (state, dispatch, view) => {
 function columns(table: Node): { style?: string; colgroup: [string, ...unknown[]][] } {
   const widths: (number | null)[] = [];
   table.firstChild!.forEach(({ attrs: { colspan, colwidth } }) => {
-    for (let i = 0; i < colspan; i++) widths.push(colwidth?.[i] || null);
+    for (let i = 0; i < colspan; i++) {
+      const width = colwidth?.[i];
+      widths.push(Number.isInteger(width) && width > 0 && width <= maxWidth ? width : null);
+    }
   });
   if (!widths.some(Boolean)) return { colgroup: [] };
   const all = widths.every(Boolean) ? widths.reduce<number>((sum, width) => sum + width!, 0) : 0;

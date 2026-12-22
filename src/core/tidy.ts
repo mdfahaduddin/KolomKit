@@ -1,4 +1,5 @@
 // Rearranges HTML from other editors before it is read, so that it fits this editor's document structure.
+import { maxWidth } from "./safe";
 
 const textBlock = "p, h1, h2, h3, h4, h5, h6";
 const block = `${textBlock}, ul, ol, div, table, figure, blockquote, pre, hr, img, iframe`;
@@ -248,6 +249,8 @@ function tidyBackgrounds(table: HTMLTableElement): void {
 
 /** Here alignment and direction belong to the text in a cell, not to the cell. */
 function tidyCell(cell: HTMLTableCellElement, document: Document): void {
+  const widths = cell.getAttribute("data-colwidth");
+  if (widths && !widths.split(",").every((w) => /^\d{1,4}$/.test(w) && Number(w) <= maxWidth)) cell.removeAttribute("data-colwidth");
   const align = cell.style.textAlign || cell.getAttribute("align");
   const dir = cell.getAttribute("dir") ?? cell.parentElement!.getAttribute("dir") ?? cell.closest("table")!.getAttribute("dir");
   if (!align && !dir) return;

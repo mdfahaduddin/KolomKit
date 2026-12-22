@@ -124,7 +124,7 @@ async function findPeople(query: string) {
 <KFEditor value={html} onChange={setHtml} mentions={findPeople} />
 ```
 
-To find the people mentioned in saved HTML on the server, read the `data-mention` attributes. Allow `span` with `class` and `data-mention` in your HTML cleaner.
+To find the people mentioned in saved HTML on the server, read the `data-mention` attributes. Allow `span` with `class` and `data-mention` in your HTML cleaner. Anyone can write such an attribute into HTML they send you, so check that each id is a real person the writer may mention before you notify anyone.
 
 ### Keyboard
 
@@ -231,6 +231,10 @@ sanitizer.AllowedTags.Add("mark");
 sanitizer.AllowedTags.Add("iframe");
 foreach (var name in new[] { "class", "data-checked", "data-mention", "loading", "allow", "allowfullscreen", "referrerpolicy" })
     sanitizer.AllowedAttributes.Add(name);
+// Only the styles the editor writes, so that no style can cover the page.
+sanitizer.AllowedCssProperties.Clear();
+foreach (var name in new[] { "color", "background-color", "font-family", "font-size", "text-align", "line-height", "margin-left", "width" })
+    sanitizer.AllowedCssProperties.Add(name);
 sanitizer.AllowedClasses.Add("kf-checklist");
 sanitizer.AllowedClasses.Add("kf-mention");
 sanitizer.AllowedSchemes.Add("mailto");
@@ -272,6 +276,13 @@ const clean = sanitizeHtml(html, {
   allowedIframeHostnames: ["www.youtube-nocookie.com", "player.vimeo.com"],
   allowedClasses: { ul: ["kf-checklist"], span: ["kf-mention"] },
   allowedSchemes: ["http", "https", "mailto", "tel"],
+  // A link that opens a new tab cannot reach this page.
+  transformTags: {
+    a: (tagName, attribs) => ({
+      tagName,
+      attribs: attribs.target ? { ...attribs, target: "_blank", rel: "noopener noreferrer" } : attribs,
+    }),
+  },
   allowedStyles: {
     "*": {
       color,
@@ -286,6 +297,12 @@ const clean = sanitizeHtml(html, {
   },
 });
 ```
+
+**Also keep in mind**
+
+- **Images and videos load from other sites.** When saved content is shown, the browser asks the image's site, or YouTube and Vimeo, for it. Those sites see the reader's address. To avoid this, only allow image addresses on your own server, or copy images there when the content is saved.
+- **Uploads:** check the size and the real type of each file on the server. Refuse SVG, because it can contain scripts.
+- **A Content Security Policy** adds another layer. The editor runs no inline scripts and needs no `eval`. It does use inline styles, so `style-src` needs `'unsafe-inline'`.
 
 ## Moving existing content
 
