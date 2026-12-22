@@ -23,6 +23,11 @@ test("no button submits the host form", async ({ page }) => {
   await selectText(page, "two");
   const buttons = page.locator(".kf-toolbar button");
   for (let i = 0; i < (await buttons.count()); i++) {
+    // Printing opens the browser's print dialog, which headless Firefox never closes. print.spec.ts tests it.
+    if ((await buttons.nth(i).getAttribute("aria-label")) === "Print") {
+      await expect(buttons.nth(i)).toHaveAttribute("type", "button");
+      continue;
+    }
     if (await buttons.nth(i).isEnabled()) await buttons.nth(i).click();
     await page.keyboard.press("Escape");
   }
