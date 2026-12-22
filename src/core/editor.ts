@@ -19,6 +19,7 @@ import { startCursor, textSelection } from "./selection";
 import {
   currentUploads, uploadImages, uploadsKey, uploadsPlugin, type ImageUpload, type UploadOptions,
 } from "./uploads";
+import { keepSearch } from "../extensions/search";
 import { measureBackground, watchTheme, type Theme } from "./theme";
 
 export interface EditorOptions {
@@ -102,6 +103,8 @@ export class Editor {
       ...combined.plugins,
       keymap({
         "Mod-k": () => this.openLinkDialog(),
+        // Without the button, the browser's own find runs.
+        "Mod-f": () => this.toolbar?.open("findReplace") ?? false,
         "Alt-F10": () => {
           this.toolbar?.focus();
           return !!this.toolbar;
@@ -192,7 +195,7 @@ export class Editor {
       if (focused && cursor instanceof TextSelection) tr.setSelection(cursor);
       state = state.apply(tr);
     }
-    this.view.updateState(state);
+    this.view.updateState(keepSearch(this.view.state, state));
     this.notify();
   }
 

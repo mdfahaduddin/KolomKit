@@ -16,6 +16,8 @@ export interface ToolbarItem {
   run?(editor: Editor): void;
   /** Makes the button open a popup with this content instead. */
   popup?(editor: Editor, close: () => void): HTMLElement;
+  /** Also works in a read-only editor. */
+  readOnly?: boolean;
   /** The current value, for example "Heading 2". */
   text?(editor: Editor): string;
 }
@@ -24,7 +26,7 @@ export interface ToolbarItem {
 export const defaultToolbar =
   ("undo redo | blockType | fontFamily fontSize | bold italic underline strike textColor highlight clearFormatting | " +
     "align lineHeight | bulletList orderedList checklist outdent indent | link image video table blockquote codeBlock horizontalRule | " +
-    "code subscript superscript").split(" ");
+    "code subscript superscript | findReplace").split(" ");
 
 /** A toolbar button for a command that takes no arguments. */
 export const commandItem = (
@@ -142,7 +144,7 @@ export class Toolbar {
   private refresh(): void {
     const { editor } = this;
     for (const { item, button, value } of this.buttons) {
-      button.disabled = editor.isReadOnly || item.isEnabled?.(editor) === false;
+      button.disabled = (editor.isReadOnly && !item.readOnly) || item.isEnabled?.(editor) === false;
       if (item.isActive) button.setAttribute("aria-pressed", String(item.isActive(editor)));
       if (value) {
         value.textContent = item.text!(editor);

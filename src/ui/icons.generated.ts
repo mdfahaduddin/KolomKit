@@ -33,4 +33,7 @@ export const icons = {
   subscript: svg('<path d="m4 5 8 8" /><path d="m12 5-8 8" /><path d="M20 19h-4c0-1.5.44-2 1.5-2.5S20 15.33 20 14c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07" />'),
   superscript: svg('<path d="m4 19 8-8" /><path d="m12 19-8-8" /><path d="M20 12h-4c0-1.5.442-2 1.5-2.5S20 8.334 20 7.002c0-.472-.17-.93-.484-1.29a2.105 2.105 0 0 0-2.617-.436c-.42.239-.738.614-.899 1.06" />'),
   chevron: svg('<path d="m6 9 6 6 6-6" />'),
+  findReplace: svg('<path d="M21 5H3" /><path d="M10 12H3" /><path d="M10 19H3" /><circle cx="17" cy="15" r="3" /><path d="m21 19-1.9-1.9" />'),
+  findNext: svg('<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />'),
+  findPrevious: svg('<path d="m5 12 7-7 7 7" /><path d="M12 19V5" />'),
 };

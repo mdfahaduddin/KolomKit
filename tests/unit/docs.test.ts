@@ -18,7 +18,7 @@ test("the README names every toolbar button", () => {
 
 test("the README names every command, and no others", () => {
   const { commands } = make() as unknown as { commands: object };
-  expect([...codes("Commands")].filter((name) => /^(un|re)do$|^[a-z]+[A-Z]|^indent$|^outdent$/.test(name)).sort()).toEqual(Object.keys(commands).sort());
+  expect([...codes("Commands")].filter((name) => /^(un|re)do$|^[a-z]+[A-Z]|^(indent|outdent|find|replace)$/.test(name)).sort()).toEqual(Object.keys(commands).sort());
 });
 
 test("the extension in the README works", () => {

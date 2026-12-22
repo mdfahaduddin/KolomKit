@@ -66,6 +66,7 @@ All buttons, in their normal order:
 - `align`, `lineHeight`, `bulletList`, `orderedList`, `checklist`, `outdent`, `indent`
 - `link`, `image`, `video`, `table`, `blockquote`, `codeBlock`, `horizontalRule`
 - `code`, `subscript`, `superscript`
+- `findReplace`
 
 ```tsx
 const toolbar = ["bold", "italic", "|", "bulletList", "link"]; // outside the component
@@ -107,7 +108,7 @@ Browsers cannot read images inside a Word document, so those must be added separ
 
 ### Keyboard
 
-Alt+F10 moves from the text to the toolbar, and Escape closes a menu. Ctrl+K (⌘K) adds a link. In a table, Tab and Shift+Tab move between cells, and Tab in the last cell adds a row. Shift with an arrow key at the edge of a cell selects several cells, for example to merge them. In a list, Tab and Shift+Tab nest and lift, and Ctrl+Enter ticks a checklist item.
+Alt+F10 moves from the text to the toolbar, and Escape closes a menu. Ctrl+K (⌘K) adds a link, and Ctrl+F (⌘F) opens find and replace, where Enter and Shift+Enter move between matches. Find also works in a read-only editor. In a table, Tab and Shift+Tab move between cells, and Tab in the last cell adds a row. Shift with an arrow key at the edge of a cell selects several cells, for example to merge them. In a list, Tab and Shift+Tab nest and lift, and Ctrl+Enter ticks a checklist item.
 
 ### Commands
 
@@ -133,6 +134,14 @@ Links, images, videos and tables:
 | `addRowBefore`, `addRowAfter`, `addColumnBefore`, `addColumnAfter`, `deleteRow`, `deleteColumn`, `deleteTable` | |
 | `mergeCells`, `splitCell`, `toggleHeaderRow`, `toggleHeaderColumn` | |
 | `setCellColor` | A CSS colour, or `null` |
+
+Find and replace:
+
+| Commands | Argument |
+|---|---|
+| `find` | `{ query, matchCase, wholeWord }` |
+| `findNext`, `findPrevious`, `clearSearch` | |
+| `replace`, `replaceAll` | `{ text }`. `replace` changes the current match. Replace all is one undo step. |
 
 ### Your own features
 
