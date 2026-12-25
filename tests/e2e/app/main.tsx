@@ -93,6 +93,7 @@ const bold = params.get("bold");
 const options: Partial<KolomKitProps> = {
   readOnly: params.has("readonly"),
   toolbar: list === "false" ? false : list?.split(","),
+  disable: params.get("disable")?.split(","),
   labels: bold ? { bold } : undefined,
   adaptColors: params.get("adapt") === "on",
 };

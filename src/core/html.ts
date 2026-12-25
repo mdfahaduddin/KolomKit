@@ -1,6 +1,7 @@
 import { DOMParser as ModelParser, DOMSerializer, Fragment, Slice, type Node, type Schema } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
 import { fixTables } from "prosemirror-tables";
+import type { Disabled } from "./disable";
 import { inertDocument } from "./inert";
 import { doubleLastBreaks, tidy } from "./tidy";
 
@@ -12,22 +13,31 @@ export function isEmptyDocument(doc: Node): boolean {
 }
 
 class TidyParser extends ModelParser {
+  disabled: Disabled | null = null;
+
   parse(...[dom, options]: Parameters<ModelParser["parse"]>) {
     tidy(dom);
     return super.parse(dom, options);
   }
   parseSlice(...[dom, options]: Parameters<ModelParser["parseSlice"]>) {
+    if (this.disabled) this.disabled.clean(dom as ParentNode & typeof dom);
     tidy(dom);
     return super.parseSlice(dom, options);
   }
 }
 
-/** The parser for a schema, with rules that drop elements whose text must never show. */
-export function modelParser(schema: Schema): ModelParser {
-  return new TidyParser(schema, [
+/**
+ * The parser for a schema, with rules that drop elements whose text must never show. For pasted content, leaves out
+ * the features in `disabled`.
+ */
+export function modelParser(schema: Schema, disabled: Disabled | null = null): ModelParser {
+  const { rules } = ModelParser.fromSchema(schema);
+  const parser = new TidyParser(schema, [
     ...ignored.map((tag) => ({ tag, ignore: true })),
-    ...ModelParser.fromSchema(schema).rules,
+    ...(disabled ? disabled.rules(rules) : rules),
   ]);
+  parser.disabled = disabled;
+  return parser;
 }
 
 /**

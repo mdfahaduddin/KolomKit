@@ -19,7 +19,7 @@ export function paste(): Extension {
   let own = false; // from this editor, where every space is already right
   return {
     name: "paste",
-    plugins: () => [
+    plugins: ({ hasDisabled }) => [
       new Plugin({
         props: {
           transformPastedHTML(html) {
@@ -27,7 +27,8 @@ export function paste(): Extension {
             // ProseMirror skips nodes whose attributes the schema refuses, and every attribute is checked there.
             const clean = cleanPastedHTML(html);
             own = clean.own;
-            return clean.html;
+            // The surrounding nodes would come back without passing the parser, which leaves out disabled features.
+            return hasDisabled ? clean.html.replace(/ data-pm-slice="[^"]*"/g, "") : clean.html;
           },
           transformPasted: (slice, view, plain) =>
             keepFirstSettings(plain || own ? slice : readSpacesIn(slice), view),

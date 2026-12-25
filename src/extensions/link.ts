@@ -106,10 +106,11 @@ export function link(): Extension {
         popup: linkDialog,
       }),
     ],
-    plugins: () => [
+    plugins: ({ isDisabled }) => [
       new Plugin({
         props: {
           handlePaste(view, _event, slice) {
+            if (isDisabled("link")) return false;
             const url = slice.content.textBetween(0, slice.content.size, "\n").trim();
             if (!/^https?:\/\/\S+$/i.test(url)) return false;
             // Inside a link, the URL is pasted as text. The link keeps its address.

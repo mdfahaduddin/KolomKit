@@ -3,6 +3,7 @@ import { keymap } from "prosemirror-keymap";
 import { Schema, type MarkSpec, type NodeSpec } from "prosemirror-model";
 import type { Command, Plugin } from "prosemirror-state";
 import type { ToolbarItem } from "../ui/toolbar";
+import { Disabled } from "./disable";
 import { onText } from "./selection";
 
 /** Builds a command from optional arguments. Validate `args`: they come from app code. */
@@ -10,6 +11,10 @@ export type ExtensionCommand = (args?: unknown) => Command;
 
 export interface ExtensionContext {
   schema: Schema;
+  /** Whether the app has switched off the feature with this toolbar name. */
+  isDisabled(name: string): boolean;
+  /** Whether the app has switched off any feature. */
+  hasDisabled: boolean;
 }
 
 /** One editor feature. Built-in features use this same interface. */
@@ -30,6 +35,7 @@ export interface Combined {
   commands: Record<string, ExtensionCommand>;
   plugins: Plugin[];
   toolbar: ToolbarItem[];
+  disabled: Disabled | null;
 }
 
 function addUnique<T>(target: Record<string, T>, source: Record<string, T> | undefined, kind: string) {
@@ -39,7 +45,8 @@ function addUnique<T>(target: Record<string, T>, source: Record<string, T> | und
   }
 }
 
-export function combineExtensions(extensions: Extension[]): Combined {
+/** `disable` has toolbar names of features to switch off. */
+export function combineExtensions(extensions: Extension[], disable: string[] = []): Combined {
   const names = new Set<string>();
   const nodes: Record<string, NodeSpec> = {};
   const marks: Record<string, MarkSpec> = {};
@@ -51,20 +58,29 @@ export function combineExtensions(extensions: Extension[]): Combined {
   }
 
   const schema = new Schema({ nodes, marks });
-  const ctx: ExtensionContext = { schema };
+  const toolbar = extensions.flatMap((e) => e.toolbar ?? []);
+  // "shortcuts" is the one button the editor adds itself.
+  const shortcuts = new Map([["shortcuts", undefined], ...toolbar.map((item) => [item.name, item.shortcut] as [string, string | undefined])]);
+  const disabled = disable.length ? new Disabled(new Set(disable), shortcuts) : null;
+  const ctx: ExtensionContext = { schema, isDisabled: (name) => !!disabled?.names.has(name), hasDisabled: !!disabled };
   const commands: Record<string, ExtensionCommand> = {};
   for (const extension of extensions) addUnique(commands, extension.commands?.(ctx), "command");
-  for (const [name, command] of Object.entries(commands)) commands[name] = (args) => onText(command(args));
+  for (const [name, command] of Object.entries(commands))
+    commands[name] = disabled?.commands.has(name) ? () => () => false : (args) => onText(command(args));
   const keys = ({ keys }: Extension) =>
-    Object.fromEntries(Object.entries(keys?.(ctx) ?? {}).map(([key, command]) => [key, onText(command)]));
+    Object.fromEntries(Object.entries(keys?.(ctx) ?? {}).map(([key, command]) =>
+      // Handled without doing anything. Otherwise the browser would, for example, make the text bold itself.
+      [key, disabled?.hasKey(key) ? () => true : onText(command)]));
+  const rules = extensions.flatMap((e) => e.inputRules?.(ctx) ?? []);
 
   return {
     schema,
     commands,
-    toolbar: extensions.flatMap((e) => e.toolbar ?? []),
+    toolbar: toolbar.filter((item) => !disabled?.names.has(item.name)),
+    disabled,
     plugins: [
       ...extensions.flatMap((e) => e.plugins?.(ctx) ?? []),
-      inputRules({ rules: extensions.flatMap((e) => e.inputRules?.(ctx) ?? []) }),
+      inputRules({ rules: disabled ? rules.map((rule) => disabled.rule(rule)) : rules }),
       ...extensions.flatMap((e) => (e.keys ? [keymap(keys(e))] : [])),
     ],
   };

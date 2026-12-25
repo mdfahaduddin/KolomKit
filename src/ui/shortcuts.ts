@@ -2,24 +2,24 @@ import type { Editor } from "../core/editor";
 import { el } from "./dom";
 import { showShortcut, type ToolbarItem } from "./toolbar";
 
-/** Keys that no button shows. */
-const extra: [string, string][] = [
-  ["Mod-Z", "undo"],
-  ["Mod-Y", "redo"],
+/** Keys that no button shows, with the feature they belong to. */
+const extra: [keys: string, label: string, feature?: string][] = [
+  ["Mod-Z", "undo", "undo"],
+  ["Mod-Y", "redo", "redo"],
   ["Mod-Alt-0", "paragraph"],
-  ["Mod-Alt-1 … 6", "heading"],
+  ["Mod-Alt-1 … 6", "heading", "blockType"],
   ["Mod-Shift-V", "shortcutPastePlain"],
   ["Alt-F10", "shortcutToolbar"],
   ["Tab", "shortcutTab"],
-  ["Mod-Enter", "shortcutCheck"],
-  ["/", "insert"],
+  ["Mod-Enter", "shortcutCheck", "checklist"],
+  ["/", "insert", "slashMenu"],
 ];
 
-/** A list of the keyboard shortcuts. */
-export function shortcutsPanel(editor: Editor, items: ToolbarItem[]): HTMLElement {
+/** A list of the keyboard shortcuts of the features that are on. */
+export function shortcutsPanel(editor: Editor, items: ToolbarItem[], isOn: (feature: string) => boolean): HTMLElement {
   const rows: [string, string][] = [
     ...items.filter((item) => item.shortcut).map((item): [string, string] => [item.shortcut!, item.name]),
-    ...extra,
+    ...extra.filter(([, , feature]) => !feature || isOn(feature)).map(([keys, label]): [string, string] => [keys, label]),
   ];
   const seen = new Set<string>();
   const list = el("dl", { class: "kolom-shortcuts", tabindex: "0", "data-autofocus": "" });

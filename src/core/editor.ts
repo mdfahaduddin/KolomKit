@@ -43,6 +43,11 @@ export interface EditorOptions {
   maxHeight?: number | string;
   /** Button names in order, with "|" between groups, or false for no toolbar. */
   toolbar?: string[] | false;
+  /**
+   * Features to switch off, by their toolbar names, such as `["table", "video"]`. They lose their button, shortcut,
+   * commands and place in the "/" menu, and pasting leaves them out. Saved content that has them is kept, so the HTML source view can still add them.
+   */
+  disable?: string[];
   /** Replaces interface text. The keys are in `defaultLabels`. */
   labels?: Record<string, string>;
   /** "auto", the default, follows the host app. */
@@ -113,13 +118,14 @@ export class Editor {
 
   constructor(private readonly options: EditorOptions) {
     const builtIn = defaultExtensions().filter((e) => options.autoFormat !== false || e.name !== "typing");
-    const combined = combineExtensions([...builtIn, ...(options.extensions ?? [])]);
+    const combined = combineExtensions([...builtIn, ...(options.extensions ?? [])], options.disable);
+    const isOn = (name: string) => !options.disable?.includes(name);
     this.schema = combined.schema;
     this.commands = combined.commands;
     this.placeholder = options.placeholder ?? "";
     this.readOnly = options.readOnly ?? false;
     this.uploads = {
-      upload: options.onImageUpload,
+      upload: isOn("image") ? options.onImageUpload : undefined,
       onError: options.onError,
       label: this.label("imageUploading"),
     };
@@ -163,7 +169,7 @@ export class Editor {
           "aria-label": this.placeholder || this.label("editor"),
           "aria-readonly": String(this.readOnly),
         }),
-        clipboardParser: modelParser(this.schema),
+        clipboardParser: modelParser(this.schema, combined.disabled),
         handleDoubleClickOn: (_view, _pos, node) =>
           (node.type.name === "image" || node.type.name === "video") && !!this.toolbar?.open(node.type.name),
         dispatchTransaction: (tr) => this.dispatch(tr),
@@ -178,9 +184,9 @@ export class Editor {
         shortcut: "Mod-/",
         readOnly: true,
         inSourceView: true,
-        popup: (editor) => shortcutsPanel(editor, combined.toolbar),
+        popup: (editor) => shortcutsPanel(editor, combined.toolbar, (name) => (name === "slashMenu" ? options.slashMenu !== false : isOn(name))),
       };
-      this.toolbar = new Toolbar(this, [...combined.toolbar, shortcuts], options.toolbar ?? defaultToolbar);
+      this.toolbar = new Toolbar(this, [...combined.toolbar, shortcuts], (options.toolbar ?? defaultToolbar).filter(isOn));
       this.root.prepend(this.toolbar.dom);
     }
     // Changes to our own fields must not look like changes to a form around the editor.

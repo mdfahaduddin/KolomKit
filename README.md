@@ -52,6 +52,7 @@ In the Next.js Pages Router, import `kolomkit/styles.css` in `pages/_app.tsx`.
 | `value`, `onChange` | Controlled HTML. An empty document is `""`. |
 | `defaultValue` | Starting HTML, when you do not control the value |
 | `toolbar` | Button names in order, with `"\|"` between groups, or `false`. See [Toolbar](#toolbar). |
+| `disable` | Features to switch off, by button name, for example `["table", "video"]`. See [Switch features off](#switch-features-off). |
 | `placeholder`, `readOnly`, `autoFocus` | As usual |
 | `minHeight`, `maxHeight` | A number means px. Content scrolls past the maximum. |
 | `theme` | `"auto"` (default), `"light"` or `"dark"` |
@@ -66,7 +67,7 @@ In the Next.js Pages Router, import `kolomkit/styles.css` in `pages/_app.tsx`.
 | `onImageUpload` | Stores an image file. See [Images](#images). |
 | `onError` | Failed uploads |
 
-`toolbar`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once. To change them later, give the component a new `key`.
+`toolbar`, `disable`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once. To change them later, give the component a new `key`.
 
 A `ref` has `getHTML()`, `setHTML(html)`, `getText()`, `isEmpty()`, `getStats()` (words and characters), `focus()` and `run(command, args)`. See [Commands](#commands).
 
@@ -88,6 +89,18 @@ const toolbar = ["bold", "italic", "|", "bulletList", "link"]; // outside the co
 
 <KolomKit toolbar={toolbar} />
 ```
+
+### Switch features off
+
+```tsx
+<KolomKit disable={["table", "video", "textColor"]} />
+```
+
+Use the names from [Toolbar](#toolbar). `blockType` stands for headings. A switched-off feature loses its button, keyboard shortcut, commands and place in the "/" menu, and typing or pasting does not add it. The text of what is pasted stays.
+
+Content you load is never changed: a saved table still shows, saves and can be edited when `table` is off. The HTML source view can still add everything, so switch off `sourceView` too if that matters. This is not a security check. For that, see [Clean HTML on the server](#clean-html-on-the-server).
+
+To hide a button but keep its feature, leave it out of `toolbar` instead. Other parts have their own props, such as `slashMenu={false}` and `autoFormat={false}`.
 
 ### Images
 
