@@ -18,7 +18,8 @@ test("the text is saved as a Word document", async ({ page }) => {
   const download = page.waitForEvent("download");
   await button(page, "Save as a Word document").click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe("My text.docx");
+  // WebKit on Linux writes "_" for the space.
+  expect(file.suggestedFilename()).toMatch(/^My[ _]text\.docx$/);
   const bytes = readFileSync((await file.path())!);
   writeFileSync(`test-results/everything-${test.info().project.name}.docx`, bytes);
 
