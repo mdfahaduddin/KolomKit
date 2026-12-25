@@ -1,3 +1,4 @@
+import { tocEntries } from "../../src/core/toc";
 import { make, select } from "./helpers";
 
 const nav = (...items: [number, string, string][]) =>
@@ -36,4 +37,17 @@ test("the list in the editor follows the headings, and a click goes to one", () 
   Object.assign(Range.prototype, { getClientRects: () => [], getBoundingClientRect: () => new DOMRect() });
   editor.root.querySelectorAll<HTMLElement>(".kolom-toc a")[0].click();
   expect(editor.view.state.selection.$from.parent.textContent).toBe("One");
+});
+
+test("thousands of headings with the same text get their ids quickly", () => {
+  const start = performance.now();
+  const ids = tocEntries(Array.from({ length: 20_000 }, () => ({ level: 2, text: "x" }))).map(({ id }) => id);
+  expect(performance.now() - start).toBeLessThan(1000);
+  expect(ids.slice(0, 3)).toEqual(["kolom-x", "kolom-x-2", "kolom-x-3"]);
+  expect(new Set(ids).size).toBe(20_000);
+});
+
+test("a heading that already looks numbered keeps ids apart", () => {
+  const ids = tocEntries(["x", "x 2", "x", "x 2", "x"].map((text) => ({ level: 1, text }))).map(({ id }) => id);
+  expect(ids).toEqual(["kolom-x", "kolom-x-2", "kolom-x-3", "kolom-x-2-2", "kolom-x-4"]);
 });

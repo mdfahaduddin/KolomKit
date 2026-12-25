@@ -8,11 +8,15 @@ interface Entry {
 export function tocEntries(headings: { level: number; text: string }[]): Entry[] {
   const top = Math.min(...headings.map(({ level }) => level));
   const used = new Set<string>();
+  /** The next number to try for each text, so many equal headings do not start over each time. */
+  const next = new Map<string, number>();
   return headings.map(({ level, text }) => {
     const words = text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)?.join("-") ?? "";
     const base = `kolom-${[...words].slice(0, 60).join("") || "heading"}`;
     let id = base;
-    for (let i = 2; used.has(id); i++) id = `${base}-${i}`;
+    let number = next.get(base) ?? 2;
+    while (used.has(id)) id = `${base}-${number++}`;
+    next.set(base, number);
     used.add(id);
     return { id, level: level - top + 1, text: text.replace(/\s+/g, " ").trim() };
   });
