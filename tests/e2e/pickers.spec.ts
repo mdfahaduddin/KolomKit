@@ -82,7 +82,7 @@ test("link dialog adds, edits and removes; focus returns to the text", async ({ 
   await expect(page.getByLabel("Text", { exact: true })).toHaveValue("two");
   await page.keyboard.type("example.com");
   await page.getByLabel("Open in new tab").check();
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expectHTML(page, '<p>one <a href="https://example.com" target="_blank" rel="noopener noreferrer">two</a></p>');
   await expect(content(page)).toBeFocused();
 

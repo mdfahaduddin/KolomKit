@@ -107,7 +107,7 @@ for (const lib of ["tailwind3", "tailwind4", "shadcn", "mui", "bootstrap"])
           await page.keyboard.press("Escape");
           await expect(address).toHaveCount(0);
           await expect(area, "Escape closes the popup, not the dialog").toBeVisible();
-          await area.locator(".kolom-toolbar").getByRole("button", { name: /^Table/ }).click();
+          await area.locator(".kolom-toolbar").getByRole("button", { name: /^Table( \(|:|$)/ }).click();
           for (const { text, color, background } of await texts(page, place))
             expect(ratio(color, background), `popup "${text}"`).toBeGreaterThanOrEqual(4.5);
           const grid = area.locator(".kolom-size-cell");

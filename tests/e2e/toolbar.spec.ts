@@ -24,7 +24,7 @@ test("no button submits the host form", async ({ page }) => {
   const buttons = page.locator(".kolom-toolbar button");
   for (let i = 0; i < (await buttons.count()); i++) {
     // Printing opens the browser's print dialog, which headless Firefox never closes. print.spec.ts tests it.
-    if ((await buttons.nth(i).getAttribute("aria-label")) === "Print") {
+    if ((await buttons.nth(i).getAttribute("aria-label"))?.startsWith("Print")) {
       await expect(buttons.nth(i)).toHaveAttribute("type", "button");
       continue;
     }
