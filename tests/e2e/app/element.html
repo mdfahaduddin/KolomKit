@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Element</title>
+<form id="form">
+  <kolom-kit name="body" value="&lt;p&gt;start&lt;/p&gt;" toolbar="bold italic | link" placeholder="Write" min-height="100" word-count></kolom-kit>
+  <button>Send</button>
+  <button type="reset">Reset</button>
+</form>
+<pre id="log"></pre>
+<script type="module">
+  import "../../../src/styles/content.css";
+  import "../../../src/styles/editor.css";
+  const element = document.querySelector("kolom-kit");
+  element.options = { labels: { bold: "Thick" } }; // before the element is defined
+  await import("../../../src/element/index.ts");
+  const log = document.querySelector("#log");
+  for (const type of ["input", "change"]) document.addEventListener(type, () => (log.textContent += type[0]));
+  document.querySelector("#form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    log.textContent = new FormData(event.target).get("body");
+  });
+  window.ready = true;
+</script>

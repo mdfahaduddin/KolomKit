@@ -1,5 +1,5 @@
 // Copies the icons we use out of lucide-static, with its licence. Run after changing the list.
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const icons = {
   undo: "undo-2", redo: "redo-2", bold: "bold", italic: "italic", underline: "underline",
@@ -27,6 +27,17 @@ ${lines.join("\n")}
 };
 `,
 );
+// The one-file version has these inside.
+const modules = new URL("../node_modules/", import.meta.url);
+const licences = new Map();
+for (const name of [...readdirSync(modules).filter((name) => name.startsWith("prosemirror-")), "orderedmap", "rope-sequence", "w3c-keyname"]) {
+  const file = new URL(`${name}/LICENSE`, modules);
+  if (!existsSync(file)) throw new Error(`No licence for ${name}`);
+  const text = readFileSync(file, "utf8").trim();
+  licences.set(text, [...(licences.get(text) ?? []), name]);
+}
+const bundled = [...licences].map(([text, names]) => `${names.join(", ")}:\n\n\`\`\`\n${text}\n\`\`\`\n`).join("\n");
+
 writeFileSync(
   new URL("../THIRD_PARTY_NOTICES.md", import.meta.url),
   `# Third-party notices
@@ -36,5 +47,8 @@ The toolbar icons come from [Lucide](https://lucide.dev) and are included in thi
 \`\`\`
 ${readFileSync(new URL("LICENSE", source), "utf8").trim()}
 \`\`\`
-`,
+
+\`dist/kolom-kit.js\` also contains the packages below, under these licences.
+
+${bundled}`,
 );

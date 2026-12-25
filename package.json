@@ -1,7 +1,7 @@
 {
   "name": "kolomkit",
   "version": "1.1.0",
-  "description": "Free WYSIWYG rich text editor for React and Next.js, with tables, images, mentions and clean pasting from Word. MIT licensed, with no paid tier.",
+  "description": "Free WYSIWYG rich text editor for React, Next.js, Vue, Angular and plain JavaScript, with tables, images, mentions and clean pasting from Word. MIT licensed, with no paid tier.",
   "license": "MIT",
   "author": "mdfahaduddin (https://github.com/mdfahaduddin)",
   "homepage": "https://kolom-kit.vercel.app",
@@ -23,6 +23,10 @@
     "react-editor",
     "react-component",
     "nextjs",
+    "vue",
+    "vue-editor",
+    "angular",
+    "web-component",
     "prosemirror",
     "typescript"
   ],
@@ -32,7 +36,10 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./dist/element.js",
+    "./dist/element.cjs",
+    "./dist/kolom-kit.js"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -98,12 +105,33 @@
         "default": "./dist/word.cjs"
       }
     },
+    "./vue": {
+      "import": {
+        "types": "./dist/vue.d.ts",
+        "default": "./dist/vue.js"
+      },
+      "require": {
+        "types": "./dist/vue.d.cts",
+        "default": "./dist/vue.cjs"
+      }
+    },
+    "./element": {
+      "import": {
+        "types": "./dist/element.d.ts",
+        "default": "./dist/element.js"
+      },
+      "require": {
+        "types": "./dist/element.d.cts",
+        "default": "./dist/element.cjs"
+      }
+    },
+    "./kolom-kit.js": "./dist/kolom-kit.js",
     "./styles.css": "./dist/styles.css",
     "./content.css": "./dist/content.css"
   },
   "scripts": {
     "prepublishOnly": "npm run build",
-    "build": "tsup && node scripts/build-css.mjs",
+    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsup && node scripts/build-css.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "example": "node scripts/example.mjs",
@@ -115,10 +143,14 @@
     "check": "npm run typecheck && npm test && npm run build && npm run size && npm run test:package && npm run test:e2e && npm run test:libraries && npm run test:next"
   },
   "peerDependencies": {
-    "react": "^18.0.0 || ^19.0.0"
+    "react": "^18.0.0 || ^19.0.0",
+    "vue": "^3.4.0"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "vue": {
       "optional": true
     }
   },
@@ -162,6 +194,7 @@
     "tsup": "^8.5.1",
     "typescript": "5.9",
     "vite": "^8.4.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
   }
 }

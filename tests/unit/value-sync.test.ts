@@ -1,4 +1,4 @@
-import { ValueSync } from "../../src/react/value-sync";
+import { ValueSync } from "../../src/core/value-sync";
 
 test("late echo of an older value is ignored", () => {
   const s = new ValueSync();

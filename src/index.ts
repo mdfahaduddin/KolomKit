@@ -1,3 +1,4 @@
+export { BoundEditor } from "./core/bound-editor";
 export { adaptContentColors } from "./core/adapt-content";
 export { Editor, type EditorOptions } from "./core/editor";
 export type { Extension, ExtensionCommand, ExtensionContext } from "./core/extension";

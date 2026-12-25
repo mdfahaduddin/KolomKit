@@ -30,6 +30,7 @@ A free rich text editor for React and Next.js. MIT licensed: no paid tier, licen
 - Follows your app's theme, light, dark or custom, with no setup
 - Menus work inside modal dialogs
 - Plain HTML in and out
+- For React, Next.js, Vue, Angular and plain JavaScript
 - Works by keyboard, with an interface in English or Bangla, or any language you translate it to
 - Any feature can be switched off by name
 
@@ -53,6 +54,103 @@ export function PostForm() {
 ```
 
 In the Next.js Pages Router, import `kolomkit/styles.css` in `pages/_app.tsx`.
+
+### Vue
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { KolomKit } from "kolomkit/vue";
+import "kolomkit/styles.css";
+
+const html = ref("");
+</script>
+
+<template>
+  <KolomKit v-model="html" placeholder="Write something..." />
+</template>
+```
+
+Vue 3.4 or newer. All [props](#props) work, in Vue's spelling, such as `:min-height="200"` and `:on-image-upload="upload"`. `v-model` takes the place of `value` and `onChange`. A template `ref` has the same methods as in React. Keep `extensions` in a plain constant, not in a `ref`.
+
+### Angular
+
+Import the `<kolom-kit>` element once, and add this directive so that it works with `ngModel` and reactive forms:
+
+```ts
+import { Directive, ElementRef, forwardRef, inject } from "@angular/core";
+import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from "@angular/forms";
+import "kolomkit/element";
+import type { KolomKitElement } from "kolomkit/element";
+
+@Directive({
+  selector: "kolom-kit[ngModel], kolom-kit[formControl], kolom-kit[formControlName]",
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => KolomKitValue), multi: true }],
+  host: { "(input)": "changed(element.value)", "(focusout)": "touched()" },
+})
+export class KolomKitValue implements ControlValueAccessor {
+  readonly element = inject<ElementRef<KolomKitElement>>(ElementRef).nativeElement;
+  changed: (html: string) => void = () => {};
+  touched: () => void = () => {};
+  writeValue(html: string | null) { this.element.value = html; }
+  registerOnChange(changed: (html: string) => void) { this.changed = changed; }
+  registerOnTouched(touched: () => void) { this.touched = touched; }
+  setDisabledState(isDisabled: boolean) { this.element.toggleAttribute("readonly", isDisabled); }
+}
+```
+
+```ts
+@Component({
+  selector: "app-post",
+  imports: [FormsModule, KolomKitValue],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `<kolom-kit [(ngModel)]="html" [options]="options" placeholder="Write something..."></kolom-kit>`,
+})
+export class Post {
+  html = "";
+  options = { wordCount: true };
+}
+```
+
+Add `@import "kolomkit/styles.css";` to `src/styles.css`.
+
+### Plain JavaScript
+
+`<kolom-kit>` works in any page, and sends its HTML with the form around it under its `name`, like a `<textarea>`:
+
+```html
+<form method="post">
+  <kolom-kit name="Body" value="&lt;p&gt;Hello&lt;/p&gt;" placeholder="Write something..." min-height="200"></kolom-kit>
+  <button>Save</button>
+</form>
+```
+
+```js
+import "kolomkit/element";
+import "kolomkit/styles.css";
+
+const element = document.querySelector("kolom-kit");
+element.options = { onImageUpload: uploadImage };
+element.addEventListener("input", () => console.log(element.value));
+```
+
+Without a bundler, use the version in one file. Load it from a CDN, or copy `kolom-kit.js` and `styles.css` from the package's `dist` folder to your site:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/kolomkit@1/dist/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/kolomkit@1/dist/kolom-kit.js"></script>
+<script>
+  document.querySelector("kolom-kit").options = { labels: KolomKit.banglaLabels, extensions: [KolomKit.wordExport()] };
+</script>
+```
+
+`KolomKit` there has everything the other imports of this package have, except the React and Vue components. For a public site, put the exact version in the address, such as `kolomkit@1.1.0`, so that nothing changes on its own.
+
+In an ASP.NET Core view, write `value="@Model.Body"`. Razor encodes it.
+
+- **Attributes:** `value` (the starting HTML), `name`, `placeholder`, `readonly`, `theme`, `min-height`, `max-height`, `adapt-colors`, `toolbar="bold italic | link"` or `toolbar="false"`, `disable="table video"`, `embeds`, `autosave`, `word-count`, `max-length` and `autofocus`
+- **Properties:** `value`, `options` for all other [props](#props), and `editor`, which has `run()` and the other methods
+- **Events:** `input` after each change, and `change` when people leave the editor
 
 ### Props
 

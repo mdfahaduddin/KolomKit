@@ -511,6 +511,9 @@
   overflow-x: auto;
   text-align: center;
 }
+kolom-kit {
+  display: block;
+}
 .kolom .kolom-draft {
   display: flex;
   flex-wrap: wrap;

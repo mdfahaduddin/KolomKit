@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Vue</title>
+<div id="app"></div>
+<script type="module">
+  import { createApp, h, ref } from "vue";
+  import "../../../src/styles/content.css";
+  import "../../../src/styles/editor.css";
+  import { KolomKit } from "../../../src/vue/index.ts";
+  createApp({
+    setup() {
+      const html = ref("<p>start</p>"), readOnly = ref(false), show = ref(true), count = ref(0), editor = ref();
+      return () => [
+        show.value && h(KolomKit, { ref: editor, modelValue: html.value, "onUpdate:modelValue": (v) => { count.value++; html.value = v; }, readOnly: readOnly.value, toolbar: ["bold"] }),
+        h("button", { id: "external", onClick: () => (html.value = "<p>external</p>") }, "Replace"),
+        h("button", { id: "readonly", onClick: () => (readOnly.value = !readOnly.value) }, "Read only"),
+        h("button", { id: "run", onClick: () => editor.value.run("insertHorizontalRule") }, "Rule"),
+        h("button", { id: "unmount", onClick: () => (show.value = false) }, "Remove"),
+        h("pre", { "data-testid": "html" }, html.value),
+        h("output", { "data-testid": "count" }, count.value),
+      ];
+    },
+  }).mount("#app");
+</script>

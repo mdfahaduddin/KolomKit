@@ -1,10 +1,9 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
-import { Editor, type EditorOptions } from "../core/editor";
-import { parseHTML, serializeHTML } from "../core/html";
+import { BoundEditor } from "../core/bound-editor";
+import type { Editor, EditorOptions } from "../core/editor";
 import type { TextStats } from "../core/stats";
-import { ValueSync } from "./value-sync";
 
 export interface KolomKitProps extends Omit<EditorOptions, "element" | "content"> {
   /** HTML, controlled. Pass back what `onChange` gives you. Null is an empty document. */
@@ -33,11 +32,9 @@ export interface KolomKitRef {
 export const KolomKit = forwardRef<KolomKitRef, KolomKitProps>(function KolomKit(props, ref) {
   const value = props.value === null ? "" : props.value;
   const host = useRef<HTMLDivElement>(null);
+  const boundRef = useRef<BoundEditor | null>(null);
   const editorRef = useRef<Editor | null>(null);
   const latest = useRef(props);
-  const sync = useRef(new ValueSync());
-  /** An app value that arrived while an input method was composing. */
-  const waiting = useRef<string | null>(null);
 
   useEffect(() => {
     latest.current = props;
@@ -45,56 +42,27 @@ export const KolomKit = forwardRef<KolomKitRef, KolomKitProps>(function KolomKit
 
   useEffect(() => {
     const { value: _value, defaultValue, className: _, ...options } = latest.current;
-    sync.current = new ValueSync();
-    waiting.current = null;
-    const editor = new Editor({
+    const bound = new BoundEditor({
       ...options,
       element: host.current!,
       content: value ?? defaultValue,
-      onChange: (html) => {
-        // The app has already replaced this content, so reporting it would undo the app's change.
-        if (waiting.current !== null) return;
-        if (latest.current.value !== undefined) sync.current.sent(html);
-        latest.current.onChange?.(html);
-      },
+      onChange: (html) => latest.current.onChange?.(html),
       onImageUpload: latest.current.onImageUpload && ((file) => latest.current.onImageUpload!(file)),
       onFileUpload: latest.current.onFileUpload && ((file) => latest.current.onFileUpload!(file)),
       onError: (error) => latest.current.onError?.(error),
-    });
-    editorRef.current = editor;
+    }, () => latest.current.value !== undefined);
+    boundRef.current = bound;
+    editorRef.current = bound.editor;
     return () => {
-      editor.destroy();
-      editorRef.current = null;
+      bound.destroy();
+      boundRef.current = editorRef.current = null;
     };
   }, []);
 
   const { readOnly = false, placeholder = "", minHeight, maxHeight, theme = "auto", adaptColors = false } = props;
 
   useEffect(() => {
-    const editor = editorRef.current;
-    if (!editor || value === undefined) return;
-    const normalise = (html: string) => serializeHTML(parseHTML(html, editor.schema));
-    if (!sync.current.shouldReplace(value, normalise) && waiting.current === null) return;
-    if (normalise(value) === editor.getHTML()) {
-      waiting.current = null;
-      return;
-    }
-    if (!editor.view.composing) {
-      editor.setHTML(value);
-      return;
-    }
-    waiting.current = value;
-    const timer = setInterval(() => {
-      if (editor.view.isDestroyed) return clearInterval(timer);
-      if (editor.view.composing) return;
-      clearInterval(timer);
-      waiting.current = null;
-      editor.setHTML(value);
-    }, 30);
-    return () => {
-      clearInterval(timer);
-      waiting.current = null;
-    };
+    if (value !== undefined) boundRef.current?.setValue(value);
   }, [value]);
 
   useEffect(() => editorRef.current?.setReadOnly(readOnly), [readOnly]);
