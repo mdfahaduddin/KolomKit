@@ -59,7 +59,10 @@ test("an image goes to the app and comes back as an address", async ({ page }) =
   const drop = (size: number) => page.evaluate((size) => {
     const data = new DataTransfer();
     data.items.add(new File([new Uint8Array(size).fill(65)], "a.png", { type: "image/png" }));
-    document.querySelector(".kolom-content")!.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+    const paste = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+    // Firefox leaves the data out of events made by a script.
+    Object.defineProperty(paste, "clipboardData", { value: data });
+    document.querySelector(".kolom-content")!.dispatchEvent(paste);
   }, size);
   await drop(3);
   await expect.poll(() => sent(page, "upload")).toHaveLength(1);
