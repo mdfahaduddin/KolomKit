@@ -386,8 +386,8 @@
 .kolom [aria-readonly="false"] .ProseMirror-selectednode .kolom-resize {
   display: block;
 }
-/* While editing, a click selects the video. When read-only, it plays. */
-.kolom [aria-readonly="false"] iframe {
+/* While editing, a click selects the video or file. When read-only, it plays or opens. */
+.kolom [aria-readonly="false"] :is(iframe, .kolom-file a) {
   pointer-events: none;
 }
 .kolom .kolom-uploading {

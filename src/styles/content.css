@@ -209,7 +209,43 @@
   font-size: 0.9em;
   opacity: 0.8;
 }
-.kolom-content figure iframe {
+.kolom-content .kolom-embed iframe {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  border: 0;
+}
+.kolom-content .kolom-file {
+  padding: 0.6em 0.9em;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.kolom-content .kolom-file span {
+  font-size: 0.85em;
+  opacity: 0.75;
+}
+.kolom-content .kolom-toc {
+  margin: 0 0 0.75em;
+  padding: 0.6em 0.9em;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 6px;
+}
+.kolom-content .kolom-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kolom-content .kolom-toc li[data-level="2"] {
+  padding-inline-start: 1.25em;
+}
+.kolom-content .kolom-toc li[data-level="3"] {
+  padding-inline-start: 2.5em;
+}
+.kolom-content .kolom-toc li:is([data-level="4"], [data-level="5"], [data-level="6"]) {
+  padding-inline-start: 3.75em;
+}
+.kolom-content figure:not(.kolom-embed) iframe {
   display: block;
   box-sizing: border-box;
   width: 100%;

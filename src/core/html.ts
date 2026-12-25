@@ -4,6 +4,7 @@ import { fixTables } from "prosemirror-tables";
 import type { Disabled } from "./disable";
 import { inertDocument } from "./inert";
 import { doubleLastBreaks, tidy } from "./tidy";
+import { writeToc } from "./toc";
 
 const ignored = ["script", "style", "title", "meta", "template", "noscript", "textarea", "select", "svg"];
 
@@ -109,5 +110,6 @@ export function serializeHTML(doc: Node): string {
   container.append(DOMSerializer.fromSchema(doc.type.schema).serializeFragment(content, { document: target }));
   writeLineEnds(container);
   doubleLastBreaks(container);
+  writeToc(container);
   return container.innerHTML;
 }

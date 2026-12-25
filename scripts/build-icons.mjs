@@ -7,7 +7,7 @@ const icons = {
   align: "text-align-start", alignCenter: "text-align-center", alignRight: "text-align-end",
   alignJustify: "text-align-justify", lineHeight: "unfold-vertical", bulletList: "list", orderedList: "list-ordered",
   checklist: "list-todo", listStyle: "list-tree", outdent: "list-indent-decrease", indent: "list-indent-increase", link: "link", image: "image", video: "square-play", table: "table",
-  blockquote: "text-quote", codeBlock: "square-code", horizontalRule: "minus", details: "list-collapse", note: "info", code: "code",
+  blockquote: "text-quote", codeBlock: "square-code", horizontalRule: "minus", details: "list-collapse", note: "info", file: "paperclip", embed: "app-window", tableOfContents: "table-of-contents", code: "code",
   subscript: "subscript", superscript: "superscript", chevron: "chevron-down", moveBlock: "grip-vertical",
   findReplace: "text-search", findNext: "arrow-down", findPrevious: "arrow-up", fullscreen: "maximize", sourceView: "code-xml", specialCharacters: "omega", direction: "pilcrow-right", directionRtl: "pilcrow-left", print: "printer", shortcuts: "keyboard",
 };

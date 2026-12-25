@@ -72,6 +72,22 @@ export function safeImageWidth(value: string): string | null {
   return width > 0 && width <= (percent ? 100 : maxWidth) ? `${width}${percent ? "%" : ""}` : null;
 }
 
+/** The name of a file, on one line, without the characters that can make "exe.pdf" out of "fdp.exe". */
+export const fileName = (name: string) =>
+  name.replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim().replace(/ (?=\.\w+$)/, "").slice(0, 200).trim();
+
+/** An https address on one of these hosts, or null. The app's own site does not count. */
+export function embedUrl(link: string, hosts: readonly string[]): string | null {
+  let url: URL;
+  try {
+    url = new URL(link.trim().replace(/^(?:\/\/|(?=[\w.-]+\/))/, "https://"));
+  } catch {
+    return null;
+  }
+  const isAllowed = url.protocol === "https:" && !url.username && !url.password && !url.port && hosts.includes(url.hostname);
+  return isAllowed && url.host !== location.host ? url.href : null;
+}
+
 function seconds(time: string | null): number {
   const [, h, m, s] = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(time ?? "") ?? [];
   return Number(h ?? 0) * 3600 + Number(m ?? 0) * 60 + Number(s ?? 0);

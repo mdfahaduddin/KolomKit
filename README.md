@@ -17,7 +17,9 @@ A free rich text editor for React and Next.js. MIT licensed: no paid tier, licen
 - A small toolbar next to selected text, and blocks you can drag to another place
 - Drafts: unsaved text survives a closed tab
 - Images: upload, paste, drop, resize, align and caption
-- YouTube and Vimeo videos
+- YouTube and Vimeo videos, and pages from sites you allow
+- Attached files, such as a PDF
+- A table of contents that follows the headings
 - Tables: merge and split cells, header rows, column widths, cell colours
 - Clean pasting from Word, Excel, Google Docs and web pages
 - Find and replace, word count, character limit, full screen, print and an HTML source view
@@ -73,9 +75,11 @@ In the Next.js Pages Router, import `kolomkit/styles.css` in `pages/_app.tsx`.
 | `labels` | Replaces interface text, for example `{ bold: "মোটা" }`. Keys: `defaultLabels`. For Bangla, see [Languages](#languages). |
 | `extensions` | Your own features, added to the built-in ones. See [Your own features](#your-own-features). |
 | `onImageUpload` | Stores an image file. See [Images](#images). |
+| `onFileUpload` | Stores any other file, such as a PDF. See [Files](#files). |
+| `embeds` | Sites whose pages people can embed, such as `["codepen.io"]`. None by default. See [Embeds](#embeds). |
 | `onError` | Failed uploads |
 
-`toolbar`, `selectionToolbar`, `dragBlocks`, `autosave`, `disable`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once. To change them later, give the component a new `key`.
+`toolbar`, `selectionToolbar`, `dragBlocks`, `autosave`, `disable`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength`, `embeds` and whether there is an `onImageUpload` or `onFileUpload` are read once. To change them later, give the component a new `key`.
 
 A `ref` has `getHTML()`, `setHTML(html)`, `getText()`, `isEmpty()`, `getStats()` (words and characters), `focus()`, `clearDraft()` and `run(command, args)`. See [Commands](#commands).
 
@@ -86,9 +90,11 @@ All buttons, in their normal order:
 - `undo`, `redo`, `blockType`, `fontFamily`, `fontSize`
 - `bold`, `italic`, `underline`, `strike`, `textColor`, `highlight`, `clearFormatting`
 - `align`, `lineHeight`, `direction`, `bulletList`, `orderedList`, `checklist`, `listStyle`, `outdent`, `indent`
-- `link`, `image`, `video`, `table`, `specialCharacters`, `blockquote`, `details`, `note`, `codeBlock`, `horizontalRule`
+- `link`, `image`, `video`, `embed`, `file`, `table`, `specialCharacters`, `blockquote`, `details`, `note`, `codeBlock`, `horizontalRule`, `tableOfContents`
 - `code`, `subscript`, `superscript`
 - `findReplace`, `sourceView`, `print`, `fullscreen`, `shortcuts`
+
+`file` and `embed` only show in the default toolbar when you set `onFileUpload` or `embeds`.
 
 `sourceView` shows the HTML for editing. When you go back, the HTML is cleaned the same way as loaded HTML, so scripts and unknown tags are removed. `specialCharacters` has symbols, currency signs such as ৳, arrows, maths, Bangla digits and emoji.
 
@@ -175,6 +181,36 @@ Without `onImageUpload`, images can only be added by web address. The editor nev
 
 Double-click an image to change its description, caption and width. Captions are plain text. Images are always on a line of their own.
 
+### Files
+
+```tsx
+async function uploadFile(file: File) {
+  const body = new FormData();
+  body.append("file", file);
+  const response = await fetch("/api/files", { method: "POST", body });
+  if (!response.ok) throw new Error("Upload failed");
+  return response.json(); // { "url": "/files/plan.pdf", "name": "plan.pdf" }
+}
+
+<KolomKit value={html} onChange={setHtml} onFileUpload={uploadFile} />
+```
+
+People can then attach, paste and drop files of any type, which show as a link with the name and size. The server decides what it accepts. Send stored files with `Content-Disposition: attachment`, so that an HTML file someone uploads never runs on your site.
+
+### Embeds
+
+```tsx
+const embeds = ["codepen.io", "www.figma.com"]; // outside the component
+
+<KolomKit value={html} onChange={setHtml} embeds={embeds} />
+```
+
+People paste the address or embed code of a page there. Name each host in full: `codepen.io` does not include `www.codepen.io`. Only list sites you trust, because their scripts run inside the frame. The frame is sandboxed, so it cannot replace your page. Embeds from a site that is no longer listed are dropped when the HTML is loaded, and your own site cannot be embedded.
+
+### Table of contents
+
+Lists the headings, and each entry links to its heading. It follows the text while you write. The saved HTML has the finished list, and the headings get an `id` that starts with `kolom-`.
+
 ### Tables
 
 The table button shows a size grid. Inside a table it shows the commands for rows, columns and cells. Drag over cells to select several, and drag a column's border to change its width.
@@ -209,9 +245,11 @@ Run these with `run(command, args)` on the `ref`. They return `false` if they do
 | Commands | Argument |
 |---|---|
 | `insertText` | `{ text }`, at the cursor, with the formatting there |
-| `undo`, `redo`, `clearFormatting`, `indent`, `outdent`, `insertHorizontalRule` | |
+| `undo`, `redo`, `clearFormatting`, `indent`, `outdent`, `insertHorizontalRule`, `insertTableOfContents` | |
 | `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, `toggleSubscript`, `toggleSuperscript` | |
 | `toggleBulletList`, `toggleOrderedList`, `toggleChecklist`, `toggleChecked`, `toggleBlockquote`, `toggleDetails`, `toggleCodeBlock`, `setParagraph` | |
+| `setFile` | `{ href, name, size }`, with the size in bytes |
+| `insertEmbed` | `{ url, height }`, on a site in `embeds` |
 | `setNote` | `"info"`, `"success"`, `"warning"`, `"danger"` or `null` to remove it |
 | `moveBlockUp`, `moveBlockDown` | |
 | `setListStyle` | `"decimal"`, `"lower-alpha"`, `"upper-alpha"`, `"lower-roman"`, `"upper-roman"`, `"bengali"` (১, ২, ৩), `"kolom-bangla"` (ক, খ, গ), `"disc"`, `"circle"` or `"square"`. Makes a list if there is none. |
@@ -308,7 +346,8 @@ sanitizer.AllowedTags.Add("iframe");
 sanitizer.AllowedTags.Add("details");
 sanitizer.AllowedTags.Add("summary");
 sanitizer.AllowedTags.Add("aside");
-foreach (var name in new[] { "class", "data-checked", "data-mention", "data-note", "loading", "allow", "allowfullscreen", "referrerpolicy" })
+sanitizer.AllowedTags.Add("nav");
+foreach (var name in new[] { "class", "data-checked", "data-mention", "data-note", "data-size", "data-level", "id", "download", "sandbox", "title", "loading", "allow", "allowfullscreen", "referrerpolicy" })
     sanitizer.AllowedAttributes.Add(name);
 // Only the styles the editor writes, so that no style can cover the page.
 sanitizer.AllowedCssProperties.Clear();
@@ -317,12 +356,15 @@ foreach (var name in new[] { "color", "background-color", "font-family", "font-s
 sanitizer.AllowedClasses.Add("kolom-checklist");
 sanitizer.AllowedClasses.Add("kolom-mention");
 sanitizer.AllowedClasses.Add("kolom-note");
+sanitizer.AllowedClasses.Add("kolom-file");
+sanitizer.AllowedClasses.Add("kolom-embed");
+sanitizer.AllowedClasses.Add("kolom-toc");
 // The languages of code blocks.
 foreach (var name in new[] { "bash", "c", "cpp", "csharp", "css", "go", "html", "java", "javascript", "json", "php", "python", "rust", "sql", "typescript" })
     sanitizer.AllowedClasses.Add("language-" + name);
 sanitizer.AllowedSchemes.Add("mailto");
 sanitizer.AllowedSchemes.Add("tel");
-// Only videos from YouTube and Vimeo.
+// Only videos from YouTube and Vimeo. Add the hosts in `embeds` here too, if you use it.
 sanitizer.PostProcessNode += (_, e) =>
 {
     if (e.Node is AngleSharp.Html.Dom.IHtmlInlineFrameElement frame
@@ -330,6 +372,9 @@ sanitizer.PostProcessNode += (_, e) =>
             && uri.Scheme == "https"
             && uri.Host is "www.youtube-nocookie.com" or "player.vimeo.com"))
         frame.Remove();
+    // Only the ids the table of contents uses.
+    if (e.Node is AngleSharp.Dom.IElement { Id: not null } element && !element.Id.StartsWith("kolom-"))
+        element.RemoveAttribute("id");
 };
 
 string clean = sanitizer.Sanitize(html);
@@ -341,28 +386,36 @@ string clean = sanitizer.Sanitize(html);
 import sanitizeHtml from "sanitize-html";
 
 const color = [/^#[0-9a-f]{3,8}$/i, /^[a-z]+$/i, /^(rgba?|hsla?|hwb|lab|lch|oklab|oklch)\([\d\s.,%/a-z-]+\)$/i];
+const headings = ["h1", "h2", "h3", "h4", "h5", "h6"];
+// Only the ids the table of contents uses.
+const headingId = (tagName, { id, ...attribs }) => ({ tagName, attribs: id?.startsWith("kolom-") ? { ...attribs, id } : attribs });
 
 const clean = sanitizeHtml(html, {
-  allowedTags: [...sanitizeHtml.defaults.allowedTags, "s", "u", "mark", "sub", "sup", "img", "iframe", "details", "summary", "aside"],
+  allowedTags: [...sanitizeHtml.defaults.allowedTags, "s", "u", "mark", "sub", "sup", "img", "iframe", "details", "summary", "aside", "nav"],
   allowedAttributes: {
     "*": ["style", "dir"],
-    a: ["href", "target", "rel"],
+    a: ["href", "target", "rel", "download"],
+    p: ["class", "data-size"],
+    nav: ["class"],
+    figure: ["class"],
+    ...Object.fromEntries(headings.map((tag) => [tag, ["id"]])),
     ol: ["start"],
     ul: ["class"],
     aside: ["class", "data-note"],
-    li: ["data-checked"],
+    li: ["data-checked", "data-level"],
     span: ["class", "data-mention"],
     code: ["class"],
     img: ["src", "alt", "width"],
     td: ["colspan", "rowspan"],
     th: ["colspan", "rowspan"],
-    iframe: ["src", "width", "height", "title", "loading", "allow", "allowfullscreen", "referrerpolicy"],
+    iframe: ["src", "width", "height", "title", "loading", "allow", "allowfullscreen", "referrerpolicy", "sandbox"],
   },
   allowedIframeHostnames: ["www.youtube-nocookie.com", "player.vimeo.com"],
-  allowedClasses: { ul: ["kolom-checklist"], aside: ["kolom-note"], span: ["kolom-mention"], code: ["language-*"] },
+  allowedClasses: { ul: ["kolom-checklist"], aside: ["kolom-note"], p: ["kolom-file"], figure: ["kolom-embed"], nav: ["kolom-toc"], span: ["kolom-mention"], code: ["language-*"] },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   // A link that opens a new tab cannot reach this page.
   transformTags: {
+    ...Object.fromEntries(headings.map((tag) => [tag, headingId])),
     a: (tagName, attribs) => ({
       tagName,
       attribs: attribs.target ? { ...attribs, target: "_blank", rel: "noopener noreferrer" } : attribs,

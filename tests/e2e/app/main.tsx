@@ -98,6 +98,8 @@ const options: Partial<KolomKitProps> = {
   selectionToolbar: params.has("selection") ? (params.get("selection") === "false" ? false : params.get("selection")!.split(",")) : undefined,
   extensions: params.has("colors") ? [codeColors()] : undefined,
   autosave: params.get("autosave") ?? undefined,
+  embeds: params.get("embeds")?.split(","),
+  onFileUpload: params.has("files") ? async (file) => ({ url: `/files/${file.name}` }) : undefined,
   dragBlocks: params.get("drag") !== "false",
   disable: params.get("disable")?.split(","),
   labels: params.get("lang") === "bn" ? banglaLabels : bold ? { bold } : undefined,

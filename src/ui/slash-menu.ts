@@ -4,6 +4,9 @@ import { icons } from "./icons.generated";
 import { defaultLabels } from "./labels";
 import { suggestPlugin, type SuggestItem } from "./suggest";
 
+/** Blocks that ask for something first, in the popup of their button. */
+const popups = ["image", "video", "file", "embed"] as const;
+
 interface SlashItem extends SuggestItem {
   name: string;
   /** Found by its English name too, which is often quicker to type than the translation. */
@@ -28,7 +31,8 @@ export function slashMenu(editor: Editor) {
     command("codeBlock", "toggleCodeBlock"),
     command("table", "insertTable", { rows: 3, cols: 3, header: true }),
     command("horizontalRule", "insertHorizontalRule"),
-    ...(["image", "video"] as const).map((name): SlashItem =>
+    command("tableOfContents", "insertTableOfContents"),
+    ...(popups).map((name): SlashItem =>
       ({ label: editor.label(name), english: defaultLabels[name], icon: icons[name], name, run: () => editor.openToolbarItem(name) })),
   ];
   return suggestPlugin<SlashItem>({
@@ -40,7 +44,7 @@ export function slashMenu(editor: Editor) {
       const q = query.toLowerCase();
       return all().filter((item) =>
         (item.label.toLowerCase().includes(q) || item.english.toLowerCase().includes(q)) &&
-        (item.name === "image" || item.name === "video" ? editor.hasToolbarItem(item.name) : editor.can(item.name, item.args)));
+        (popups.includes(item.name as (typeof popups)[number]) ? editor.hasToolbarItem(item.name) : editor.can(item.name, item.args)));
     },
     pick(view, item, from, to) {
       view.dispatch(view.state.tr.delete(from, to));

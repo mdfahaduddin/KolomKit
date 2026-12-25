@@ -21,7 +21,7 @@ import { combineExtensions, type Extension, type ExtensionCommand } from "./exte
 import { isEmptyDocument, modelParser, parseHTML, serializeHTML } from "./html";
 import { startCursor, textSelection } from "./selection";
 import {
-  currentUploads, uploadImages, uploadsKey, uploadsPlugin, type ImageUpload, type UploadOptions,
+  currentUploads, uploadFiles, uploadsKey, uploadsPlugin, type FileUpload, type ImageUpload, type UploadOptions,
 } from "./uploads";
 import { anyLength, countText, maxLengthPlugin, type TextStats } from "./stats";
 import { statusBar } from "../ui/status-bar";
@@ -90,6 +90,10 @@ export interface EditorOptions {
   onChange?(html: string): void;
   /** Stores an image file and returns its address. Without it, images can only be added by URL. */
   onImageUpload?: ImageUpload;
+  /** Stores any other file, such as a PDF, and returns its address. Without it, only images can be uploaded. */
+  onFileUpload?: FileUpload;
+  /** Sites whose pages can be embedded, as host names such as "codepen.io". None by default. */
+  embeds?: readonly string[];
   /** Failed uploads, and drafts that could not be stored. */
   onError?(error: Error): void;
 }
@@ -138,7 +142,7 @@ export class Editor {
   private source: HTMLTextAreaElement | null = null;
 
   constructor(private readonly options: EditorOptions) {
-    const builtIn = defaultExtensions().filter((e) => options.autoFormat !== false || e.name !== "typing");
+    const builtIn = defaultExtensions(options.embeds).filter((e) => options.autoFormat !== false || e.name !== "typing");
     const combined = combineExtensions([...builtIn, ...(options.extensions ?? [])], options.disable, (key) => this.label(key));
     const isOn = (name: string) => !options.disable?.includes(name);
     this.schema = combined.schema;
@@ -148,7 +152,9 @@ export class Editor {
     this.uploads = {
       upload: isOn("image") ? options.onImageUpload : undefined,
       onError: options.onError,
+      uploadFile: isOn("file") ? options.onFileUpload : undefined,
       label: this.label("imageUploading"),
+      fileLabel: this.label("fileUploading"),
     };
     this.plugins = [
       // Before the other keys, so that Enter and the arrows work in the lists.
@@ -195,7 +201,7 @@ export class Editor {
         }),
         clipboardParser: modelParser(this.schema, combined.disabled),
         handleDoubleClickOn: (_view, _pos, node) =>
-          (node.type.name === "image" || node.type.name === "video") && !!this.toolbar?.open(node.type.name),
+          ["image", "video", "file", "embed"].includes(node.type.name) && !!this.toolbar?.open(node.type.name),
         dispatchTransaction: (tr) => this.dispatch(tr),
       },
     );
@@ -210,7 +216,9 @@ export class Editor {
         inSourceView: true,
         popup: (editor) => shortcutsPanel(editor, combined.toolbar, (name) => (name === "slashMenu" || name === "dragBlocks" ? options[name] !== false : isOn(name))),
       };
-      this.toolbar = new Toolbar(this, [...combined.toolbar, shortcuts], (options.toolbar ?? defaultToolbar).filter(isOn));
+      // These two do nothing until the app sets them up.
+      const usual = defaultToolbar.filter((name) => (name !== "file" || options.onFileUpload) && (name !== "embed" || options.embeds?.length));
+      this.toolbar = new Toolbar(this, [...combined.toolbar, shortcuts], (options.toolbar ?? usual).filter(isOn));
       this.root.prepend(this.toolbar.dom);
     }
     const { selectionToolbar: chosen = options.toolbar !== false } = options;
@@ -232,7 +240,7 @@ export class Editor {
         if (event.defaultPrevented || !event.dataTransfer?.types.includes("Files")) return;
         event.preventDefault();
         // Dropped next to the text, for example on the toolbar.
-        if (type === "drop") this.uploadImages(event.dataTransfer.files);
+        if (type === "drop") this.uploadFiles(event.dataTransfer.files);
       });
     options.element.append(this.root);
     this.theme = options.theme ?? "auto";
@@ -336,7 +344,17 @@ export class Editor {
 
   /** Uploads image files and inserts them after the selection. False if there are none or uploads are off. */
   uploadImages(files: Iterable<File>): boolean {
-    return uploadImages(this.view, files, this.view.state.selection.to, this.uploads);
+    return this.canUpload && this.uploadFiles([...files].filter((file) => file.type.startsWith("image/")));
+  }
+
+  /** Whether files other than images can be added. */
+  get canUploadFiles(): boolean {
+    return !!this.uploads.uploadFile;
+  }
+
+  /** Uploads images and other files and inserts them after the selection. False if none of them can be uploaded. */
+  uploadFiles(files: Iterable<File>): boolean {
+    return uploadFiles(this.view, files, this.view.state.selection.to, this.uploads);
   }
 
   getText(): string {

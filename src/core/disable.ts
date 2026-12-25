@@ -63,6 +63,13 @@ const features: Record<string, Feature> = {
   horizontalRule: { commands: ["insertHorizontalRule"], nodes: ["horizontal_rule"] },
   image: { commands: ["setImage"], nodes: ["image"] },
   video: { commands: ["insertVideo"], nodes: ["video"] },
+  file: { commands: ["setFile"], nodes: ["file"] },
+  embed: { commands: ["insertEmbed"], nodes: ["embed"] },
+  tableOfContents: {
+    commands: ["insertTableOfContents"],
+    nodes: ["toc"],
+    clean: (dom) => dom.querySelectorAll("nav.kolom-toc").forEach((nav) => nav.remove()),
+  },
   table: {
     commands: ["insertTable"],
     nodes: ["table", "table_row", "table_cell", "table_header"],
