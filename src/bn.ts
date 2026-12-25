@@ -70,6 +70,8 @@ export const banglaLabels: Record<string, string> = {
   deleteTable: "টেবিল মুছুন",
   blockquote: "উদ্ধৃতি",
   codeBlock: "কোড ব্লক",
+  codeLanguage: "কোডের ভাষা",
+  plainText: "সাধারণ লেখা",
   horizontalRule: "আড়াআড়ি রেখা",
   code: "লাইনের ভেতরে কোড",
   subscript: "সাবস্ক্রিপ্ট",

@@ -69,6 +69,23 @@
   background: color-mix(in srgb, currentColor 10%, transparent);
   border-radius: 4px;
 }
+/* Mixed with the text colour, so they are darker on light pages and lighter on dark ones. */
+.kolom-content .kolom-code-comment {
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  font-style: italic;
+}
+.kolom-content .kolom-code-keyword {
+  color: color-mix(in srgb, #a855f7 60%, currentColor);
+}
+.kolom-content .kolom-code-string {
+  color: color-mix(in srgb, #16a34a 60%, currentColor);
+}
+.kolom-content .kolom-code-number {
+  color: color-mix(in srgb, #ea580c 60%, currentColor);
+}
+.kolom-content .kolom-code-name {
+  color: color-mix(in srgb, #3b82f6 60%, currentColor);
+}
 .kolom-content hr {
   height: 0;
   margin: 1.25em 0;

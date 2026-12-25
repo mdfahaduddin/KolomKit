@@ -3,6 +3,7 @@ import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { KolomKit, type KolomKitProps } from "../../../src/react";
 import { adaptContentColors } from "../../../src";
+import { codeColors, colorSavedCode } from "../../../src/highlight";
 import { banglaLabels } from "../../../src/bn";
 import "../../../src/styles/content.css";
 import "../../../src/styles/editor.css";
@@ -95,6 +96,7 @@ const options: Partial<KolomKitProps> = {
   readOnly: params.has("readonly"),
   toolbar: list === "false" ? false : list?.split(","),
   selectionToolbar: params.has("selection") ? (params.get("selection") === "false" ? false : params.get("selection")!.split(",")) : undefined,
+  extensions: params.has("colors") ? [codeColors()] : undefined,
   autosave: params.get("autosave") ?? undefined,
   dragBlocks: params.get("drag") !== "false",
   disable: params.get("disable")?.split(","),
@@ -172,6 +174,7 @@ function SavedCase() {
   const element = useRef<HTMLDivElement>(null);
   const undo = useRef(() => {});
   useEffect(() => {
+    if (params.has("colors")) colorSavedCode(element.current!);
     undo.current = adaptContentColors(element.current!);
     return undo.current;
   }, []);

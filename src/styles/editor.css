@@ -494,6 +494,33 @@
 .kolom .kolom-draft[hidden] {
   display: none;
 }
+.kolom .kolom-content pre:has(> .kolom-code-language) {
+  position: relative;
+  padding-top: 2.4em;
+}
+.kolom .kolom-code-language {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  min-height: 24px;
+  padding: 2px 8px;
+  font: 12px/1.4 system-ui, sans-serif;
+  opacity: 0.8;
+  border-radius: 4px;
+  user-select: none;
+}
+.kolom .kolom-code-language:hover:enabled {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.kolom .kolom-code-language:disabled {
+  cursor: default;
+}
+@media print {
+  .kolom .kolom-code-language {
+    display: none;
+  }
+}
 .kolom .kolom-status {
   padding: 4px 10px;
   border-top: 1px solid var(--kolom-border, color-mix(in srgb, currentColor 20%, transparent));

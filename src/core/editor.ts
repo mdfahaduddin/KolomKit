@@ -139,7 +139,7 @@ export class Editor {
 
   constructor(private readonly options: EditorOptions) {
     const builtIn = defaultExtensions().filter((e) => options.autoFormat !== false || e.name !== "typing");
-    const combined = combineExtensions([...builtIn, ...(options.extensions ?? [])], options.disable);
+    const combined = combineExtensions([...builtIn, ...(options.extensions ?? [])], options.disable, (key) => this.label(key));
     const isOn = (name: string) => !options.disable?.includes(name);
     this.schema = combined.schema;
     this.commands = combined.commands;

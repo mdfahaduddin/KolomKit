@@ -15,6 +15,8 @@ export interface ExtensionContext {
   isDisabled(name: string): boolean;
   /** Whether the app has switched off any feature. */
   hasDisabled: boolean;
+  /** Interface text for a key of `defaultLabels`. */
+  label(key: string): string;
 }
 
 /** One editor feature. Built-in features use this same interface. */
@@ -46,7 +48,9 @@ function addUnique<T>(target: Record<string, T>, source: Record<string, T> | und
 }
 
 /** `disable` has toolbar names of features to switch off. */
-export function combineExtensions(extensions: Extension[], disable: string[] = []): Combined {
+export function combineExtensions(
+  extensions: Extension[], disable: string[] = [], label = (key: string) => key,
+): Combined {
   const names = new Set<string>();
   const nodes: Record<string, NodeSpec> = {};
   const marks: Record<string, MarkSpec> = {};
@@ -62,7 +66,7 @@ export function combineExtensions(extensions: Extension[], disable: string[] = [
   // "shortcuts" is the one button the editor adds itself.
   const shortcuts = new Map([["shortcuts", undefined], ...toolbar.map((item) => [item.name, item.shortcut] as [string, string | undefined])]);
   const disabled = disable.length ? new Disabled(new Set(disable), shortcuts) : null;
-  const ctx: ExtensionContext = { schema, isDisabled: (name) => !!disabled?.names.has(name), hasDisabled: !!disabled };
+  const ctx: ExtensionContext = { schema, isDisabled: (name) => !!disabled?.names.has(name), hasDisabled: !!disabled, label };
   const commands: Record<string, ExtensionCommand> = {};
   for (const extension of extensions) addUnique(commands, extension.commands?.(ctx), "command");
   for (const [name, command] of Object.entries(commands))

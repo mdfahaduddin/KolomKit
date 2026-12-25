@@ -6,7 +6,7 @@ import type { Attrs, NodeType, Schema } from "prosemirror-model";
 import { TextSelection, type Command, type Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import { alignments, blockAttrs, lineHeights } from "../core/block-attrs";
-import { oneOf } from "../core/safe";
+import { allow, isLanguage, oneOf } from "../core/safe";
 import type { Editor } from "../core/editor";
 import type { Extension, ExtensionCommand } from "../core/extension";
 import { textAfter } from "../core/insert";
@@ -135,6 +135,13 @@ const alignIcons: Record<string, string> = {
   justify: icons.alignJustify,
 };
 
+/** The language is written as a class such as "language-js", on the code or on the block. */
+function readLanguage(pre: HTMLElement): string | null {
+  const classes = `${pre.querySelector("code")?.className ?? ""} ${pre.className}`;
+  const name = /(?:^|\s)lang(?:uage)?-(\S+)/.exec(classes)?.[1];
+  return isLanguage(name) ? name : null;
+}
+
 export function blocks(): Extension {
   return {
     name: "blocks",
@@ -163,8 +170,10 @@ export function blocks(): Extension {
         group: "block",
         code: true,
         defining: true,
-        parseDOM: [{ tag: "pre", preserveWhitespace: "full" }],
-        toDOM: () => ["pre", ["code", 0]],
+        attrs: { language: { default: null, validate: allow((v) => v === null || isLanguage(v), "code language") } },
+        parseDOM: [{ tag: "pre", preserveWhitespace: "full", getAttrs: (dom) => ({ language: readLanguage(dom) }) }],
+        toDOM: ({ attrs: { language } }) =>
+          ["pre", ["code", isLanguage(language) ? { class: `language-${language}` } : {}, 0]],
       },
       horizontal_rule: { group: "block", parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] },
     },
@@ -193,6 +202,12 @@ export function blocks(): Extension {
         toggleCodeBlock: () => (state, dispatch, view) =>
           (state.selection.$from.parent.type === code_block ? changeType(paragraph) : changeType(code_block))(
             state, dispatch, view),
+        setCodeLanguage: (language) => (state, dispatch) => {
+          const { $from } = state.selection;
+          if ($from.parent.type !== code_block || (language !== null && !isLanguage(language))) return false;
+          dispatch?.(state.tr.setNodeAttribute($from.before(), "language", language));
+          return true;
+        },
         insertHorizontalRule: () => (state, dispatch) => {
           const { $from, ranges } = state.selection;
           if ($from.parent.type.spec.code || ranges.length > 1) return false;

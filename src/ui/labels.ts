@@ -70,6 +70,8 @@ export const defaultLabels: Record<string, string> = {
   deleteTable: "Delete table",
   blockquote: "Quote",
   codeBlock: "Code block",
+  codeLanguage: "Code language",
+  plainText: "Plain text",
   horizontalRule: "Horizontal line",
   code: "Inline code",
   subscript: "Subscript",

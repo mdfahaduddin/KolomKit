@@ -68,6 +68,16 @@
         "default": "./dist/bn.cjs"
       }
     },
+    "./highlight": {
+      "import": {
+        "types": "./dist/highlight.d.ts",
+        "default": "./dist/highlight.js"
+      },
+      "require": {
+        "types": "./dist/highlight.d.cts",
+        "default": "./dist/highlight.cjs"
+      }
+    },
     "./styles.css": "./dist/styles.css",
     "./content.css": "./dist/content.css"
   },

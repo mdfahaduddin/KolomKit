@@ -120,4 +120,6 @@ export const allow =
   };
 
 /** Null, or one of `values`. */
+/** The name of a programming language, such as "c++". */
+export const isLanguage = (v: unknown): v is string => typeof v === "string" && /^[\w+#-]{1,30}$/.test(v);
 export const oneOf = (values: readonly unknown[], what: string) => allow((v) => v === null || values.includes(v), what);

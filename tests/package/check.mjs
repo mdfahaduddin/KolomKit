@@ -26,6 +26,10 @@ try {
     assert(existsSync(join(dir, "node_modules/kolomkit", name)), `${name} is missing`);
   file("bn.mjs", `import { banglaLabels } from "kolomkit/bn"; if (!banglaLabels.bold) process.exit(1);`);
   file("bn.cjs", `if (!require("kolomkit/bn").banglaLabels.bold) process.exit(1);`);
+  file("highlight.mjs", `import { codeColors } from "kolomkit/highlight"; if (!codeColors().plugins) process.exit(1);`);
+  file("highlight.cjs", `if (!require("kolomkit/highlight").codeColors().plugins) process.exit(1);`);
+  run("node highlight.mjs");
+  run("node highlight.cjs");
   run("node bn.mjs");
   run("node bn.cjs");
   file("css.cjs", `for (const f of ["styles", "content"]) require("fs").readFileSync(require.resolve("kolomkit/" + f + ".css"));`);
@@ -41,6 +45,7 @@ try {
 import { useRef } from "react";
 import type { Extension } from "kolomkit";
 import { banglaLabels } from "kolomkit/bn";
+import { codeColors } from "kolomkit/highlight";
 import { KolomKit, type KolomKitRef } from "kolomkit/react";
 const extension: Extension = { name: "x", commands: () => ({ x: () => () => true }), toolbar: [{ name: "x" }] };
 export function App() {
@@ -50,7 +55,7 @@ export function App() {
   return (
     <KolomKit ref={ref} value="" defaultValue="" onChange={(html: string) => html + read()} onError={(e: Error) => e}
       onImageUpload={async (file: File) => ({ url: "/" + file.name, alt: "" })}
-      toolbar={["bold", "|", "x"]} extensions={[extension]} placeholder="a" readOnly autoFocus minHeight={1}
+      toolbar={["bold", "|", "x"]} extensions={[extension, codeColors()]} placeholder="a" readOnly autoFocus minHeight={1}
       maxHeight="50vh" theme="auto" adaptColors={false} disable={["table"]} labels={{ ...banglaLabels, bold: "B" }} className="c" />
   );
 }

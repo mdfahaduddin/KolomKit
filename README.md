@@ -11,7 +11,10 @@ A free rich text editor for React and Next.js. MIT licensed: no paid tier, licen
 
 **[Try the demo](https://kolom-kit.vercel.app)** · **[Documentation](https://kolom-kit.vercel.app/docs)**
 
-- Text formatting, headings, lists, checklists, links, quotes and code blocks
+- Text formatting, headings, lists, checklists, links, quotes and code blocks with optional colours
+- Lists with numbers, a b c, i ii iii, ১ ২ ৩ or ক খ গ
+- A small toolbar next to selected text, and blocks you can drag to another place
+- Drafts: unsaved text survives a closed tab
 - Images: upload, paste, drop, resize, align and caption
 - YouTube and Vimeo videos
 - Tables: merge and split cells, header rows, column widths, cell colours
@@ -22,7 +25,8 @@ A free rich text editor for React and Next.js. MIT licensed: no paid tier, licen
 - Follows your app's theme, light, dark or custom, with no setup
 - Menus work inside modal dialogs
 - Plain HTML in and out
-- Works by keyboard, and all text can be translated
+- Works by keyboard, with an interface in English or Bangla, or any language you translate it to
+- Any feature can be switched off by name
 
 ## Use
 
@@ -104,6 +108,20 @@ Use the names from [Toolbar](#toolbar). `blockType` stands for headings. A switc
 Content you load is never changed: a saved table still shows, saves and can be edited when `table` is off. The HTML source view can still add everything, so switch off `sourceView` too if that matters. This is not a security check. For that, see [Clean HTML on the server](#clean-html-on-the-server).
 
 To hide a button but keep its feature, leave it out of `toolbar` instead. Other parts have their own props, such as `selectionToolbar={false}`, `dragBlocks={false}`, `slashMenu={false}` and `autoFormat={false}`.
+
+### Code colours
+
+Code blocks have no colours until you add them, so apps that do not need them stay small:
+
+```tsx
+import { codeColors } from "kolomkit/highlight";
+
+const extensions = [codeColors()]; // outside the component
+
+<KolomKit extensions={extensions} />
+```
+
+Each code block gets a button to choose its language: Bash, C, C++, C#, CSS, Go, HTML, Java, JavaScript, JSON, PHP, Python, Rust, SQL or TypeScript. It is saved as `<code class="language-csharp">`, without the colours. To colour saved content on a page, call `colorSavedCode(element)` from `kolomkit/highlight` after it is shown.
 
 ### Drafts
 
@@ -195,6 +213,7 @@ Run these with `run(command, args)` on the `ref`. They return `false` if they do
 | `toggleBulletList`, `toggleOrderedList`, `toggleChecklist`, `toggleChecked`, `toggleBlockquote`, `toggleCodeBlock`, `setParagraph` | |
 | `moveBlockUp`, `moveBlockDown` | |
 | `setListStyle` | `"decimal"`, `"lower-alpha"`, `"upper-alpha"`, `"lower-roman"`, `"upper-roman"`, `"bengali"` (১, ২, ৩), `"kolom-bangla"` (ক, খ, গ), `"disc"`, `"circle"` or `"square"`. Makes a list if there is none. |
+| `setCodeLanguage` | A name such as `"csharp"`, or `null` |
 | `setHeading` | `1` to `6` |
 | `setTextColor`, `setHighlight`, `setFontFamily`, `setFontSize` | A CSS value, or `null` to remove it |
 | `setAlign`, `setLineHeight` | `"center"`, `"1.5"` and so on, or `null` |
@@ -292,6 +311,9 @@ foreach (var name in new[] { "color", "background-color", "font-family", "font-s
     sanitizer.AllowedCssProperties.Add(name);
 sanitizer.AllowedClasses.Add("kolom-checklist");
 sanitizer.AllowedClasses.Add("kolom-mention");
+// The languages of code blocks.
+foreach (var name in new[] { "bash", "c", "cpp", "csharp", "css", "go", "html", "java", "javascript", "json", "php", "python", "rust", "sql", "typescript" })
+    sanitizer.AllowedClasses.Add("language-" + name);
 sanitizer.AllowedSchemes.Add("mailto");
 sanitizer.AllowedSchemes.Add("tel");
 // Only videos from YouTube and Vimeo.
@@ -323,13 +345,14 @@ const clean = sanitizeHtml(html, {
     ul: ["class"],
     li: ["data-checked"],
     span: ["class", "data-mention"],
+    code: ["class"],
     img: ["src", "alt", "width"],
     td: ["colspan", "rowspan"],
     th: ["colspan", "rowspan"],
     iframe: ["src", "width", "height", "title", "loading", "allow", "allowfullscreen", "referrerpolicy"],
   },
   allowedIframeHostnames: ["www.youtube-nocookie.com", "player.vimeo.com"],
-  allowedClasses: { ul: ["kolom-checklist"], span: ["kolom-mention"] },
+  allowedClasses: { ul: ["kolom-checklist"], span: ["kolom-mention"], code: ["language-*"] },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   // A link that opens a new tab cannot reach this page.
   transformTags: {
