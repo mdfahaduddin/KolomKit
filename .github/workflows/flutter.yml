@@ -67,7 +67,7 @@ jobs:
 
   ios:
     name: iOS simulator
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
@@ -79,5 +79,5 @@ jobs:
         working-directory: flutter/example
         run: |
           device=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone.*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
           flutter test integration_test -d "$device"
