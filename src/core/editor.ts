@@ -9,6 +9,7 @@ import { defaultExtensions } from "../extensions";
 import { placeholderPlugin } from "../extensions/placeholder";
 import { readableColorsPlugin } from "../extensions/readable-colors";
 import { defaultLabels } from "../ui/labels";
+import { Autosave } from "../ui/autosave";
 import { dragHandle } from "../ui/drag-handle";
 import { linkDialog } from "../ui/link-dialog";
 import { openPopup } from "../ui/popup";
@@ -60,6 +61,11 @@ export interface EditorOptions {
    * by default.
    */
   dragBlocks?: boolean;
+  /**
+   * Keeps unsaved text in this browser under this name, and offers it when an editor with the same name opens again.
+   * Use a name of its own for each document and user, and call `clearDraft()` once the content is saved.
+   */
+  autosave?: string;
   /** Replaces interface text. The keys are in `defaultLabels`. */
   labels?: Record<string, string>;
   /** "auto", the default, follows the host app. */
@@ -84,7 +90,7 @@ export interface EditorOptions {
   onChange?(html: string): void;
   /** Stores an image file and returns its address. Without it, images can only be added by URL. */
   onImageUpload?: ImageUpload;
-  /** Failed uploads. */
+  /** Failed uploads, and drafts that could not be stored. */
   onError?(error: Error): void;
 }
 
@@ -123,6 +129,7 @@ export class Editor {
   private currentLink: RGB = accent;
   private readonly toolbar: Toolbar | null = null;
   private readonly stopSelectionToolbar: (() => void) | null = null;
+  private readonly drafts: Autosave | null = null;
   private readonly stopDragHandle: (() => void) | null = null;
   private closeLinkPopup: (() => void) | null = null;
   private readonly uploads: UploadOptions;
@@ -209,6 +216,7 @@ export class Editor {
     const { selectionToolbar: chosen = options.toolbar !== false } = options;
     const names = (Array.isArray(chosen) ? chosen : chosen ? defaultSelectionToolbar : []).filter(isOn);
     if (names.some((name) => name !== "|")) this.stopSelectionToolbar = selectionToolbar(this, combined.toolbar, names);
+    if (options.autosave) this.drafts = new Autosave(this, options.autosave, (html) => this.replaceContent(html), options.onError);
     if (options.dragBlocks !== false) this.stopDragHandle = dragHandle(this);
     // Changes to our own fields must not look like changes to a form around the editor.
     for (const type of ["input", "change"]) this.root.addEventListener(type, (event) => event.stopPropagation());
@@ -264,7 +272,7 @@ export class Editor {
       area.value = sourceLines(this.getHTML());
       area.addEventListener("input", () => {
         this.notify(); // for the word count
-        this.options.onChange?.(this.getHTML());
+        this.changed();
       });
       this.source = area;
       this.view.dom.hidden = true;
@@ -275,14 +283,22 @@ export class Editor {
       this.source = null;
       source.remove();
       this.view.dom.hidden = false;
-      if (html !== this.getHTML()) {
-        const doc = parseHTML(html, this.schema);
-        const tr = this.view.state.tr.replaceWith(0, this.view.state.doc.content.size, doc.content);
-        this.view.dispatch(tr.setSelection(Selection.atStart(tr.doc)).setMeta(anyLength, true));
-      }
+      if (html !== this.getHTML()) this.replaceContent(html);
       this.view.focus();
     }
     this.notify();
+  }
+
+  /** Replaces the document as one undo step. */
+  private replaceContent(html: string): void {
+    const doc = parseHTML(html, this.schema);
+    const tr = this.view.state.tr.replaceWith(0, this.view.state.doc.content.size, doc.content);
+    this.view.dispatch(tr.setSelection(Selection.atStart(tr.doc)).setMeta(anyLength, true));
+  }
+
+  /** Forgets the draft that `autosave` keeps. Call it once the content is saved. */
+  clearDraft(): void {
+    this.drafts?.clear();
   }
 
   /** Replaces the document and clears undo history. Does not call `onChange`. */
@@ -463,6 +479,7 @@ export class Editor {
   destroy(): void {
     if (this.view.isDestroyed) return;
     if (this.root.classList.contains("kolom-fullscreen")) document.documentElement.classList.remove("kolom-fullscreen-page");
+    this.drafts?.destroy();
     this.stopWatching();
     this.toolbar?.destroy();
     this.stopSelectionToolbar?.();
@@ -545,7 +562,12 @@ export class Editor {
     const { state, transactions } = this.view.state.applyTransaction(tr);
     this.view.updateState(state);
     this.notify();
-    if (transactions.some((t) => t.docChanged)) this.options.onChange?.(this.getHTML());
+    if (transactions.some((t) => t.docChanged)) this.changed();
+  }
+
+  private changed(): void {
+    this.drafts?.changed();
+    this.options.onChange?.(this.getHTML());
   }
 
   /** Re-reads props such as `editable` and `attributes`, which depend on this object's fields. */

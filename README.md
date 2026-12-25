@@ -54,6 +54,7 @@ In the Next.js Pages Router, import `kolomkit/styles.css` in `pages/_app.tsx`.
 | `toolbar` | Button names in order, with `"\|"` between groups, or `false`. See [Toolbar](#toolbar). |
 | `selectionToolbar` | The small toolbar next to selected text. On by default when there is a `toolbar`. `false` for none, or button names such as `["bold", "link"]`. |
 | `dragBlocks` | `true` (default): a handle beside each paragraph, list, table or image drags it to another place, by mouse or touch. Alt+Shift+↑ and ↓ do the same by keyboard. |
+| `autosave` | A name, such as `"post-12"`. Keeps unsaved text in the browser and offers it the next time. Off by default. See [Drafts](#drafts). |
 | `disable` | Features to switch off, by button name, for example `["table", "video"]`. See [Switch features off](#switch-features-off). |
 | `placeholder`, `readOnly`, `autoFocus` | As usual |
 | `minHeight`, `maxHeight` | A number means px. Content scrolls past the maximum. |
@@ -69,9 +70,9 @@ In the Next.js Pages Router, import `kolomkit/styles.css` in `pages/_app.tsx`.
 | `onImageUpload` | Stores an image file. See [Images](#images). |
 | `onError` | Failed uploads |
 
-`toolbar`, `selectionToolbar`, `dragBlocks`, `disable`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once. To change them later, give the component a new `key`.
+`toolbar`, `selectionToolbar`, `dragBlocks`, `autosave`, `disable`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once. To change them later, give the component a new `key`.
 
-A `ref` has `getHTML()`, `setHTML(html)`, `getText()`, `isEmpty()`, `getStats()` (words and characters), `focus()` and `run(command, args)`. See [Commands](#commands).
+A `ref` has `getHTML()`, `setHTML(html)`, `getText()`, `isEmpty()`, `getStats()` (words and characters), `focus()`, `clearDraft()` and `run(command, args)`. See [Commands](#commands).
 
 ### Toolbar
 
@@ -103,6 +104,23 @@ Use the names from [Toolbar](#toolbar). `blockType` stands for headings. A switc
 Content you load is never changed: a saved table still shows, saves and can be edited when `table` is off. The HTML source view can still add everything, so switch off `sourceView` too if that matters. This is not a security check. For that, see [Clean HTML on the server](#clean-html-on-the-server).
 
 To hide a button but keep its feature, leave it out of `toolbar` instead. Other parts have their own props, such as `selectionToolbar={false}`, `dragBlocks={false}`, `slashMenu={false}` and `autoFormat={false}`.
+
+### Drafts
+
+```tsx
+const editor = useRef<KolomKitRef>(null);
+
+async function save() {
+  await savePost(html);
+  editor.current?.clearDraft(); // it is saved, so forget the draft
+}
+
+<KolomKit ref={editor} value={html} onChange={setHtml} autosave={`user-${userId}-post-${postId}`} />
+```
+
+With `autosave`, unsaved text survives a closed tab or a crash. It is kept for up to 30 days in this browser's `localStorage`, and the editor asks before it brings the text back. If someone ignores that question and types, the new text takes the place of the old draft.
+
+Other people who use the same browser and any script on your site can read a draft. Leave `autosave` out for private text, put the user in the name, and remove the drafts when someone signs out. Their keys in `localStorage` start with `kolomkit:draft:`.
 
 ### Languages
 

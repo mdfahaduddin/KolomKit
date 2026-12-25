@@ -22,10 +22,12 @@ export interface KolomKitRef {
   getStats(): TextStats;
   focus(): void;
   run(name: string, args?: unknown): boolean;
+  /** Forgets the draft that `autosave` keeps. Call it once the content is saved. */
+  clearDraft(): void;
 }
 
 /**
- * `toolbar`, `selectionToolbar`, `dragBlocks`, `disable`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once, when the
+ * `toolbar`, `selectionToolbar`, `dragBlocks`, `autosave`, `disable`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once, when the
  * editor mounts. Other props can change.
  */
 export const KolomKit = forwardRef<KolomKitRef, KolomKitProps>(function KolomKit(props, ref) {
@@ -116,6 +118,7 @@ export const KolomKit = forwardRef<KolomKitRef, KolomKitProps>(function KolomKit
         getStats: () => editor().getStats(),
         focus: () => editor().focus(),
         run: (name, args) => editor().run(name, args),
+        clearDraft: () => editor().clearDraft(),
       };
     },
     [],

@@ -481,6 +481,19 @@
   background: color-mix(in srgb, var(--kolom-accent, var(--kolom-auto-accent)) 40%, transparent);
   outline: 2px solid var(--kolom-accent, var(--kolom-auto-accent));
 }
+.kolom .kolom-draft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 14px;
+  background: color-mix(in srgb, var(--kolom-accent, var(--kolom-auto-accent)) 10%, transparent);
+  border-bottom: 1px solid var(--kolom-border, color-mix(in srgb, currentColor 20%, transparent));
+}
+.kolom .kolom-draft[hidden] {
+  display: none;
+}
 .kolom .kolom-status {
   padding: 4px 10px;
   border-top: 1px solid var(--kolom-border, color-mix(in srgb, currentColor 20%, transparent));
