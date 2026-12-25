@@ -24,7 +24,7 @@ class KolomKitUpload {
   /// Creates the result of an upload.
   const KolomKitUpload(this.url, {this.alt, this.name});
 
-  /// The web address of the file.
+  /// The http or https address of the file. The editor refuses others, such as `data:`.
   final String url;
 
   /// The description of an image, for people who cannot see it.

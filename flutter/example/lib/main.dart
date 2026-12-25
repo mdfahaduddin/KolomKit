@@ -1,7 +1,10 @@
-import 'dart:convert';
+import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:kolomkit/kolomkit.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'demo_storage.dart';
 
 void main() => runApp(const ExampleApp());
 
@@ -16,11 +19,13 @@ class ExampleApp extends StatefulWidget {
 
 class _ExampleAppState extends State<ExampleApp> {
   final _controller = KolomKitController(html: '<h2>KolomKit</h2><p>Write here. এখানে লিখুন।</p>');
+  final _storage = DemoStorage();
   var _isDark = false;
 
   @override
   void dispose() {
     _controller.dispose();
+    unawaited(_storage.close());
     super.dispose();
   }
 
@@ -43,7 +48,13 @@ class _ExampleAppState extends State<ExampleApp> {
             placeholder: 'Write something',
             wordCount: true,
             // A real app stores the file and returns its web address.
-            onImageUpload: (file) async => KolomKitUpload('data:${file.mimeType};base64,${base64Encode(file.bytes)}', alt: file.name),
+            onImageUpload: (file) async => KolomKitUpload(await _storage.save(file), alt: file.name),
+            onPickFiles: (request) async {
+              final files = request.allowMultiple
+                  ? await FilePicker.pickFiles(type: FileType.image)
+                  : [?await FilePicker.pickFile(type: FileType.image)];
+              return [for (final file in files) Uri.file(file.path!)];
+            },
             onMentions: (query) async => [
               for (final (id, name) in const [('1', 'Rahim'), ('2', 'Karim'), ('3', 'আয়েশা')])
                 if (name.toLowerCase().contains(query.toLowerCase())) KolomKitMention(id: id, label: name),

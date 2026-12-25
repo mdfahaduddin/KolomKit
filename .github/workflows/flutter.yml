@@ -39,6 +39,27 @@ jobs:
       - run: flutter pub get && flutter analyze && flutter test && flutter pub publish --dry-run
         working-directory: flutter
 
+  apk:
+    name: Example app for Android phones
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - name: Get Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter test && flutter build apk --release --target-platform android-arm,android-arm64
+        working-directory: flutter/example
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kolomkit-example-apk
+          path: flutter/example/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
   android:
     name: Android emulator
     runs-on: ubuntu-latest
@@ -68,7 +89,7 @@ jobs:
   ios:
     name: iOS simulator
     runs-on: macos-15-intel # the arm64 machines are often all in use
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - name: Get Flutter
