@@ -8,7 +8,7 @@ const icons = {
   alignJustify: "text-align-justify", lineHeight: "unfold-vertical", bulletList: "list", orderedList: "list-ordered",
   checklist: "list-todo", listStyle: "list-tree", outdent: "list-indent-decrease", indent: "list-indent-increase", link: "link", image: "image", video: "square-play", table: "table",
   blockquote: "text-quote", codeBlock: "square-code", horizontalRule: "minus", code: "code",
-  subscript: "subscript", superscript: "superscript", chevron: "chevron-down",
+  subscript: "subscript", superscript: "superscript", chevron: "chevron-down", moveBlock: "grip-vertical",
   findReplace: "text-search", findNext: "arrow-down", findPrevious: "arrow-up", fullscreen: "maximize", sourceView: "code-xml", specialCharacters: "omega", direction: "pilcrow-right", directionRtl: "pilcrow-left", print: "printer", shortcuts: "keyboard",
 };
 const source = new URL("../node_modules/lucide-static/", import.meta.url);

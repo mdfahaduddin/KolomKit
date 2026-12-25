@@ -118,6 +118,8 @@ export const banglaLabels: Record<string, string> = {
   mention: "মেনশন",
   shortcuts: "কিবোর্ড শর্টকাট",
   shortcutPastePlain: "শুধু লেখা পেস্ট করুন",
+  moveBlock: "টেনে সরান",
+  shortcutMove: "ব্লক উপরে বা নিচে সরান",
   shortcutToolbar: "টুলবারে যান",
   shortcutTab: "টেবিলের পরের ঘর, বা তালিকার ভেতরের ধাপ",
   shortcutCheck: "চেকলিস্টে টিক দিন",

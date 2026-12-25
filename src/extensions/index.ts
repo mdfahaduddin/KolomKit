@@ -11,6 +11,7 @@ import { lists } from "./lists";
 import { marks } from "./marks";
 import { mention } from "./mention";
 import { fullscreen } from "./fullscreen";
+import { move } from "./move";
 import { paste } from "./paste";
 import { search } from "./search";
 import { source } from "./source";
@@ -25,7 +26,7 @@ import { video } from "./video";
  */
 export function defaultExtensions(): Extension[] {
   return [
-    base(), history(), lists(), checklist(), blocks(), indent(), link(), marks(), textStyle(), image(), video(),
+    base(), history(), lists(), checklist(), blocks(), move(), indent(), link(), marks(), textStyle(), image(), video(),
     tables(), paste(), search(), source(), fullscreen(), characters(), typing(), mention(),
   ];
 }

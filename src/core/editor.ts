@@ -9,6 +9,7 @@ import { defaultExtensions } from "../extensions";
 import { placeholderPlugin } from "../extensions/placeholder";
 import { readableColorsPlugin } from "../extensions/readable-colors";
 import { defaultLabels } from "../ui/labels";
+import { dragHandle } from "../ui/drag-handle";
 import { linkDialog } from "../ui/link-dialog";
 import { openPopup } from "../ui/popup";
 import { icons } from "../ui/icons.generated";
@@ -54,6 +55,11 @@ export interface EditorOptions {
    * commands and place in the "/" menu, and pasting leaves them out. Saved content that has them is kept, so the HTML source view can still add them.
    */
   disable?: string[];
+  /**
+   * A handle beside each block to drag it to another place, and Alt+Shift with the up and down arrows to move it. On
+   * by default.
+   */
+  dragBlocks?: boolean;
   /** Replaces interface text. The keys are in `defaultLabels`. */
   labels?: Record<string, string>;
   /** "auto", the default, follows the host app. */
@@ -117,6 +123,7 @@ export class Editor {
   private currentLink: RGB = accent;
   private readonly toolbar: Toolbar | null = null;
   private readonly stopSelectionToolbar: (() => void) | null = null;
+  private readonly stopDragHandle: (() => void) | null = null;
   private closeLinkPopup: (() => void) | null = null;
   private readonly uploads: UploadOptions;
   private placeholder: string;
@@ -152,6 +159,9 @@ export class Editor {
           return !!this.toolbar;
         },
       }),
+      ...(options.dragBlocks !== false ? [keymap({
+        "Alt-Shift-ArrowUp": () => this.run("moveBlockUp"), "Alt-Shift-ArrowDown": () => this.run("moveBlockDown"),
+      })] : []),
       keymap(baseKeymap),
       dropCursor({ color: false, class: "kolom-dropcursor" }),
       gapCursor(),
@@ -191,7 +201,7 @@ export class Editor {
         shortcut: "Mod-/",
         readOnly: true,
         inSourceView: true,
-        popup: (editor) => shortcutsPanel(editor, combined.toolbar, (name) => (name === "slashMenu" ? options.slashMenu !== false : isOn(name))),
+        popup: (editor) => shortcutsPanel(editor, combined.toolbar, (name) => (name === "slashMenu" || name === "dragBlocks" ? options[name] !== false : isOn(name))),
       };
       this.toolbar = new Toolbar(this, [...combined.toolbar, shortcuts], (options.toolbar ?? defaultToolbar).filter(isOn));
       this.root.prepend(this.toolbar.dom);
@@ -199,6 +209,7 @@ export class Editor {
     const { selectionToolbar: chosen = options.toolbar !== false } = options;
     const names = (Array.isArray(chosen) ? chosen : chosen ? defaultSelectionToolbar : []).filter(isOn);
     if (names.some((name) => name !== "|")) this.stopSelectionToolbar = selectionToolbar(this, combined.toolbar, names);
+    if (options.dragBlocks !== false) this.stopDragHandle = dragHandle(this);
     // Changes to our own fields must not look like changes to a form around the editor.
     for (const type of ["input", "change"]) this.root.addEventListener(type, (event) => event.stopPropagation());
     // Safari types into the still-selected text when a button has focus.
@@ -455,6 +466,7 @@ export class Editor {
     this.stopWatching();
     this.toolbar?.destroy();
     this.stopSelectionToolbar?.();
+    this.stopDragHandle?.();
     this.closeLinkPopup?.();
     this.listeners.clear();
     this.themeListeners.clear();

@@ -53,6 +53,7 @@ In the Next.js Pages Router, import `kolomkit/styles.css` in `pages/_app.tsx`.
 | `defaultValue` | Starting HTML, when you do not control the value |
 | `toolbar` | Button names in order, with `"\|"` between groups, or `false`. See [Toolbar](#toolbar). |
 | `selectionToolbar` | The small toolbar next to selected text. On by default when there is a `toolbar`. `false` for none, or button names such as `["bold", "link"]`. |
+| `dragBlocks` | `true` (default): a handle beside each paragraph, list, table or image drags it to another place, by mouse or touch. Alt+Shift+↑ and ↓ do the same by keyboard. |
 | `disable` | Features to switch off, by button name, for example `["table", "video"]`. See [Switch features off](#switch-features-off). |
 | `placeholder`, `readOnly`, `autoFocus` | As usual |
 | `minHeight`, `maxHeight` | A number means px. Content scrolls past the maximum. |
@@ -68,7 +69,7 @@ In the Next.js Pages Router, import `kolomkit/styles.css` in `pages/_app.tsx`.
 | `onImageUpload` | Stores an image file. See [Images](#images). |
 | `onError` | Failed uploads |
 
-`toolbar`, `selectionToolbar`, `disable`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once. To change them later, give the component a new `key`.
+`toolbar`, `selectionToolbar`, `dragBlocks`, `disable`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once. To change them later, give the component a new `key`.
 
 A `ref` has `getHTML()`, `setHTML(html)`, `getText()`, `isEmpty()`, `getStats()` (words and characters), `focus()` and `run(command, args)`. See [Commands](#commands).
 
@@ -101,7 +102,7 @@ Use the names from [Toolbar](#toolbar). `blockType` stands for headings. A switc
 
 Content you load is never changed: a saved table still shows, saves and can be edited when `table` is off. The HTML source view can still add everything, so switch off `sourceView` too if that matters. This is not a security check. For that, see [Clean HTML on the server](#clean-html-on-the-server).
 
-To hide a button but keep its feature, leave it out of `toolbar` instead. Other parts have their own props, such as `selectionToolbar={false}`, `slashMenu={false}` and `autoFormat={false}`.
+To hide a button but keep its feature, leave it out of `toolbar` instead. Other parts have their own props, such as `selectionToolbar={false}`, `dragBlocks={false}`, `slashMenu={false}` and `autoFormat={false}`.
 
 ### Languages
 
@@ -174,6 +175,7 @@ Run these with `run(command, args)` on the `ref`. They return `false` if they do
 | `undo`, `redo`, `clearFormatting`, `indent`, `outdent`, `insertHorizontalRule` | |
 | `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, `toggleSubscript`, `toggleSuperscript` | |
 | `toggleBulletList`, `toggleOrderedList`, `toggleChecklist`, `toggleChecked`, `toggleBlockquote`, `toggleCodeBlock`, `setParagraph` | |
+| `moveBlockUp`, `moveBlockDown` | |
 | `setListStyle` | `"decimal"`, `"lower-alpha"`, `"upper-alpha"`, `"lower-roman"`, `"upper-roman"`, `"bengali"` (১, ২, ৩), `"kolom-bangla"` (ক, খ, গ), `"disc"`, `"circle"` or `"square"`. Makes a list if there is none. |
 | `setHeading` | `1` to `6` |
 | `setTextColor`, `setHighlight`, `setFontFamily`, `setFontSize` | A CSS value, or `null` to remove it |

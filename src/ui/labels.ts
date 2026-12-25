@@ -118,6 +118,8 @@ export const defaultLabels: Record<string, string> = {
   mention: "Mention",
   shortcuts: "Keyboard shortcuts",
   shortcutPastePlain: "Paste as plain text",
+  moveBlock: "Drag to move",
+  shortcutMove: "Move a block up or down",
   shortcutToolbar: "Move to the toolbar",
   shortcutTab: "Next table cell, or nest a list item",
   shortcutCheck: "Tick a checklist item",

@@ -98,6 +98,44 @@
   border-radius: var(--kolom-radius, 8px);
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
 }
+/* In the space beside the text, so it moves nothing. */
+.kolom .kolom-drag {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 26px;
+  padding: 0;
+  border-radius: 4px;
+  opacity: 0.55;
+  cursor: grab;
+  touch-action: none;
+}
+.kolom .kolom-drag[hidden] {
+  display: none;
+}
+.kolom .kolom-drag:hover {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.kolom .kolom-drag:active {
+  cursor: grabbing;
+}
+.kolom .kolom-drag svg {
+  width: 14px;
+  height: 14px;
+}
+.kolom .kolom-dragged {
+  opacity: 0.45;
+}
+.kolom .kolom-drop-line {
+  position: absolute;
+  inset-inline: 14px;
+  height: 2px;
+  pointer-events: none;
+  background: var(--kolom-accent, var(--kolom-auto-accent, currentColor));
+}
 .kolom .kolom-group {
   display: flex;
   flex-wrap: wrap;

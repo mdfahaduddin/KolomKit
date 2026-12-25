@@ -47,7 +47,8 @@ export const commandItem = (
 
 export function showShortcut(shortcut: string): string {
   if (!/Mac|iP(hone|ad)/.test(navigator.platform)) return shortcut.replace("Mod", "Ctrl").replaceAll("-", "+");
-  return (shortcut.includes("Shift-") ? "⇧" : "") + "⌘" + shortcut.replace(/^(Mod-|Shift-)+/, "");
+  const [, keys, key] = /^((?:(?:Mod|Alt|Shift)-)*)(.*)$/.exec(shortcut)!;
+  return `${keys.includes("Alt") ? "⌥" : ""}${keys.includes("Shift") ? "⇧" : ""}${keys.includes("Mod") ? "⌘" : ""}${key}`;
 }
 
 export class Toolbar {

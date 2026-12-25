@@ -25,7 +25,7 @@ export interface KolomKitRef {
 }
 
 /**
- * `toolbar`, `selectionToolbar`, `disable`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once, when the
+ * `toolbar`, `selectionToolbar`, `dragBlocks`, `disable`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once, when the
  * editor mounts. Other props can change.
  */
 export const KolomKit = forwardRef<KolomKitRef, KolomKitProps>(function KolomKit(props, ref) {

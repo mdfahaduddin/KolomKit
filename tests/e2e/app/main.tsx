@@ -95,6 +95,7 @@ const options: Partial<KolomKitProps> = {
   readOnly: params.has("readonly"),
   toolbar: list === "false" ? false : list?.split(","),
   selectionToolbar: params.has("selection") ? (params.get("selection") === "false" ? false : params.get("selection")!.split(",")) : undefined,
+  dragBlocks: params.get("drag") !== "false",
   disable: params.get("disable")?.split(","),
   labels: params.get("lang") === "bn" ? banglaLabels : bold ? { bold } : undefined,
   adaptColors: params.get("adapt") === "on",

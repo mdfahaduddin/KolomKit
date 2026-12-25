@@ -9,6 +9,7 @@ const extra: [keys: string, label: string, feature?: string][] = [
   ["Mod-Alt-0", "paragraph"],
   ["Mod-Alt-1 … 6", "heading", "blockType"],
   ["Mod-Shift-V", "shortcutPastePlain"],
+  ["Alt-Shift-↑ ↓", "shortcutMove", "dragBlocks"],
   ["Alt-F10", "shortcutToolbar"],
   ["Tab", "shortcutTab"],
   ["Mod-Enter", "shortcutCheck", "checklist"],
