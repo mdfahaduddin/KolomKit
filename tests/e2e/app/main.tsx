@@ -3,6 +3,7 @@ import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { KolomKit, type KolomKitProps } from "../../../src/react";
 import { adaptContentColors } from "../../../src";
+import { banglaLabels } from "../../../src/bn";
 import "../../../src/styles/content.css";
 import "../../../src/styles/editor.css";
 
@@ -94,7 +95,7 @@ const options: Partial<KolomKitProps> = {
   readOnly: params.has("readonly"),
   toolbar: list === "false" ? false : list?.split(","),
   disable: params.get("disable")?.split(","),
-  labels: bold ? { bold } : undefined,
+  labels: params.get("lang") === "bn" ? banglaLabels : bold ? { bold } : undefined,
   adaptColors: params.get("adapt") === "on",
 };
 

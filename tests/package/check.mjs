@@ -24,6 +24,10 @@ try {
   run("node core.cjs");
   for (const name of ["LICENSE", "THIRD_PARTY_NOTICES.md", "README.md"])
     assert(existsSync(join(dir, "node_modules/kolomkit", name)), `${name} is missing`);
+  file("bn.mjs", `import { banglaLabels } from "kolomkit/bn"; if (!banglaLabels.bold) process.exit(1);`);
+  file("bn.cjs", `if (!require("kolomkit/bn").banglaLabels.bold) process.exit(1);`);
+  run("node bn.mjs");
+  run("node bn.cjs");
   file("css.cjs", `for (const f of ["styles", "content"]) require("fs").readFileSync(require.resolve("kolomkit/" + f + ".css"));`);
   run("node css.cjs");
 
@@ -36,6 +40,7 @@ try {
   file("app.tsx", `
 import { useRef } from "react";
 import type { Extension } from "kolomkit";
+import { banglaLabels } from "kolomkit/bn";
 import { KolomKit, type KolomKitRef } from "kolomkit/react";
 const extension: Extension = { name: "x", commands: () => ({ x: () => () => true }), toolbar: [{ name: "x" }] };
 export function App() {
@@ -46,7 +51,7 @@ export function App() {
     <KolomKit ref={ref} value="" defaultValue="" onChange={(html: string) => html + read()} onError={(e: Error) => e}
       onImageUpload={async (file: File) => ({ url: "/" + file.name, alt: "" })}
       toolbar={["bold", "|", "x"]} extensions={[extension]} placeholder="a" readOnly autoFocus minHeight={1}
-      maxHeight="50vh" theme="auto" adaptColors={false} labels={{ bold: "B" }} className="c" />
+      maxHeight="50vh" theme="auto" adaptColors={false} disable={["table"]} labels={{ ...banglaLabels, bold: "B" }} className="c" />
   );
 }
 // @ts-expect-error unknown props are rejected

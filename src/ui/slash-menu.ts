@@ -1,30 +1,33 @@
 import type { Editor } from "../core/editor";
 import { oneLine, type MentionItem } from "../extensions/mention";
 import { icons } from "./icons.generated";
+import { defaultLabels } from "./labels";
 import { suggestPlugin, type SuggestItem } from "./suggest";
 
 interface SlashItem extends SuggestItem {
   name: string;
+  /** Found by its English name too, which is often quicker to type than the translation. */
+  english: string;
   args?: unknown;
   run(): boolean;
 }
 
 /** Typing "/" at the start of a word lists blocks to add. */
 export function slashMenu(editor: Editor) {
-  const command = (label: string, icon: string | undefined, name: string, args?: unknown): SlashItem =>
-    ({ label, icon, name, args, run: () => editor.run(name, args) });
+  const command = (key: string, name: string, args?: unknown, end = ""): SlashItem =>
+    ({ label: editor.label(key) + end, english: defaultLabels[key] + end, icon: icons[key as keyof typeof icons], name, args, run: () => editor.run(name, args) });
   const all = () => [
-    command(editor.label("paragraph"), undefined, "setParagraph"),
-    ...[1, 2, 3].map((level) => command(`${editor.label("heading")} ${level}`, undefined, "setHeading", level)),
-    command(editor.label("bulletList"), icons.bulletList, "toggleBulletList"),
-    command(editor.label("orderedList"), icons.orderedList, "toggleOrderedList"),
-    command(editor.label("checklist"), icons.checklist, "toggleChecklist"),
-    command(editor.label("blockquote"), icons.blockquote, "toggleBlockquote"),
-    command(editor.label("codeBlock"), icons.codeBlock, "toggleCodeBlock"),
-    command(editor.label("table"), icons.table, "insertTable", { rows: 3, cols: 3, header: true }),
-    command(editor.label("horizontalRule"), icons.horizontalRule, "insertHorizontalRule"),
+    command("paragraph", "setParagraph"),
+    ...[1, 2, 3].map((level) => command("heading", "setHeading", level, ` ${level}`)),
+    command("bulletList", "toggleBulletList"),
+    command("orderedList", "toggleOrderedList"),
+    command("checklist", "toggleChecklist"),
+    command("blockquote", "toggleBlockquote"),
+    command("codeBlock", "toggleCodeBlock"),
+    command("table", "insertTable", { rows: 3, cols: 3, header: true }),
+    command("horizontalRule", "insertHorizontalRule"),
     ...(["image", "video"] as const).map((name): SlashItem =>
-      ({ label: editor.label(name), icon: icons[name], name, run: () => editor.openToolbarItem(name) })),
+      ({ label: editor.label(name), english: defaultLabels[name], icon: icons[name], name, run: () => editor.openToolbarItem(name) })),
   ];
   return suggestPlugin<SlashItem>({
     char: "/",
@@ -34,7 +37,7 @@ export function slashMenu(editor: Editor) {
     items: (query) => {
       const q = query.toLowerCase();
       return all().filter((item) =>
-        item.label.toLowerCase().includes(q) &&
+        (item.label.toLowerCase().includes(q) || item.english.toLowerCase().includes(q)) &&
         (item.name === "image" || item.name === "video" ? editor.hasToolbarItem(item.name) : editor.can(item.name, item.args)));
     },
     pick(view, item, from, to) {

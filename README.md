@@ -62,7 +62,7 @@ In the Next.js Pages Router, import `kolomkit/styles.css` in `pages/_app.tsx`.
 | `mentions` | `(query) => [{ id, label }]` or a promise of it. Typing `@` lists what it finds, and the chosen one is saved as `<span class="kolom-mention" data-mention="id">@label</span>`. See [Mentions](#mentions). |
 | `wordCount` | Shows the number of words and characters below the text |
 | `maxLength` | The most characters people can type or paste. Content you load or edit in the HTML source view can be longer, and people can still shorten it. Check the length on the server too. |
-| `labels` | Replaces interface text, for example `{ bold: "মোটা" }`. Keys: `defaultLabels`. |
+| `labels` | Replaces interface text, for example `{ bold: "মোটা" }`. Keys: `defaultLabels`. For Bangla, see [Languages](#languages). |
 | `extensions` | Your own features, added to the built-in ones. See [Your own features](#your-own-features). |
 | `onImageUpload` | Stores an image file. See [Images](#images). |
 | `onError` | Failed uploads |
@@ -101,6 +101,18 @@ Use the names from [Toolbar](#toolbar). `blockType` stands for headings. A switc
 Content you load is never changed: a saved table still shows, saves and can be edited when `table` is off. The HTML source view can still add everything, so switch off `sourceView` too if that matters. This is not a security check. For that, see [Clean HTML on the server](#clean-html-on-the-server).
 
 To hide a button but keep its feature, leave it out of `toolbar` instead. Other parts have their own props, such as `slashMenu={false}` and `autoFormat={false}`.
+
+### Languages
+
+The interface is in English. A Bangla version is included:
+
+```tsx
+import { banglaLabels } from "kolomkit/bn";
+
+<KolomKit labels={banglaLabels} />
+```
+
+Change single texts with `labels={{ ...banglaLabels, bold: "বোল্ড" }}`. For another language, translate the texts in `defaultLabels` from `kolomkit`.
 
 ### Images
 

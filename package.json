@@ -58,6 +58,16 @@
         "default": "./dist/react.cjs"
       }
     },
+    "./bn": {
+      "import": {
+        "types": "./dist/bn.d.ts",
+        "default": "./dist/bn.js"
+      },
+      "require": {
+        "types": "./dist/bn.d.cts",
+        "default": "./dist/bn.cjs"
+      }
+    },
     "./styles.css": "./dist/styles.css",
     "./content.css": "./dist/content.css"
   },
