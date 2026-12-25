@@ -51,7 +51,7 @@ jobs:
         run: |
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - run: set -o pipefail; (flutter test && flutter build apk --release --target-platform android-arm,android-arm64) 2>&1 | tee "$GITHUB_WORKSPACE/apk.log"
+      - run: set -o pipefail; (flutter test && flutter build apk --release --target-platform android-arm,android-arm64 -v) 2>&1 | tee "$GITHUB_WORKSPACE/apk.log"
         working-directory: flutter/example
       - if: failure()
         run: node scripts/ci-log.mjs apk.log "Example app"
