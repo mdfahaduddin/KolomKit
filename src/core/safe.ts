@@ -38,11 +38,14 @@ export function safeColor(value: string): string | null {
     : null;
 }
 
-/** Writes a value the way browsers return it when the HTML is loaded again, so equal values stay equal. */
-export function asLoaded(property: string, value: string): string {
+/**
+ * Writes a value the way browsers return it when the HTML is loaded again, so equal values stay equal. Null if this
+ * browser does not know it, because it would be lost.
+ */
+export function asLoaded(property: string, value: string): string | null {
   const { style } = document.createElement("span");
   style.setProperty(property, value);
-  return style.getPropertyValue(property) || value;
+  return style.getPropertyValue(property) || null;
 }
 
 /** Sizes from about 6px to 200px. Smaller ones hide text, and larger ones break the page. */

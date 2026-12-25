@@ -11,10 +11,10 @@ import { toWord, wordExport } from "../../../src/word";
 const render: MathRenderer = (latex, element, isBlock) => temml.render(latex, element, { displayMode: isBlock });
 const host = document.querySelector<HTMLElement>("#host")!;
 
-function make(content = "", options = {}) {
+function make(content = "", options = {}, isTracking = false) {
   return new Editor({
     element: host, content, embeds: ["codepen.io"],
-    extensions: [codeColors(), wordExport(), mathFormulas(render), trackChanges({ author: "a", isOn: false }), comments({ user: { id: "1", name: "a" } })],
+    extensions: [codeColors(), wordExport(), mathFormulas(render), trackChanges({ author: "a", isOn: isTracking }), comments({ user: { id: "1", name: "a" } })],
     ...options,
   });
 }
@@ -56,4 +56,4 @@ async function show(html: string): Promise<void> {
   await toWord(html);
 }
 
-Object.assign(window, { attack: { make, through, show } });
+Object.assign(window, { attack: { make, through, show, settleChanges } });

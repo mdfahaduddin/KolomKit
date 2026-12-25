@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { content, open, ratio } from "./helpers";
+import { start } from "./payloads";
 
 const black = '<p>plain <span style="color: rgb(0, 0, 0);">black</span></p>';
 const shown = (page: Page, text: string) =>
@@ -42,4 +43,21 @@ test("adaptContentColors fixes displayed saved content, follows the theme, and u
   await expect.poll(async () => ratio(await color(), "rgb(11, 15, 25)")).toBeGreaterThanOrEqual(4.5);
   await page.locator("#undo").click();
   expect(await color()).toBe("rgb(0, 0, 0)");
+});
+
+test("a colour that the browser does not know is refused", async ({ page }) => {
+  await start(page);
+  const results = await page.evaluate(() => {
+    const { attack } = window as unknown as { attack: { make(html: string): import("../../src").Editor } };
+    return ["#12345", "notacolor", "rgb(1..2,3,4)"].map((color) => {
+      const editor = attack.make("<p>abc</p>");
+      const { doc, selection, tr } = editor.view.state;
+      const Selection = selection.constructor as unknown as { create(doc: unknown, from: number, to: number): typeof selection };
+      editor.view.dispatch(tr.setSelection(Selection.create(doc, 1, 4)));
+      const result = [editor.can("setTextColor", color), editor.run("setHighlight", color), editor.getHTML()];
+      editor.destroy();
+      return result;
+    });
+  });
+  for (const result of results) expect(result).toEqual([false, false, "<p>abc</p>"]);
 });

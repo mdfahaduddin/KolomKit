@@ -1,5 +1,5 @@
 import { liftTarget } from "prosemirror-transform";
-import type { Node, ResolvedPos } from "prosemirror-model";
+import type { Node, ResolvedPos, Schema } from "prosemirror-model";
 import { Plugin, TextSelection, type Command } from "prosemirror-state";
 import type { Extension, ExtensionCommand } from "../core/extension";
 import { oneOf } from "../core/safe";
@@ -14,6 +14,20 @@ const noteOf = (value: unknown) => (notes.includes(value as string) ? (value as 
 function around($pos: ResolvedPos, type: string): { node: Node; depth: number } | null {
   for (let depth = $pos.depth; depth > 0; depth--) if ($pos.node(depth).type.name === type) return { node: $pos.node(depth), depth };
   return null;
+}
+
+/**
+ * Lets text be deleted or replaced from a section into another box of blocks, or back. ProseMirror compares only what
+ * the two start with, a title and a block, and then throws. It still checks that the result is valid.
+ */
+function joinSections({ nodes }: Schema): void {
+  const { details, paragraph } = nodes;
+  for (const type of Object.values(nodes)) {
+    if (type !== details && !type.contentMatch.matchType(paragraph)) continue;
+    const usual = type.compatibleContent.bind(type);
+    type.compatibleContent = (other) =>
+      usual(other) || (type === details ? !!other.contentMatch.matchType(paragraph) : other === details);
+  }
 }
 
 /** Puts the selected blocks in a section with a title, or takes them out. */
@@ -147,7 +161,7 @@ export function boxes(): Extension {
     commands: () => ({ toggleDetails: () => toggleDetails, setNote }),
     keys: () => ({ Enter: leaveTitle, Backspace: unwrapAtStart }),
     toolbar: [commandItem("details", "toggleDetails", { isActive: (editor) => editor.isInside("details") }), noteItem],
-    plugins: () => [
+    plugins: ({ schema }) => (joinSections(schema), [
       new Plugin({
         props: {
           nodeViews: {
@@ -160,6 +174,6 @@ export function boxes(): Extension {
           },
         },
       }),
-    ],
+    ]),
   };
 }

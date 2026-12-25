@@ -149,3 +149,29 @@ test("random edits: rejecting gives back the text, and accepting gives what the 
     tracked.destroy();
   }
 });
+
+describe("edits that random testing found", () => {
+  const one = (content: string) => make({ content, extensions: [trackChanges({ author: "a" })] }).editor;
+
+  test("new text that is replaced by the same text stays new", () => {
+    const editor = one("<p>ab</p>");
+    editor.view.dispatch(editor.view.state.tr.insertText("new", 2));
+    editor.view.dispatch(editor.view.state.tr.insertText("new", 2, 5));
+    editor.run("rejectAllChanges");
+    expect(editor.getHTML()).toBe("<p>ab</p>");
+  });
+
+  test("code cannot be marked, so it is changed right away", () => {
+    const editor = one("<pre><code>abc</code></pre>");
+    editor.view.dispatch(editor.view.state.tr.delete(2, 3));
+    expect(editor.getHTML()).toBe("<pre><code>ac</code></pre>");
+    editor.view.dispatch(editor.view.state.tr.insertText("x", 1, 2));
+    expect(editor.getHTML()).toBe("<pre><code>xc</code></pre>");
+  });
+
+  test("a deletion over text and code marks the text and removes the code", () => {
+    const editor = one("<p>one</p><pre><code>abc</code></pre>");
+    editor.view.dispatch(editor.view.state.tr.delete(3, 8));
+    expect(editor.getHTML()).toMatch(/^<p>on<del[^>]*>e<\/del><\/p><pre><code>c<\/code><\/pre>$/);
+  });
+});

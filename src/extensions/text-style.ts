@@ -54,8 +54,9 @@ function setValue(type: MarkType, value: string | null): Command {
 const command =
   (type: MarkType, property: string, check: Check): ExtensionCommand =>
   (args) => {
-    const value = typeof args === "string" ? check(args) : null;
-    return value === null && args !== null ? () => false : setValue(type, value && asLoaded(property, value));
+    const checked = typeof args === "string" ? check(args) : null;
+    const value = checked && asLoaded(property, checked);
+    return value === null && args !== null ? () => false : setValue(type, value);
   };
 
 // Names only: a font shows if the reader's device or the app has it.

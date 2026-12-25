@@ -301,7 +301,7 @@ const extensions = [trackChanges({ author: "Rahim" })]; // outside the component
 
 `trackChanges` turns it on and off, and `reviewChanges` opens a panel to go through the changes. Pass `isOn: false` to start without it. The commands are `toggleTrackChanges`, `acceptChange`, `rejectChange`, `acceptAllChanges`, `rejectAllChanges`, `nextChange` and `previousChange`.
 
-- **Only text is tracked.** Formatting, new or joined paragraphs, and rows and columns of tables change right away.
+- **Only text is tracked.** Formatting, code blocks, new or joined paragraphs, and rows and columns of tables change right away.
 - **Deleted text is still in the saved HTML.** Before you publish it, call `settleChanges(html, "accept")` from `kolomkit/track` in the browser. `"reject"` gives the text as it was.
 - The names in the HTML come from the browser, so do not use them as proof of who wrote something.
 
@@ -516,6 +516,9 @@ The editor never outputs scripts, but anyone can send anything straight to your 
 using Ganss.Xss;
 
 var sanitizer = new HtmlSanitizer();
+// The editor writes no forms, which could ask readers for a password.
+foreach (var name in new[] { "form", "input", "button", "select", "option", "optgroup", "textarea", "label", "fieldset", "legend", "keygen", "output", "menu", "menuitem", "datalist", "meter", "progress" })
+    sanitizer.AllowedTags.Remove(name);
 sanitizer.AllowedTags.Add("mark");
 sanitizer.AllowedTags.Add("iframe");
 sanitizer.AllowedTags.Add("details");

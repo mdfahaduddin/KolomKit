@@ -16,6 +16,15 @@ function hasInline(content: Fragment): boolean {
   return found;
 }
 
+/** The text, and for each character whether it is marked as new or deleted. Equal for changes that only look different. */
+function trackedText(content: Fragment): string {
+  let marks = "";
+  content.descendants((node) => {
+    if (node.isInline) marks += String(node.marks.filter(({ type }) => type.name === "insertion" || type.name === "deletion").length).repeat(node.nodeSize);
+  });
+  return `${content.textBetween(0, content.size, "\n", "\ufffc")}\n${marks}`;
+}
+
 /** The mark for new changes. Next to an own change it is the same one, so that a sentence is one change. */
 function markFor(doc: Node, from: number, to: number, type: "insertion" | "deletion", author: string): Mark {
   const near = [doc.resolve(from).nodeBefore, doc.resolve(to).nodeAfter].flatMap((node) => node?.marks ?? [])
@@ -23,16 +32,16 @@ function markFor(doc: Node, from: number, to: number, type: "insertion" | "delet
   return near ?? doc.type.schema.marks[type].create({ author, time: now() });
 }
 
-/** Marks text as deleted. What the same person added is really deleted. */
+/** Marks text as deleted. What the same person added is really deleted, and so is code, which cannot be marked. */
 function markDeleted(tr: Transaction, from: number, to: number, author: string): void {
   const { insertion, deletion } = typesOf(tr.doc.type.schema);
   const mark = markFor(tr.doc, from, to, "deletion", author);
   const own: [number, number][] = [];
   const others: [number, number][] = [];
-  tr.doc.nodesBetween(from, to, (node, pos) => {
+  tr.doc.nodesBetween(from, to, (node, pos, parent) => {
     if (!node.isInline) return;
     const range: [number, number] = [Math.max(from, pos), Math.min(to, pos + node.nodeSize)];
-    if (node.marks.some(({ type, attrs }) => type === insertion && attrs.author === author)) own.push(range);
+    if (!parent!.type.allowsMarkType(deletion) || node.marks.some(({ type, attrs }) => type === insertion && attrs.author === author)) own.push(range);
     else if (!deletion.isInSet(node.marks)) others.push(range);
     return false;
   });
@@ -80,11 +89,10 @@ export function rewrite(tr: Transaction, state: EditorState, author: string): Tr
     else {
       const { from, to, slice } = step;
       const removed = doc.slice(from, to);
-      const text = (content: Fragment) => content.textBetween(0, content.size, "\n", "\ufffc");
       const hasRemoved = hasInline(removed.content);
       const hasAdded = hasInline(slice.content);
       if (!hasRemoved && !hasAdded) asIs();
-      else if (hasRemoved && hasAdded && text(removed.content) === text(slice.content)) asIs(); // only looks different
+      else if (hasRemoved && hasAdded && trackedText(removed.content) === trackedText(slice.content)) asIs(); // only looks different
       else if (!hasRemoved) {
         asIs();
         if (twin >= 0) {
@@ -137,6 +145,7 @@ const canSplit = (before: string, after: string) => !/^[\p{M}\u200c\u200d]/u.tes
  */
 export function markComposed(before: Node, state: EditorState, author: string): Transaction | null {
   const { doc, tr } = state;
+  if (state.selection.$from.parent.type.spec.code) return null; // code cannot be marked
   let start = before.content.findDiffStart(doc.content);
   if (start === null) return null;
   let { a: endBefore, b: endAfter } = before.content.findDiffEnd(doc.content)!;

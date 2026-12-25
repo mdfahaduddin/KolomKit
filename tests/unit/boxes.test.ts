@@ -1,6 +1,15 @@
+import { TextSelection } from "prosemirror-state";
+import { mathFormulas } from "../../src/math";
 import { make, select, selectAll, typeKeys } from "./helpers";
 
 const event = () => new Event("paste") as ClipboardEvent;
+/** What the view does when someone types over a selection of more than one block. */
+const typeOver = (editor: ReturnType<typeof make>["editor"], text: string) => {
+  const { view } = editor;
+  const { from, to } = view.state.selection;
+  const usual = () => view.state.tr.insertText(text);
+  if (!view.someProp("handleTextInput", (handle) => handle(view, from, to, text, usual))) view.dispatch(usual());
+};
 const load = (content: string) => make({ content }).editor.getHTML();
 const press = (editor: ReturnType<typeof make>["editor"], key: string) =>
   editor.view.dom.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
@@ -94,4 +103,32 @@ test("switched off, only their text is pasted", () => {
   expect(editor.getHTML()).toBe("<p>Q</p><p>A</p><p>Care</p>");
   expect(editor.run("toggleDetails")).toBe(false);
   expect(editor.run("setNote", "info")).toBe(false);
+});
+
+test.each(["insertHorizontalRule", "Shift-Enter", "type", "delete", "Enter", "paste text", "paste list", "setMath", "insertTable", "insertTableOfContents"])("%s works on a selection from a note into a section, and back", (command) => {
+  const note = '<aside class="kolom-note" data-note="info"><p>one</p></aside>';
+  const section = "<details><summary>two</summary><p>three</p></details>";
+  for (const content of [note + section, section + note, `<ul><li><p>x</p></li></ul>${section}`]) {
+    const { editor } = make({ content, extensions: [mathFormulas(() => {})] });
+    const size = editor.view.state.doc.content.size;
+    for (let from = 1; from < size; from++)
+      for (let to = from; to < size; to++) {
+        editor.setHTML(content);
+        const { doc, tr } = editor.view.state;
+        editor.view.dispatch(tr.setSelection(TextSelection.between(doc.resolve(from), doc.resolve(to))));
+        const args = { insertTable: { rows: 1, columns: 1 }, setMath: { latex: "x", block: false } }[command];
+        const act = () => {
+          if (command === "type") return typeOver(editor, "x");
+          if (command === "delete") return editor.view.dispatch(editor.view.state.tr.deleteSelection());
+          if (command === "paste text") return editor.view.pasteText("x", event());
+          if (command === "paste list") return editor.view.pasteHTML("<ul><li>y</li></ul>", event());
+          if (!command.endsWith("Enter")) return editor.run(command, args);
+          const key = new KeyboardEvent("keydown", { key: "Enter", shiftKey: command !== "Enter" });
+          return editor.view.someProp("handleKeyDown", (handle) => handle(editor.view, key));
+        };
+        expect(act, `${from}-${to} in ${content}`).not.toThrow();
+        editor.view.state.doc.check();
+      }
+    editor.destroy();
+  }
 });
