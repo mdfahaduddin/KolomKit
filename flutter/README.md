@@ -85,13 +85,15 @@ onPickFiles: (request) async {
 
 `readOnly`, `placeholder` and the brightness can change while the editor is open. For the others, give the editor a new `key`.
 
-## Internet permission
+## Android and macOS
 
 Images from the web need internet. On Android, add this to `AndroidManifest.xml`, because Flutter only adds it to debug builds:
 
 ```xml
 <uses-permission android:name="android.permission.INTERNET"/>
 ```
+
+Build release versions for Android with Java 21, which Android Studio brings along. With Java 17, the check of `webview_flutter` can fail with `List.removeLast()`.
 
 On macOS, add `com.apple.security.network.client` to both entitlements files.
 
