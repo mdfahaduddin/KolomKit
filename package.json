@@ -152,6 +152,7 @@
   "scripts": {
     "prepublishOnly": "npm run build",
     "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsup && node scripts/build-css.mjs",
+    "build:flutter": "node scripts/build-flutter.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "example": "node scripts/example.mjs",

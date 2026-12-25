@@ -1,0 +1,33 @@
+name: kolomkit
+description: Free rich text editor (WYSIWYG) for Flutter, with tables, images, tracked changes, mentions and Bangla. HTML in, HTML out.
+version: 0.1.0
+homepage: https://kolom-kit.vercel.app
+repository: https://github.com/mdfahaduddin/KolomKit/tree/main/flutter
+issue_tracker: https://github.com/mdfahaduddin/KolomKit/issues
+topics: [editor, rich-text, wysiwyg, html, webview]
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.38.0"
+
+platforms:
+  android:
+  ios:
+  macos:
+
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.14.0
+  webview_flutter_android: ^4.14.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  material_ui: ^1.14.0
+  webview_flutter_platform_interface: ^2.15.0
+
+flutter:
+  assets:
+    - assets/editor.html
