@@ -1,11 +1,13 @@
 // Word copies a list as ordinary paragraphs, or as one list per item. This turns them back into lists.
 
-import { readMarker } from "./list-marker";
+import { readMarker, styleOfLabel } from "./list-marker";
 
 interface Item {
   level: number;
   /** The numbers its marker can mean. None for a bullet. */
   numbers: number[];
+  /** The look of a list that starts with this number. */
+  style?(start: number): string | null;
   content: Node[];
 }
 
@@ -34,13 +36,16 @@ function itemFromParagraph(paragraph: HTMLElement): Item | null {
     return null;
   }
   paragraph.style.marginLeft = "";
-  return { level, numbers: marker.kind === "number" ? marker.values : [], content: [paragraph] };
+  return marker.kind === "number"
+    ? { level, numbers: marker.values, style: (start) => styleOfLabel(marker.label, start), content: [paragraph] }
+    : { level, numbers: [], content: [paragraph] };
 }
 
 const itemsFromWebList = (list: HTMLElement): Item[] =>
   [...list.children].map((item, i) => ({
     level: Number(item.getAttribute("data-aria-level")) || 1,
     numbers: list.tagName === "OL" ? [(list as HTMLOListElement).start + i] : [],
+    style: () => list.style.listStyleType,
     content: [...item.childNodes],
   }));
 
@@ -48,7 +53,7 @@ function buildLists(items: Item[], document: Document): HTMLElement[] {
   const roots: HTMLElement[] = [];
   /** The lists around the current item, outermost first, with the number each expects next. */
   let open: { list: HTMLElement; level: number; next: number }[] = [];
-  for (const { level, numbers, content } of items) {
+  for (const { level, numbers, style, content } of items) {
     while (open.length > 1 && open[open.length - 1].level > level) open.pop();
     let last = open[open.length - 1];
     if (last && last.level > level) last.level = level; // the list started at a deeper level than this item
@@ -60,6 +65,8 @@ function buildLists(items: Item[], document: Document): HTMLElement[] {
       const list = document.createElement(tag);
       const start = numbers[0] ?? 1;
       if (start !== 1) list.setAttribute("start", String(start));
+      list.style.listStyleType = style?.(start) ?? "";
+      if (!list.style.length) list.removeAttribute("style");
       if (last?.level === level) open.pop();
       const parent = open[open.length - 1]?.list.lastElementChild;
       if (parent) parent.append(list);

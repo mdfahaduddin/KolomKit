@@ -20,7 +20,7 @@ describe("Word lists", () => {
   test("a second level that is numbered, then back, then a new list", () => {
     const html = word(item("a", "·") + item("b", "a)", 2) + item("c", "b)", 2) + item("d", "·") + item("e", "1.", 1, 2));
     expect(paste(html)).toBe(
-      "<ul><li><p>a</p><ol><li><p>b</p></li><li><p>c</p></li></ol></li><li><p>d</p></li></ul><ol><li><p>e</p></li></ol>");
+      "<ul><li><p>a</p><ol style=\"list-style-type: lower-alpha;\"><li><p>b</p></li><li><p>c</p></li></ol></li><li><p>d</p></li></ul><ol><li><p>e</p></li></ol>");
   });
   test("a list that starts deep or skips a level keeps all text in order", () => {
     const html = paste(word(item("a", "o", 3) + item("b", "·", 1) + item("c", "§", 4) + item("d", "o", 2)));
@@ -104,24 +104,29 @@ test("paste works inside lists, cells, code and over a selection, and undo takes
 
 describe("markers of Word lists", () => {
   const lists = (...markers: string[]) => paste(word(markers.map((marker, i) => item(`t${i}`, marker)).join("")));
-  const ol = (start: number, ...items: number[]) =>
-    `<ol${start === 1 ? "" : ` start="${start}"`}>${items.map((i) => `<li><p>t${i}</p></li>`).join("")}</ol>`;
+  const ol = (start: number, ...items: number[]) => styled("", start, ...items);
+  const styled = (style: string, start: number, ...items: number[]) =>
+    `<ol${start === 1 ? "" : ` start="${start}"`}${style && ` style="list-style-type: ${style};"`}>${items.map((i) => `<li><p>t${i}</p></li>`).join("")}</ol>`;
   test.each([
     [["1.", "2.", "7.", "8."], ol(1, 0, 1) + ol(7, 2, 3)],
-    [["i.", "ii.", "iii.", "i.", "ii."], ol(1, 0, 1, 2) + ol(1, 3, 4)],
-    [["iv.", "v.", "vi."], ol(4, 0, 1, 2)],
-    [["c)", "d)"], ol(3, 0, 1)],
-    [["g.", "h.", "i.", "j."], ol(7, 0, 1, 2, 3)],
-    [["৩.", "৪."], ol(3, 0, 1)],
-    [["১।", "২।"], ol(1, 0, 1)],
+    [["i.", "ii.", "iii.", "i.", "ii."], styled("lower-roman", 1, 0, 1, 2) + styled("lower-roman", 1, 3, 4)],
+    [["iv.", "v.", "vi."], styled("lower-roman", 4, 0, 1, 2)],
+    [["c)", "d)"], styled("lower-alpha", 3, 0, 1)],
+    [["g.", "h.", "i.", "j."], styled("lower-alpha", 7, 0, 1, 2, 3)],
+    [["৩.", "৪."], styled("bengali", 3, 0, 1)],
+    [["১।", "২।"], styled("bengali", 1, 0, 1)],
     [["1-", "2-"], ol(1, 0, 1)],
     [["(1)", "(2)"], ol(1, 0, 1)],
-    [["A", "B"], ol(1, 0, 1)],
+    [["A", "B"], styled("upper-alpha", 1, 0, 1)],
   ])("%j", (markers, expected) => expect(lists(...markers)).toBe(expected));
   test.each(["·", "o", "§", "Ø", "ü", "v", "q", "-", "\uf0b7"])("%s is a bullet", (marker) =>
     expect(lists(marker)).toBe("<ul><li><p>t0</p></li></ul>"));
   test.each(["Step 1:", "Article I", "§ 5", "প্রশ্ন ১:", "一、"])("%s stays as text", (marker) =>
     expect(lists(marker)).toContain(`>${marker} t0</p>`));
+  test("Word on the web keeps its letters", () => {
+    const html = '<div class="ListContainerWrapper"><ol style="list-style-type: lower-alpha"><li data-aria-level="1"><p>a</p></li></ol></div>';
+    expect(paste(html)).toBe(styled("lower-alpha", 1, 0).replace("t0", "a"));
+  });
   test("Word on the web keeps its numbers", () => {
     const part = (text: string, start: number) => `<div class="ListContainerWrapper"><ol start="${start}"><li data-aria-level="1"><p>${text}</p></li></ol></div>`;
     expect(paste(part("a", 1) + part("b", 2) + part("c", 5))).toBe("<ol><li><p>a</p></li><li><p>b</p></li></ol><ol start=\"5\"><li><p>c</p></li></ol>");

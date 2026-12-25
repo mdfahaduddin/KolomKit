@@ -2,16 +2,21 @@ import { wrappingInputRule } from "prosemirror-inputrules";
 import { Fragment, type Node, type NodeType } from "prosemirror-model";
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from "prosemirror-schema-list";
 import { Selection, TextSelection, type Command, type EditorState, type Transaction } from "prosemirror-state";
+import type { Editor } from "../core/editor";
 import { blockAttrs } from "../core/block-attrs";
+import type { Extension, ExtensionCommand, ExtensionContext } from "../core/extension";
+import { bulletStyles, listStyleAttr, numberStyles, readListStyle, writeListStyle } from "../core/list-style";
 import { textSelection } from "../core/selection";
-import { commandItem } from "../ui/toolbar";
-import type { Extension } from "../core/extension";
+import { readNumber } from "../paste/list-marker";
+import { icons } from "../ui/icons.generated";
+import { listPicker } from "../ui/pickers";
+import { commandItem, type ToolbarItem } from "../ui/toolbar";
 
 const isList = (node: Node) => !!node.firstChild && isItem(node.firstChild);
 const isItem = (node: Node) => node.type.name === "list_item" || node.type.name === "check_item";
 
 /** The innermost list around the selection, with its position. */
-export function currentList(state: EditorState): { list: Node; pos: number } | null {
+export function currentList(state: Pick<EditorState, "doc" | "selection">): { list: Node; pos: number } | null {
   const { $from, $to } = textSelection(state);
   for (let depth = $from.sharedDepth($to.pos); depth > 0; depth--) {
     const list = $from.node(depth);
@@ -103,6 +108,67 @@ export function toggleList(listType: NodeType, itemType: NodeType): Command {
   };
 }
 
+/** The list around the selection, or else the lists in it. */
+function listsAt(state: Pick<EditorState, "doc" | "selection">): { list: Node; pos: number }[] {
+  const current = currentList(state);
+  if (current) return [current];
+  const found: { list: Node; pos: number }[] = [];
+  const { from, to } = state.selection;
+  state.doc.nodesBetween(from, to, (node, pos) => {
+    if (isList(node)) found.push({ list: node, pos });
+    return !isList(node);
+  });
+  return found;
+}
+
+/**
+ * Sets the signs of the selected lists, for example `"lower-alpha"` for a, b, c. Makes a list of other text. Null
+ * goes back to the normal signs.
+ */
+const setListStyle =
+  ({ schema: { nodes }, isDisabled }: ExtensionContext): ExtensionCommand =>
+  (style) => (state, dispatch, view) => {
+    const isBullet = bulletStyles.includes(style as string);
+    if (style !== null && style !== "decimal" && !isBullet && !numberStyles.includes(style as string)) return false;
+    const type = isBullet ? nodes.bullet_list : nodes.ordered_list;
+    const fits = ({ list }: { list: Node }) => (style === null ? "marker" in list.attrs : list.type === type);
+
+    let tr = state.tr;
+    if (!listsAt(state).some(fits)) {
+      if (style === null || isDisabled(isBullet ? "bulletList" : "orderedList")) return false;
+      if (!toggleList(type, nodes.list_item)(state, dispatch && ((made) => (tr = made)), view)) return false;
+    }
+    if (!dispatch) return true;
+    for (const { pos } of listsAt(tr).filter(fits)) tr.setNodeAttribute(pos, "marker", style === "decimal" ? null : style);
+    dispatch(tr.scrollIntoView());
+    return true;
+  };
+
+const signs: [style: string, label: string][] = [
+  ["decimal", "1, 2, 3"], ["lower-alpha", "a, b, c"], ["upper-alpha", "A, B, C"], ["lower-roman", "i, ii, iii"],
+  ["upper-roman", "I, II, III"], ["bengali", "১, ২, ৩"], ["kolom-bangla", "ক, খ, গ"],
+];
+
+const listStyleItem: ToolbarItem = {
+  name: "listStyle",
+  icon: icons.listStyle,
+  isEnabled: (editor) => editor.can("setListStyle", "decimal") || editor.can("setListStyle", "disc"),
+  popup(editor: Editor, close) {
+    const list = currentList(editor.view.state)?.list;
+    const items = [...signs, ...bulletStyles.map((style) => [style, editor.label(style)])];
+    return listPicker({
+      label: editor.label("listStyle"),
+      items: items.map(([value, label]) => ({ value, label })).filter(({ value }) => editor.can("setListStyle", value)),
+      current: list?.attrs.marker ?? (list?.type.name === "ordered_list" ? "decimal" : null),
+      onPick(style) {
+        close();
+        editor.focus();
+        editor.run("setListStyle", style);
+      },
+    });
+  },
+};
+
 /** Nests or lifts list items. Inside a list it always handles the key, so Tab does not jump out of the text. */
 const tab = (make: (itemType: NodeType) => Command): Command =>
   onItem((itemType) => (state, dispatch, view) => {
@@ -117,15 +183,16 @@ export function lists(): Extension {
       bullet_list: {
         content: "list_item+",
         group: "block",
-        parseDOM: [{ tag: "ul" }],
-        toDOM: () => ["ul", 0],
+        attrs: { marker: listStyleAttr(bulletStyles) },
+        parseDOM: [{ tag: "ul", getAttrs: (dom) => ({ marker: readListStyle(dom, bulletStyles) }) }],
+        toDOM: ({ attrs }) => ["ul", writeListStyle(attrs.marker, bulletStyles), 0],
       },
       ordered_list: {
-        attrs: { start: { default: 1, validate: "number" } },
+        attrs: { start: { default: 1, validate: "number" }, marker: listStyleAttr(numberStyles) },
         content: "list_item+",
         group: "block",
-        parseDOM: [{ tag: "ol", getAttrs: (dom) => ({ start: (dom as HTMLOListElement).start }) }],
-        toDOM: ({ attrs }) => ["ol", attrs.start === 1 ? {} : { start: attrs.start }, 0],
+        parseDOM: [{ tag: "ol", getAttrs: (dom) => ({ start: (dom as HTMLOListElement).start, marker: readListStyle(dom, numberStyles) }) }],
+        toDOM: ({ attrs }) => ["ol", { ...(attrs.start !== 1 && { start: attrs.start }), ...writeListStyle(attrs.marker, numberStyles) }, 0],
       },
       list_item: {
         content: "(paragraph | heading) block*",
@@ -134,9 +201,10 @@ export function lists(): Extension {
         toDOM: () => ["li", 0],
       },
     },
-    commands: ({ schema: { nodes } }) => ({
-      toggleBulletList: () => toggleList(nodes.bullet_list, nodes.list_item),
-      toggleOrderedList: () => toggleList(nodes.ordered_list, nodes.list_item),
+    commands: (ctx) => ({
+      toggleBulletList: () => toggleList(ctx.schema.nodes.bullet_list, ctx.schema.nodes.list_item),
+      toggleOrderedList: () => toggleList(ctx.schema.nodes.ordered_list, ctx.schema.nodes.list_item),
+      setListStyle: setListStyle(ctx),
     }),
     keys: ({ schema: { nodes } }) => ({
       "Mod-Shift-8": toggleList(nodes.bullet_list, nodes.list_item),
@@ -154,8 +222,9 @@ export function lists(): Extension {
         shortcut: "Mod-Shift-7",
         isActive: (editor) => currentList(editor.view.state)?.list.type.name === "ordered_list",
       }),
+      listStyleItem,
     ],
-    inputRules: ({ schema: { nodes } }) => [
+    inputRules: ({ schema: { nodes }, isDisabled }) => [
       wrappingInputRule(/^\s*[-*]\s$/, nodes.bullet_list),
       wrappingInputRule(
         /^(\d{1,9})\.\s$/,
@@ -163,6 +232,14 @@ export function lists(): Extension {
         (match) => ({ start: Number(match[1]) }),
         (match, before) => before.childCount + before.attrs.start === Number(match[1]),
       ),
+      ...(isDisabled("listStyle") ? [] : [
+        wrappingInputRule(
+          /^([০-৯]{1,9})[.।]\s$/,
+          nodes.ordered_list,
+          (match) => ({ start: readNumber(match[1]), marker: "bengali" }),
+          (match, before) => before.attrs.marker === "bengali" && before.childCount + before.attrs.start === readNumber(match[1]),
+        ),
+      ]),
     ],
   };
 }

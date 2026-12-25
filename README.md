@@ -77,7 +77,7 @@ All buttons, in their normal order:
 
 - `undo`, `redo`, `blockType`, `fontFamily`, `fontSize`
 - `bold`, `italic`, `underline`, `strike`, `textColor`, `highlight`, `clearFormatting`
-- `align`, `lineHeight`, `direction`, `bulletList`, `orderedList`, `checklist`, `outdent`, `indent`
+- `align`, `lineHeight`, `direction`, `bulletList`, `orderedList`, `checklist`, `listStyle`, `outdent`, `indent`
 - `link`, `image`, `video`, `table`, `specialCharacters`, `blockquote`, `codeBlock`, `horizontalRule`
 - `code`, `subscript`, `superscript`
 - `findReplace`, `sourceView`, `print`, `fullscreen`, `shortcuts`
@@ -161,6 +161,7 @@ Run these with `run(command, args)` on the `ref`. They return `false` if they do
 | `undo`, `redo`, `clearFormatting`, `indent`, `outdent`, `insertHorizontalRule` | |
 | `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, `toggleSubscript`, `toggleSuperscript` | |
 | `toggleBulletList`, `toggleOrderedList`, `toggleChecklist`, `toggleChecked`, `toggleBlockquote`, `toggleCodeBlock`, `setParagraph` | |
+| `setListStyle` | `"decimal"`, `"lower-alpha"`, `"upper-alpha"`, `"lower-roman"`, `"upper-roman"`, `"bengali"` (১, ২, ৩), `"kolom-bangla"` (ক, খ, গ), `"disc"`, `"circle"` or `"square"`. Makes a list if there is none. |
 | `setHeading` | `1` to `6` |
 | `setTextColor`, `setHighlight`, `setFontFamily`, `setFontSize` | A CSS value, or `null` to remove it |
 | `setAlign`, `setLineHeight` | `"center"`, `"1.5"` and so on, or `null` |
@@ -254,7 +255,7 @@ foreach (var name in new[] { "class", "data-checked", "data-mention", "loading",
     sanitizer.AllowedAttributes.Add(name);
 // Only the styles the editor writes, so that no style can cover the page.
 sanitizer.AllowedCssProperties.Clear();
-foreach (var name in new[] { "color", "background-color", "font-family", "font-size", "text-align", "line-height", "margin-left", "width" })
+foreach (var name in new[] { "color", "background-color", "font-family", "font-size", "text-align", "line-height", "margin-left", "width", "list-style-type" })
     sanitizer.AllowedCssProperties.Add(name);
 sanitizer.AllowedClasses.Add("kolom-checklist");
 sanitizer.AllowedClasses.Add("kolom-mention");
@@ -314,6 +315,7 @@ const clean = sanitizeHtml(html, {
       "line-height": [/^[\d.]+$/],
       "margin-left": [/^\d+px$/],
       width: [/^\d+px$/],
+      "list-style-type": [/^[a-z-]+$/],
     },
   },
 });

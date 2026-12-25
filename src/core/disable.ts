@@ -27,6 +27,10 @@ const unstyle = (property: string, attribute?: string) => (dom: ParentNode) => {
     if (attribute) element.removeAttribute(attribute);
   }
 };
+const unstyleLists = (dom: ParentNode) => {
+  unstyle("list-style-type")(dom);
+  for (const list of dom.querySelectorAll("ol[type]")) list.removeAttribute("type");
+};
 const mark = (name: string, command: string): Feature => ({ commands: [command], marks: [name] });
 
 /** What the built-in toolbar names stand for. Names that are not here only have a button. */
@@ -50,6 +54,7 @@ const features: Record<string, Feature> = {
   indent: { commands: ["indent"], clean: unstyle("margin-left") },
   bulletList: { commands: ["toggleBulletList"], nodes: ["bullet_list"], clean: flatten("ul:not(.kolom-checklist) > li") },
   orderedList: { commands: ["toggleOrderedList"], nodes: ["ordered_list"], clean: flatten("ol > li") },
+  listStyle: { commands: ["setListStyle"], clean: unstyleLists },
   checklist: { commands: ["toggleChecklist"], nodes: ["check_list", "check_item"], clean: flatten("ul.kolom-checklist > li") },
   blockquote: { commands: ["toggleBlockquote"], nodes: ["blockquote"] },
   codeBlock: { commands: ["toggleCodeBlock"], nodes: ["code_block"] },

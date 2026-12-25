@@ -5,7 +5,7 @@ import {
 } from "prosemirror-state";
 
 /** The selection, but Ctrl+A, which selects the document itself, becomes a selection of all its text. */
-export function textSelection({ selection, doc }: EditorState): Selection {
+export function textSelection({ selection, doc }: Pick<EditorState, "doc" | "selection">): Selection {
   if (!(selection instanceof AllSelection)) return selection;
   return TextSelection.between(doc.resolve(0), doc.resolve(doc.content.size));
 }

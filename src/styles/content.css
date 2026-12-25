@@ -94,6 +94,11 @@
 .kolom-content ol {
   list-style: decimal;
 }
+/* Without this file, a list with Bangla letters shows plain numbers. */
+@counter-style kolom-bangla {
+  system: alphabetic;
+  symbols: "ক" "খ" "গ" "ঘ" "ঙ" "চ" "ছ" "জ" "ঝ" "ঞ" "ট" "ঠ" "ড" "ঢ" "ণ" "ত" "থ" "দ" "ধ" "ন" "প" "ফ" "ব" "ভ" "ম" "য" "র" "ল" "শ" "ষ" "স" "হ";
+}
 .kolom-content li > :is(p, ul, ol) {
   margin-bottom: 0.25em;
 }
