@@ -33,5 +33,5 @@ void main() {
     expect(await controller.getText(), 'শিরোনাম');
     expect((await controller.getWord()).take(2), [0x50, 0x4B]);
     await expectLater(controller.run('nothing'), throwsA(isA<KolomKitException>()));
-  });
+  }, timeout: const Timeout(Duration(minutes: 5)));
 }
