@@ -111,6 +111,7 @@ class CodeView implements NodeView {
 export function codeColors(): Extension {
   return {
     name: "codeColors",
+    print: colorSavedCode,
     plugins: ({ label }) => [
       new Plugin<DecorationSet>({
         state: {

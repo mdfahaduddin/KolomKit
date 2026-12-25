@@ -28,6 +28,8 @@ export interface Extension {
   keys?(ctx: ExtensionContext): Record<string, Command>;
   inputRules?(ctx: ExtensionContext): InputRule[];
   plugins?(ctx: ExtensionContext): Plugin[];
+  /** Adds to a copy of the saved HTML, before it is printed, what readers see but the HTML does not have, such as drawn formulas. */
+  print?(content: HTMLElement): void;
   /** Buttons this feature offers. Their names go in the `toolbar` option. */
   toolbar?: ToolbarItem[];
 }

@@ -20,6 +20,7 @@ A free rich text editor for React and Next.js. MIT licensed: no paid tier, licen
 - YouTube and Vimeo videos, and pages from sites you allow
 - Attached files, such as a PDF
 - Optional formulas in LaTeX
+- Print, save as PDF, and optionally save as a Word document
 - A table of contents that follows the headings
 - Tables: merge and split cells, header rows, column widths, cell colours
 - Clean pasting from Word, Excel, Google Docs and web pages
@@ -146,6 +147,22 @@ const extensions = [mathFormulas(render)]; // outside the component
 ```
 
 This adds a `math` button, the command `setMath` with `{ latex, block }`, and `$$x^2$$` while typing. Double-click a formula to change it. Only the LaTeX is saved, as `<span class="kolom-math">x^2</span>`, or `<p class="kolom-math">` on a line of its own. To draw the formulas of saved content on a page, call `renderSavedMath(element, render)` from `kolomkit/math` after it is shown. Without the extension, a formula loads as plain text.
+
+### Word and PDF
+
+The `print` button opens the browser's print window with only the text. People can choose "Save as PDF" there. Sections are printed open, and formulas and code colours are included.
+
+Saving as a Word document is optional:
+
+```tsx
+import { wordExport } from "kolomkit/word";
+
+const extensions = [wordExport({ fileName: () => "Report" })]; // outside the component
+
+<KolomKit extensions={extensions} />
+```
+
+This adds a `saveAsWord` button. The document is made in the browser, so nothing is sent anywhere. To make one from saved HTML, call `await toWord(html)` from `kolomkit/word`, which gives a `Blob`. Word gets the headings, lists, tables, links, images, colours and notes. Videos and embeds become links, formulas stay in LaTeX, and an image from another site becomes a link if that site does not let the browser read it.
 
 ### Drafts
 

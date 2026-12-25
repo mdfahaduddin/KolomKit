@@ -1,10 +1,15 @@
 import { el } from "./dom";
 
 /**
- * Prints `html`, which must be HTML the editor wrote, with the page's own styles. A frame without scripts holds
+ * Prints `saved`, which must be HTML the editor wrote, with the page's own styles. A frame without scripts holds
  * it, so nothing else on the page is printed.
  */
-export function printHTML(html: string, title: string): void {
+export function printHTML(saved: string, title: string, finish: (content: HTMLElement) => void): void {
+  const content = document.implementation.createHTMLDocument("").body;
+  content.innerHTML = saved;
+  for (const section of content.querySelectorAll("details")) section.open = true; // or its text would be missing on paper
+  finish(content);
+  const html = content.innerHTML;
   const styles = [...document.querySelectorAll("style, link[rel=stylesheet]")].map((node) => node.outerHTML).join("");
   const escapedTitle = title.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   const frame = el("iframe", {

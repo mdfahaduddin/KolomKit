@@ -32,6 +32,10 @@ try {
   file("math.cjs", `if (!require("kolomkit/math").mathFormulas(() => {}).nodes) process.exit(1);`);
   run("node math.mjs");
   run("node math.cjs");
+  file("word.mjs", `import { wordExport, toWord } from "kolomkit/word"; if (!wordExport().toolbar || !toWord) process.exit(1);`);
+  file("word.cjs", `if (!require("kolomkit/word").wordExport().toolbar) process.exit(1);`);
+  run("node word.mjs");
+  run("node word.cjs");
   run("node highlight.mjs");
   run("node highlight.cjs");
   run("node bn.mjs");

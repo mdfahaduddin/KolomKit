@@ -14,6 +14,7 @@ import { dragHandle } from "../ui/drag-handle";
 import { linkDialog } from "../ui/link-dialog";
 import { openPopup } from "../ui/popup";
 import { icons } from "../ui/icons.generated";
+import { printHTML } from "../ui/print";
 import { shortcutsPanel } from "../ui/shortcuts";
 import { defaultToolbar, Toolbar, type ToolbarItem } from "../ui/toolbar";
 import { blend, ensureContrast, isDark, parseColor, toCSS, type RGB } from "./color";
@@ -487,6 +488,11 @@ export class Editor {
   /** Whether the toolbar shows this button. */
   hasToolbarItem(name: string): boolean {
     return !!this.toolbar?.has(name);
+  }
+
+  /** Opens the browser's print window with only the content. People can save it as a PDF there. */
+  print(): void {
+    printHTML(this.getHTML(), document.title, (content) => this.options.extensions?.forEach((extension) => extension.print?.(content)));
   }
 
   /** The number of words and characters. */

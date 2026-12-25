@@ -149,6 +149,7 @@ export function mathFormulas(render: MathRenderer): Extension {
       isActive: (editor) => !!currentMath(editor),
       popup: (editor, close) => mathDialog(editor, close, render),
     }],
+    print: (content) => renderSavedMath(content, render),
     plugins: () => [new Plugin({ props: { nodeViews: { math: view, math_block: view } } })],
   };
 }

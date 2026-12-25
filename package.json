@@ -88,6 +88,16 @@
         "default": "./dist/math.cjs"
       }
     },
+    "./word": {
+      "import": {
+        "types": "./dist/word.d.ts",
+        "default": "./dist/word.js"
+      },
+      "require": {
+        "types": "./dist/word.d.cts",
+        "default": "./dist/word.cjs"
+      }
+    },
     "./styles.css": "./dist/styles.css",
     "./content.css": "./dist/content.css"
   },
