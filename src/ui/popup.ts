@@ -16,7 +16,8 @@ export function openPopup(options: {
 }): () => void {
   const { root, anchor, content, label, onClose } = options;
   const before = document.activeElement as HTMLElement | null;
-  const popup = el("div", { class: "kolom-popup", popover: "manual", role: "dialog", "aria-label": label }, content);
+  // Safari does not focus a pressed button, but what is around it. Without a tabindex that could be outside the popup.
+  const popup = el("div", { class: "kolom-popup", popover: "manual", role: "dialog", "aria-label": label, tabindex: "-1" }, content);
   root.append(popup);
   popup.showPopover?.();
 
@@ -68,7 +69,8 @@ export function openPopup(options: {
   };
   // A click between the controls would move the focus out, to the page, so that no key reaches the popup.
   const onMouseDown = (event: MouseEvent) => {
-    if (!(event.target as Element).closest("button, input, select, textarea, label, a, [tabindex]")) event.preventDefault();
+    const control = (event.target as Element).closest("button, input, select, textarea, label, a, [tabindex]");
+    if (!control || control === popup) event.preventDefault();
   };
   const onScroll = (event: Event) => {
     if (!popup.contains(event.target as Node)) place();

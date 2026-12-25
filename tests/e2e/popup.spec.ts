@@ -88,3 +88,28 @@ test("unmounting with an open popup leaves nothing behind", async ({ page }) => 
   });
   expect(prevented).toBe(false);
 });
+
+// Safari gives the focus of a pressed button to the element around it that can have it, such as a dialog or <main>.
+for (const name of ["toolbar", "radix"])
+  test(`buttons in a popup work by mouse inside something that can have the focus (${name})`, async ({ page }) => {
+    await open(page, name, "<p>one two</p>", "&comments=[]");
+    await page.evaluate(() => document.querySelector(".kolom")!.parentElement!.setAttribute("tabindex", "-1"));
+    await selectText(page, "two");
+    await button(page, "Link").click();
+    await popup(page).getByRole("textbox").first().fill("https://example.com");
+    await popup(page).getByRole("button", { name: "Save", exact: true }).click();
+    await expect(popup(page)).toHaveCount(0);
+    await expect(content(page).locator("a")).toHaveAttribute("href", "https://example.com");
+
+    if (name === "radix") return; // that one has no comments
+    await selectText(page, "one");
+    await button(page, "Comment").click();
+    await popup(page).getByRole("textbox").fill("why?");
+    await popup(page).getByRole("button", { name: "Send" }).click();
+    await expect(content(page).locator(".kolom-comment")).toHaveText("one");
+
+    await button(page, "Image").click();
+    await popup(page).getByRole("textbox").first().fill("/a.png");
+    await popup(page).getByRole("button", { name: /^(Save|Insert)$/ }).click();
+    await expect(content(page).locator("img")).toHaveCount(1);
+  });

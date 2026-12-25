@@ -227,6 +227,7 @@
 }
 .kolom .kolom-popup {
   position: fixed;
+  outline: none;
   inset: auto;
   box-sizing: border-box;
   width: max-content;
