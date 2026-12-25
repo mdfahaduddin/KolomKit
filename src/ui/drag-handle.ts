@@ -79,7 +79,7 @@ export function dragHandle(editor: Editor): () => void {
     if (at === text) {
       // Beside a block or between two.
       const { left, width } = text.getBoundingClientRect();
-      at = document.elementFromPoint(left + width / 2, y) as HTMLElement | null;
+      at = document.elementFromPoint?.(left + width / 2, y) as HTMLElement | null;
     }
     while (at && at.parentElement !== text) at = at.parentElement;
     return at;
@@ -116,6 +116,8 @@ export function dragHandle(editor: Editor): () => void {
     const all = blocks();
     const box = scroller(text);
     const line = el("div", { class: "kolom-drop-line" });
+    // Over the block, because the text itself belongs to ProseMirror.
+    const shade = el("div", { class: "kolom-dragged" });
     let y = event.clientY;
     let moved = false;
     let target: number | null = null;
@@ -134,6 +136,10 @@ export function dragHandle(editor: Editor): () => void {
       const below = next?.dom.getBoundingClientRect().top;
       const above = before?.dom.getBoundingClientRect().bottom;
       const at = below === undefined ? above! + 2 : above === undefined ? below - 2 : (above + below) / 2;
+      const own = dragged.dom.getBoundingClientRect();
+      const from = Math.max(own.top, area.top);
+      shade.style.top = `${from - outer.top - root.clientTop}px`;
+      shade.style.height = `${Math.max(0, Math.min(own.bottom, area.bottom) - from)}px`;
       line.style.top = `${Math.max(area.top, Math.min(at, area.bottom)) - outer.top - root.clientTop - 1}px`;
     };
     const scroll = () => {
@@ -150,8 +156,7 @@ export function dragHandle(editor: Editor): () => void {
       y = move.clientY;
       if (!moved) {
         moved = true;
-        root.append(line);
-        dragged.dom.classList.add("kolom-dragged");
+        root.append(shade, line);
       }
       aim();
     };
@@ -159,7 +164,7 @@ export function dragHandle(editor: Editor): () => void {
       stopDrag = null;
       cancelAnimationFrame(frame);
       line.remove();
-      dragged.dom.classList.remove("kolom-dragged");
+      shade.remove();
       handle.removeEventListener("pointermove", onDrag);
       handle.removeEventListener("pointerup", drop);
       handle.removeEventListener("pointercancel", end);

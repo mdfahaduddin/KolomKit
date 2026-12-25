@@ -48,7 +48,7 @@ export function selectionToolbar(editor: Editor, items: ToolbarItem[], names: st
     const { width, height } = bar.dom.getBoundingClientRect();
     const above = first.top - gap - height;
     // Phones show their own menu above the text, and handles below it.
-    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const touch = window.matchMedia?.("(pointer: coarse)").matches;
     const below = last.bottom + (touch ? 28 : gap);
     const fitsBelow = below + height <= window.innerHeight - edge;
     // Not over the main toolbar, which ends where the text begins.
@@ -59,7 +59,8 @@ export function selectionToolbar(editor: Editor, items: ToolbarItem[], names: st
   };
 
   const show = () => {
-    if (mouseDown || !isWanted()) return;
+    // Without layout, as in tests with jsdom, there is no place to show it.
+    if (mouseDown || !isWanted() || !Range.prototype.getClientRects) return;
     if (!bar) {
       bar = new Toolbar(editor, items, names, "kolom-selection-toolbar", editor.label("selectionToolbar"));
       if (!bar.canUse) return hide(); // for example in code

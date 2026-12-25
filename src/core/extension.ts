@@ -71,10 +71,16 @@ export function combineExtensions(
   for (const extension of extensions) addUnique(commands, extension.commands?.(ctx), "command");
   for (const [name, command] of Object.entries(commands))
     commands[name] = disabled?.commands.has(name) ? () => () => false : (args) => onText(command(args));
-  const keys = ({ keys }: Extension) =>
-    Object.fromEntries(Object.entries(keys?.(ctx) ?? {}).map(([key, command]) =>
-      // Handled without doing anything. Otherwise the browser would, for example, make the text bold itself.
-      [key, disabled?.hasKey(key) ? () => true : onText(command)]));
+  /** Keys of switched-off features. An app can give them to its own extension. */
+  const off = new Set<string>();
+  const keys = ({ keys, toolbar }: Extension) => {
+    const owns = toolbar?.some((item) => disabled?.names.has(item.name));
+    return Object.fromEntries(Object.entries(keys?.(ctx) ?? {}).flatMap(([key, command]) => {
+      if (!owns || !disabled!.hasKey(key)) return [[key, onText(command)]];
+      off.add(key);
+      return [];
+    }));
+  };
   const rules = extensions.flatMap((e) => e.inputRules?.(ctx) ?? []);
 
   return {
@@ -86,6 +92,8 @@ export function combineExtensions(
       ...extensions.flatMap((e) => e.plugins?.(ctx) ?? []),
       inputRules({ rules: disabled ? rules.map((rule) => disabled.rule(rule)) : rules }),
       ...extensions.flatMap((e) => (e.keys ? [keymap(keys(e))] : [])),
+      // Handled without doing anything. Otherwise the browser would, for example, make the text bold itself.
+      ...(disabled ? [keymap(Object.fromEntries([...off].map((key) => [key, () => true])))] : []),
     ],
   };
 }

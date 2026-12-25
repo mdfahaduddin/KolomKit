@@ -1,6 +1,6 @@
 {
   "name": "kolomkit",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Free WYSIWYG rich text editor for React and Next.js, with tables, images, mentions and clean pasting from Word. MIT licensed, with no paid tier.",
   "license": "MIT",
   "author": "mdfahaduddin (https://github.com/mdfahaduddin)",

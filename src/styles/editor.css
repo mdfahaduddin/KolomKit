@@ -127,7 +127,11 @@
   height: 14px;
 }
 .kolom .kolom-dragged {
-  opacity: 0.45;
+  position: absolute;
+  inset-inline: 14px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--kolom-accent, var(--kolom-auto-accent, currentColor)) 14%, transparent);
+  border-radius: 4px;
 }
 .kolom .kolom-drop-line {
   position: absolute;
