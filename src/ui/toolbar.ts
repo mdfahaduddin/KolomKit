@@ -20,6 +20,8 @@ export interface ToolbarItem {
   readOnly?: boolean;
   /** Also works while the HTML source view is open. */
   inSourceView?: boolean;
+  /** Also shows it in the default toolbar, behind this button. Otherwise it only shows where `toolbar` names it. */
+  after?: string;
   /** The current value, for example "Heading 2". */
   text?(editor: Editor): string;
   /** The current colour, shown as a bar under the icon. Null for none. */

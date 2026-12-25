@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { KolomKit, type KolomKitProps } from "../../../src/react";
 import { adaptContentColors } from "../../../src";
 import { codeColors, colorSavedCode } from "../../../src/highlight";
+import temml from "temml";
+import { mathFormulas, type MathRenderer } from "../../../src/math";
 import { banglaLabels } from "../../../src/bn";
 import "../../../src/styles/content.css";
 import "../../../src/styles/editor.css";
@@ -90,13 +92,14 @@ function ThemeCase() {
   );
 }
 
+const renderMath: MathRenderer = (latex, element, isBlock) => temml.render(latex, element, { displayMode: isBlock });
 const list = params.get("toolbar");
 const bold = params.get("bold");
 const options: Partial<KolomKitProps> = {
   readOnly: params.has("readonly"),
   toolbar: list === "false" ? false : list?.split(","),
   selectionToolbar: params.has("selection") ? (params.get("selection") === "false" ? false : params.get("selection")!.split(",")) : undefined,
-  extensions: params.has("colors") ? [codeColors()] : undefined,
+  extensions: [...(params.has("colors") ? [codeColors()] : []), ...(params.has("math") ? [mathFormulas(renderMath)] : [])],
   autosave: params.get("autosave") ?? undefined,
   embeds: params.get("embeds")?.split(","),
   onFileUpload: params.has("files") ? async (file) => ({ url: `/files/${file.name}` }) : undefined,

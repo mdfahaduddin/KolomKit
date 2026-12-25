@@ -3,7 +3,7 @@ import { dropCursor } from "prosemirror-dropcursor";
 import { gapCursor } from "prosemirror-gapcursor";
 import { keymap } from "prosemirror-keymap";
 import type { Mark, Node, Schema } from "prosemirror-model";
-import { EditorState, Selection, TextSelection, type Plugin, type Transaction } from "prosemirror-state";
+import { EditorState, NodeSelection, Selection, TextSelection, type Plugin, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { defaultExtensions } from "../extensions";
 import { placeholderPlugin } from "../extensions/placeholder";
@@ -200,8 +200,13 @@ export class Editor {
           "aria-readonly": String(this.readOnly),
         }),
         clipboardParser: modelParser(this.schema, combined.disabled),
-        handleDoubleClickOn: (_view, _pos, node) =>
-          ["image", "video", "file", "embed"].includes(node.type.name) && !!this.toolbar?.open(node.type.name),
+        handleDoubleClickOn: (view, _pos, node, at) => {
+          const name = node.type.name.replace("_block", "");
+          if (!["image", "video", "file", "embed", "math"].includes(name) || !this.hasToolbarItem(name)) return false;
+          // The browser may have selected a word in it, or put the cursor beside it.
+          view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, at)));
+          return !!this.toolbar?.open(name);
+        },
         dispatchTransaction: (tr) => this.dispatch(tr),
       },
     );
@@ -218,6 +223,7 @@ export class Editor {
       };
       // These two do nothing until the app sets them up.
       const usual = defaultToolbar.filter((name) => (name !== "file" || options.onFileUpload) && (name !== "embed" || options.embeds?.length));
+      for (const { name, after } of combined.toolbar) if (after) usual.splice(usual.indexOf(after) + 1 || usual.length, 0, name);
       this.toolbar = new Toolbar(this, [...combined.toolbar, shortcuts], (options.toolbar ?? usual).filter(isOn));
       this.root.prepend(this.toolbar.dom);
     }

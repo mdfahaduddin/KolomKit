@@ -19,6 +19,7 @@ A free rich text editor for React and Next.js. MIT licensed: no paid tier, licen
 - Images: upload, paste, drop, resize, align and caption
 - YouTube and Vimeo videos, and pages from sites you allow
 - Attached files, such as a PDF
+- Optional formulas in LaTeX
 - A table of contents that follows the headings
 - Tables: merge and split cells, header rows, column widths, cell colours
 - Clean pasting from Word, Excel, Google Docs and web pages
@@ -129,6 +130,22 @@ const extensions = [codeColors()]; // outside the component
 ```
 
 Each code block gets a button to choose its language: Bash, C, C++, C#, CSS, Go, HTML, Java, JavaScript, JSON, PHP, Python, Rust, SQL or TypeScript. It is saved as `<code class="language-csharp">`, without the colours. To colour saved content on a page, call `colorSavedCode(element)` from `kolomkit/highlight` after it is shown.
+
+### Formulas
+
+Formulas are written in LaTeX and drawn by a library you choose, such as [Temml](https://temml.org), which is small and makes MathML, or [KaTeX](https://katex.org):
+
+```tsx
+import { mathFormulas, type MathRenderer } from "kolomkit/math";
+import temml from "temml"; // npm install temml
+
+const render: MathRenderer = (latex, element, isBlock) => temml.render(latex, element, { displayMode: isBlock });
+const extensions = [mathFormulas(render)]; // outside the component
+
+<KolomKit extensions={extensions} />
+```
+
+This adds a `math` button, the command `setMath` with `{ latex, block }`, and `$$x^2$$` while typing. Double-click a formula to change it. Only the LaTeX is saved, as `<span class="kolom-math">x^2</span>`, or `<p class="kolom-math">` on a line of its own. To draw the formulas of saved content on a page, call `renderSavedMath(element, render)` from `kolomkit/math` after it is shown. Without the extension, a formula loads as plain text.
 
 ### Drafts
 
@@ -359,6 +376,7 @@ sanitizer.AllowedClasses.Add("kolom-note");
 sanitizer.AllowedClasses.Add("kolom-file");
 sanitizer.AllowedClasses.Add("kolom-embed");
 sanitizer.AllowedClasses.Add("kolom-toc");
+sanitizer.AllowedClasses.Add("kolom-math");
 // The languages of code blocks.
 foreach (var name in new[] { "bash", "c", "cpp", "csharp", "css", "go", "html", "java", "javascript", "json", "php", "python", "rust", "sql", "typescript" })
     sanitizer.AllowedClasses.Add("language-" + name);
@@ -411,7 +429,7 @@ const clean = sanitizeHtml(html, {
     iframe: ["src", "width", "height", "title", "loading", "allow", "allowfullscreen", "referrerpolicy", "sandbox"],
   },
   allowedIframeHostnames: ["www.youtube-nocookie.com", "player.vimeo.com"],
-  allowedClasses: { ul: ["kolom-checklist"], aside: ["kolom-note"], p: ["kolom-file"], figure: ["kolom-embed"], nav: ["kolom-toc"], span: ["kolom-mention"], code: ["language-*"] },
+  allowedClasses: { ul: ["kolom-checklist"], aside: ["kolom-note"], p: ["kolom-file", "kolom-math"], figure: ["kolom-embed"], nav: ["kolom-toc"], span: ["kolom-mention", "kolom-math"], code: ["language-*"] },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   // A link that opens a new tab cannot reach this page.
   transformTags: {

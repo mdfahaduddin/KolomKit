@@ -65,6 +65,7 @@ const features: Record<string, Feature> = {
   video: { commands: ["insertVideo"], nodes: ["video"] },
   file: { commands: ["setFile"], nodes: ["file"] },
   embed: { commands: ["insertEmbed"], nodes: ["embed"] },
+  math: { commands: ["setMath"], nodes: ["math", "math_block"] },
   tableOfContents: {
     commands: ["insertTableOfContents"],
     nodes: ["toc"],

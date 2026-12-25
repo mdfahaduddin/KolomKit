@@ -209,6 +209,11 @@
   font-size: 0.9em;
   opacity: 0.8;
 }
+.kolom-content :is(p, div).kolom-math {
+  margin: 0 0 0.75em;
+  text-align: center;
+  overflow-x: auto;
+}
 .kolom-content .kolom-embed iframe {
   display: block;
   box-sizing: border-box;

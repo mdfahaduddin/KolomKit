@@ -28,6 +28,10 @@ try {
   file("bn.cjs", `if (!require("kolomkit/bn").banglaLabels.bold) process.exit(1);`);
   file("highlight.mjs", `import { codeColors } from "kolomkit/highlight"; if (!codeColors().plugins) process.exit(1);`);
   file("highlight.cjs", `if (!require("kolomkit/highlight").codeColors().plugins) process.exit(1);`);
+  file("math.mjs", `import { mathFormulas } from "kolomkit/math"; if (!mathFormulas(() => {}).nodes) process.exit(1);`);
+  file("math.cjs", `if (!require("kolomkit/math").mathFormulas(() => {}).nodes) process.exit(1);`);
+  run("node math.mjs");
+  run("node math.cjs");
   run("node highlight.mjs");
   run("node highlight.cjs");
   run("node bn.mjs");
