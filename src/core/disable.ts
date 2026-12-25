@@ -66,6 +66,8 @@ const features: Record<string, Feature> = {
   file: { commands: ["setFile"], nodes: ["file"] },
   embed: { commands: ["insertEmbed"], nodes: ["embed"] },
   math: { commands: ["setMath"], nodes: ["math", "math_block"] },
+  comment: { commands: ["addComment"], marks: ["comment"] },
+  trackChanges: { commands: ["toggleTrackChanges"], marks: ["insertion", "deletion"] },
   tableOfContents: {
     commands: ["insertTableOfContents"],
     nodes: ["toc"],

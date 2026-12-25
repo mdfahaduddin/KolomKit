@@ -96,12 +96,12 @@ export function marks(): Extension {
 /** Adds the mark unless all of the selection has it, which is also when its button shows as on. */
 const toggle = (type: MarkType) => toggleMark(type, null, { removeWhenPresent: false });
 
-/** Removes every mark except links. */
+/** Removes every mark except links, and those that are not formatting, such as comments. */
 const clearFormatting: Command = (state, dispatch) => {
   if (!dispatch) return true;
   const { tr, selection, schema } = state;
   for (const type of Object.values(schema.marks)) {
-    if (type.name === "link") continue;
+    if (type.name === "link" || type.spec.keep) continue;
     if (selection.empty) tr.removeStoredMark(type);
     else for (const { $from, $to } of selection.ranges) tr.removeMark($from.pos, $to.pos, type);
   }

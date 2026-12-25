@@ -125,6 +125,26 @@
         "default": "./dist/element.cjs"
       }
     },
+    "./comments": {
+      "import": {
+        "types": "./dist/comments.d.ts",
+        "default": "./dist/comments.js"
+      },
+      "require": {
+        "types": "./dist/comments.d.cts",
+        "default": "./dist/comments.cjs"
+      }
+    },
+    "./track": {
+      "import": {
+        "types": "./dist/track.d.ts",
+        "default": "./dist/track.js"
+      },
+      "require": {
+        "types": "./dist/track.d.cts",
+        "default": "./dist/track.cjs"
+      }
+    },
     "./kolom-kit.js": "./dist/kolom-kit.js",
     "./styles.css": "./dist/styles.css",
     "./content.css": "./dist/content.css"

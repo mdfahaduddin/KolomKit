@@ -9,7 +9,7 @@ const icons = {
   checklist: "list-todo", listStyle: "list-tree", outdent: "list-indent-decrease", indent: "list-indent-increase", link: "link", image: "image", video: "square-play", table: "table",
   blockquote: "text-quote", codeBlock: "square-code", horizontalRule: "minus", details: "list-collapse", note: "info", file: "paperclip", embed: "app-window", math: "sigma", saveAsWord: "file-down", tableOfContents: "table-of-contents", code: "code",
   subscript: "subscript", superscript: "superscript", chevron: "chevron-down", moveBlock: "grip-vertical",
-  findReplace: "text-search", findNext: "arrow-down", findPrevious: "arrow-up", fullscreen: "maximize", sourceView: "code-xml", specialCharacters: "omega", direction: "pilcrow-right", directionRtl: "pilcrow-left", print: "printer", shortcuts: "keyboard",
+  comment: "message-square-text", trackChanges: "file-pen-line", reviewChanges: "file-diff", findReplace: "text-search", findNext: "arrow-down", findPrevious: "arrow-up", fullscreen: "maximize", sourceView: "code-xml", specialCharacters: "omega", direction: "pilcrow-right", directionRtl: "pilcrow-left", print: "printer", shortcuts: "keyboard",
 };
 const source = new URL("../node_modules/lucide-static/", import.meta.url);
 const inner = (file) =>

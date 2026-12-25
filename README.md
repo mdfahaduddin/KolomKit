@@ -7,7 +7,7 @@
 
 # KolomKit
 
-A free rich text editor for React and Next.js. MIT licensed: no paid tier, licence key, usage limit or tracking, in open or closed source products.
+A free rich text editor for React, Next.js, Vue, Angular and plain JavaScript. MIT licensed: no paid tier, licence key, usage limit or tracking, in open or closed source products.
 
 **[Try the demo](https://kolom-kit.vercel.app)** · **[Documentation](https://kolom-kit.vercel.app/docs)**
 
@@ -20,6 +20,7 @@ A free rich text editor for React and Next.js. MIT licensed: no paid tier, licen
 - YouTube and Vimeo videos, and pages from sites you allow
 - Attached files, such as a PDF
 - Optional formulas in LaTeX
+- Optional comments, and tracked changes to accept or reject
 - Print, save as PDF, and optionally save as a Word document
 - A table of contents that follows the headings
 - Tables: merge and split cells, header rows, column widths, cell colours
@@ -30,7 +31,6 @@ A free rich text editor for React and Next.js. MIT licensed: no paid tier, licen
 - Follows your app's theme, light, dark or custom, with no setup
 - Menus work inside modal dialogs
 - Plain HTML in and out
-- For React, Next.js, Vue, Angular and plain JavaScript
 - Works by keyboard, with an interface in English or Bangla, or any language you translate it to
 - Any feature can be switched off by name
 
@@ -262,6 +262,49 @@ const extensions = [wordExport({ fileName: () => "Report" })]; // outside the co
 
 This adds a `saveAsWord` button. The document is made in the browser, so nothing is sent anywhere. To make one from saved HTML, call `await toWord(html)` from `kolomkit/word`, which gives a `Blob`. Word gets the headings, lists, tables, links, images, colours and notes. Videos and embeds become links, formulas stay in LaTeX, and an image from another site becomes a link if that site does not let the browser read it.
 
+### Comments
+
+Comments are optional. Your app stores them, and the HTML only marks their places:
+
+```tsx
+import { comments } from "kolomkit/comments";
+
+// Once for each document, for example in useMemo.
+const review = comments({
+  user: { id: "42", name: "Rahim" },
+  threads: savedThreads,
+  onChange: (threads, change) => save(threads),
+});
+
+<KolomKit extensions={[review]} />
+```
+
+Select text and use the `comment` button. Click the marked text to answer the comment, mark it as done or delete it. Without a selection, the button lists all comments.
+
+- Each thread has an `id`, `isResolved` and `messages` with an `author`, `text` and `time`. The text is plain text.
+- `change` says what happened: `add`, `reply`, `resolve`, `reopen` or `delete`. Save it together with the HTML. **Check on your server who may do what**, because anyone can send anything there.
+- People can delete the comments they started. Pass `canDelete: (thread) => boolean` to change that.
+- `review.setThreads(threads)` shows newer comments, for example after someone else has replied.
+- In a read-only editor people can still reply and mark comments as done, but not add new ones.
+
+### Track changes
+
+Also optional. New text is marked as added, and deleted text stays, struck through, until someone accepts or rejects it:
+
+```tsx
+import { trackChanges } from "kolomkit/track";
+
+const extensions = [trackChanges({ author: "Rahim" })]; // outside the component, or in useMemo
+
+<KolomKit extensions={extensions} />
+```
+
+`trackChanges` turns it on and off, and `reviewChanges` opens a panel to go through the changes. Pass `isOn: false` to start without it. The commands are `toggleTrackChanges`, `acceptChange`, `rejectChange`, `acceptAllChanges`, `rejectAllChanges`, `nextChange` and `previousChange`.
+
+- **Only text is tracked.** Formatting, new or joined paragraphs, and rows and columns of tables change right away.
+- **Deleted text is still in the saved HTML.** Before you publish it, call `settleChanges(html, "accept")` from `kolomkit/track` in the browser. `"reject"` gives the text as it was.
+- The names in the HTML come from the browser, so do not use them as proof of who wrote something.
+
 ### Drafts
 
 ```tsx
@@ -479,7 +522,10 @@ sanitizer.AllowedTags.Add("details");
 sanitizer.AllowedTags.Add("summary");
 sanitizer.AllowedTags.Add("aside");
 sanitizer.AllowedTags.Add("nav");
-foreach (var name in new[] { "class", "data-checked", "data-mention", "data-note", "data-size", "data-level", "id", "download", "sandbox", "title", "loading", "allow", "allowfullscreen", "referrerpolicy" })
+// For comments and tracked changes.
+sanitizer.AllowedTags.Add("ins");
+sanitizer.AllowedTags.Add("del");
+foreach (var name in new[] { "class", "data-comment", "data-author", "data-time", "data-checked", "data-mention", "data-note", "data-size", "data-level", "id", "download", "sandbox", "title", "loading", "allow", "allowfullscreen", "referrerpolicy" })
     sanitizer.AllowedAttributes.Add(name);
 // Only the styles the editor writes, so that no style can cover the page.
 sanitizer.AllowedCssProperties.Clear();
@@ -492,6 +538,9 @@ sanitizer.AllowedClasses.Add("kolom-file");
 sanitizer.AllowedClasses.Add("kolom-embed");
 sanitizer.AllowedClasses.Add("kolom-toc");
 sanitizer.AllowedClasses.Add("kolom-math");
+sanitizer.AllowedClasses.Add("kolom-comment");
+sanitizer.AllowedClasses.Add("kolom-ins");
+sanitizer.AllowedClasses.Add("kolom-del");
 // The languages of code blocks.
 foreach (var name in new[] { "bash", "c", "cpp", "csharp", "css", "go", "html", "java", "javascript", "json", "php", "python", "rust", "sql", "typescript" })
     sanitizer.AllowedClasses.Add("language-" + name);
@@ -524,7 +573,7 @@ const headings = ["h1", "h2", "h3", "h4", "h5", "h6"];
 const headingId = (tagName, { id, ...attribs }) => ({ tagName, attribs: id?.startsWith("kolom-") ? { ...attribs, id } : attribs });
 
 const clean = sanitizeHtml(html, {
-  allowedTags: [...sanitizeHtml.defaults.allowedTags, "s", "u", "mark", "sub", "sup", "img", "iframe", "details", "summary", "aside", "nav"],
+  allowedTags: [...sanitizeHtml.defaults.allowedTags, "s", "u", "mark", "sub", "sup", "img", "iframe", "details", "summary", "aside", "nav", "ins", "del"],
   allowedAttributes: {
     "*": ["style", "dir"],
     a: ["href", "target", "rel", "download"],
@@ -536,7 +585,9 @@ const clean = sanitizeHtml(html, {
     ul: ["class"],
     aside: ["class", "data-note"],
     li: ["data-checked", "data-level"],
-    span: ["class", "data-mention"],
+    span: ["class", "data-mention", "data-comment"],
+    ins: ["class", "data-author", "data-time"],
+    del: ["class", "data-author", "data-time"],
     code: ["class"],
     img: ["src", "alt", "width"],
     td: ["colspan", "rowspan"],
@@ -544,7 +595,7 @@ const clean = sanitizeHtml(html, {
     iframe: ["src", "width", "height", "title", "loading", "allow", "allowfullscreen", "referrerpolicy", "sandbox"],
   },
   allowedIframeHostnames: ["www.youtube-nocookie.com", "player.vimeo.com"],
-  allowedClasses: { ul: ["kolom-checklist"], aside: ["kolom-note"], p: ["kolom-file", "kolom-math"], figure: ["kolom-embed"], nav: ["kolom-toc"], span: ["kolom-mention", "kolom-math"], code: ["language-*"] },
+  allowedClasses: { ul: ["kolom-checklist"], aside: ["kolom-note"], p: ["kolom-file", "kolom-math"], figure: ["kolom-embed"], nav: ["kolom-toc"], span: ["kolom-mention", "kolom-math", "kolom-comment"], ins: ["kolom-ins"], del: ["kolom-del"], code: ["language-*"] },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   // A link that opens a new tab cannot reach this page.
   transformTags: {

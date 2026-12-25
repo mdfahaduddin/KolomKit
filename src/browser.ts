@@ -5,3 +5,5 @@ export * from "./highlight";
 export * from "./math";
 export * from "./word";
 export { banglaLabels } from "./bn";
+export * from "./comments";
+export * from "./track";

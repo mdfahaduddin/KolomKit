@@ -514,6 +514,57 @@
 kolom-kit {
   display: block;
 }
+.kolom .kolom-comment-open {
+  background: color-mix(in srgb, #eab308 28%, transparent);
+  border-bottom: 2px solid #ca8a04;
+  cursor: pointer;
+}
+.kolom .kolom-comment-active {
+  background: color-mix(in srgb, #eab308 50%, transparent);
+}
+.kolom .kolom-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  resize: vertical;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 6px;
+}
+.kolom .kolom-comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 292px;
+}
+.kolom .kolom-comment-about {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.kolom .kolom-comment-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.kolom .kolom-comment-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  border-radius: 6px;
+}
+.kolom .kolom-comment-item:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.kolom .kolom-comment-quote {
+  padding-inline-start: 6px;
+  border-inline-start: 3px solid #ca8a04;
+}
 .kolom .kolom-draft {
   display: flex;
   flex-wrap: wrap;

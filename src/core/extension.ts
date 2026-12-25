@@ -1,7 +1,8 @@
 import { inputRules, type InputRule } from "prosemirror-inputrules";
 import { keymap } from "prosemirror-keymap";
 import { Schema, type MarkSpec, type NodeSpec } from "prosemirror-model";
-import type { Command, Plugin } from "prosemirror-state";
+import type { Command, Plugin, Transaction } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import type { ToolbarItem } from "../ui/toolbar";
 import { Disabled } from "./disable";
 import { onText } from "./selection";
@@ -30,6 +31,8 @@ export interface Extension {
   plugins?(ctx: ExtensionContext): Plugin[];
   /** Adds to a copy of the saved HTML, before it is printed, what readers see but the HTML does not have, such as drawn formulas. */
   print?(content: HTMLElement): void;
+  /** Can replace a change before it is applied, for example to keep deleted text. */
+  rewrite?(tr: Transaction, view: EditorView): Transaction;
   /** Buttons this feature offers. Their names go in the `toolbar` option. */
   toolbar?: ToolbarItem[];
 }

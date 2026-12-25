@@ -293,3 +293,13 @@
   background: color-mix(in srgb, currentColor 12%, transparent);
   white-space: nowrap;
 }
+.kolom-content .kolom-ins {
+  text-decoration: underline;
+  text-decoration-color: #15803d;
+  background: color-mix(in srgb, #16a34a 16%, transparent);
+}
+.kolom-content .kolom-del {
+  text-decoration: line-through;
+  text-decoration-color: #dc2626;
+  background: color-mix(in srgb, #dc2626 14%, transparent);
+}

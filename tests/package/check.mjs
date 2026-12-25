@@ -34,6 +34,10 @@ try {
   run("node math.cjs");
   file("word.mjs", `import { wordExport, toWord } from "kolomkit/word"; if (!wordExport().toolbar || !toWord) process.exit(1);`);
   file("word.cjs", `if (!require("kolomkit/word").wordExport().toolbar) process.exit(1);`);
+  file("review.mjs", `import { comments } from "kolomkit/comments"; import { trackChanges, settleChanges } from "kolomkit/track"; if (!comments({ user: { id: "1", name: "A" } }).marks || !trackChanges({ author: "A" }).marks || !settleChanges) process.exit(1);`);
+  file("review.cjs", `if (!require("kolomkit/comments").comments || !require("kolomkit/track").trackChanges) process.exit(1);`);
+  run("node review.mjs");
+  run("node review.cjs");
   run("node word.mjs");
   run("node word.cjs");
   file("element.mjs", `import { KolomKitElement } from "kolomkit/element"; if (!KolomKitElement) process.exit(1);`);

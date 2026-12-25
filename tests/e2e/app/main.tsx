@@ -7,6 +7,8 @@ import { codeColors, colorSavedCode } from "../../../src/highlight";
 import temml from "temml";
 import { mathFormulas, type MathRenderer } from "../../../src/math";
 import { wordExport } from "../../../src/word";
+import { comments, type CommentThread } from "../../../src/comments";
+import { trackChanges } from "../../../src/track";
 import { banglaLabels } from "../../../src/bn";
 import "../../../src/styles/content.css";
 import "../../../src/styles/editor.css";
@@ -100,7 +102,11 @@ const options: Partial<KolomKitProps> = {
   readOnly: params.has("readonly"),
   toolbar: list === "false" ? false : list?.split(","),
   selectionToolbar: params.has("selection") ? (params.get("selection") === "false" ? false : params.get("selection")!.split(",")) : undefined,
-  extensions: [...(params.has("colors") ? [codeColors()] : []), ...(params.has("word") ? [wordExport({ fileName: () => "My: text" })] : []), ...(params.has("math") ? [mathFormulas(renderMath)] : [])],
+  extensions: [...(params.has("colors") ? [codeColors()] : []), ...(params.has("word") ? [wordExport({ fileName: () => "My: text" })] : []), ...(params.has("track") ? [trackChanges({ author: params.get("track")! })] : []), ...(params.has("comments") ? [comments({
+    user: { id: "1", name: "Rahim" },
+    threads: JSON.parse(params.get("comments") || "[]") as CommentThread[],
+    onChange: (threads) => (document.title = JSON.stringify(threads.map((t) => [t.isResolved, ...t.messages.map((m) => m.text)]))),
+  })] : []), ...(params.has("math") ? [mathFormulas(renderMath)] : [])],
   autosave: params.get("autosave") ?? undefined,
   embeds: params.get("embeds")?.split(","),
   onFileUpload: params.has("files") ? async (file) => ({ url: `/files/${file.name}` }) : undefined,

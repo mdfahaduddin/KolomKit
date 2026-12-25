@@ -124,6 +124,7 @@ export class Editor {
   readonly schema: Schema;
   private readonly commands: Record<string, ExtensionCommand>;
   private readonly plugins: Plugin[];
+  private readonly rewriters: ((tr: Transaction, view: EditorView) => Transaction)[];
   private readonly listeners = new Set<() => void>();
   private readonly themeListeners = new Set<() => void>();
   private readonly stopWatching: () => void;
@@ -157,6 +158,7 @@ export class Editor {
       label: this.label("imageUploading"),
       fileLabel: this.label("fileUploading"),
     };
+    this.rewriters = (options.extensions ?? []).flatMap((e) => (e.rewrite ? [(tr, view) => e.rewrite!(tr, view)] : []));
     this.plugins = [
       // Before the other keys, so that Enter and the arrows work in the lists.
       ...(options.slashMenu !== false ? [slashMenu(this)] : []),
@@ -229,7 +231,7 @@ export class Editor {
       this.root.prepend(this.toolbar.dom);
     }
     const { selectionToolbar: chosen = options.toolbar !== false } = options;
-    const names = (Array.isArray(chosen) ? chosen : chosen ? defaultSelectionToolbar : []).filter(isOn);
+    const names = (Array.isArray(chosen) ? chosen : chosen ? [...defaultSelectionToolbar, ...combined.toolbar.filter((item) => item.inSelection).map(({ name }) => name)] : []).filter(isOn);
     if (names.some((name) => name !== "|")) this.stopSelectionToolbar = selectionToolbar(this, combined.toolbar, names);
     if (options.autosave) this.drafts = new Autosave(this, options.autosave, (html) => this.replaceContent(html), options.onError);
     if (options.dragBlocks !== false) this.stopDragHandle = dragHandle(this);
@@ -589,6 +591,7 @@ export class Editor {
   }
 
   private dispatch(tr: Transaction): void {
+    for (const rewrite of this.rewriters) tr = rewrite(tr, this.view);
     const { state, transactions } = this.view.state.applyTransaction(tr);
     this.view.updateState(state);
     this.notify();

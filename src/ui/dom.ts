@@ -6,7 +6,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const element = document.createElement(tag);
   if (tag === "button") element.setAttribute("type", "button");
-  if (tag === "input") element.setAttribute("form", "");
+  if (tag === "input" || tag === "textarea") element.setAttribute("form", "");
   for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
   element.append(...children);
   return element;
