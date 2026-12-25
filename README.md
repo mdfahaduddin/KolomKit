@@ -52,6 +52,7 @@ In the Next.js Pages Router, import `kolomkit/styles.css` in `pages/_app.tsx`.
 | `value`, `onChange` | Controlled HTML. An empty document is `""`. |
 | `defaultValue` | Starting HTML, when you do not control the value |
 | `toolbar` | Button names in order, with `"\|"` between groups, or `false`. See [Toolbar](#toolbar). |
+| `selectionToolbar` | The small toolbar next to selected text. On by default when there is a `toolbar`. `false` for none, or button names such as `["bold", "link"]`. |
 | `disable` | Features to switch off, by button name, for example `["table", "video"]`. See [Switch features off](#switch-features-off). |
 | `placeholder`, `readOnly`, `autoFocus` | As usual |
 | `minHeight`, `maxHeight` | A number means px. Content scrolls past the maximum. |
@@ -67,7 +68,7 @@ In the Next.js Pages Router, import `kolomkit/styles.css` in `pages/_app.tsx`.
 | `onImageUpload` | Stores an image file. See [Images](#images). |
 | `onError` | Failed uploads |
 
-`toolbar`, `disable`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once. To change them later, give the component a new `key`.
+`toolbar`, `selectionToolbar`, `disable`, `labels`, `extensions`, `autoFocus`, `autoFormat`, `wordCount`, `maxLength` and whether there is an `onImageUpload` are read once. To change them later, give the component a new `key`.
 
 A `ref` has `getHTML()`, `setHTML(html)`, `getText()`, `isEmpty()`, `getStats()` (words and characters), `focus()` and `run(command, args)`. See [Commands](#commands).
 
@@ -100,7 +101,7 @@ Use the names from [Toolbar](#toolbar). `blockType` stands for headings. A switc
 
 Content you load is never changed: a saved table still shows, saves and can be edited when `table` is off. The HTML source view can still add everything, so switch off `sourceView` too if that matters. This is not a security check. For that, see [Clean HTML on the server](#clean-html-on-the-server).
 
-To hide a button but keep its feature, leave it out of `toolbar` instead. Other parts have their own props, such as `slashMenu={false}` and `autoFormat={false}`.
+To hide a button but keep its feature, leave it out of `toolbar` instead. Other parts have their own props, such as `selectionToolbar={false}`, `slashMenu={false}` and `autoFormat={false}`.
 
 ### Languages
 

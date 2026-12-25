@@ -57,8 +57,11 @@ export class Toolbar {
   private openItem: string | null = null;
   private readonly stop: () => void;
 
-  constructor(private readonly editor: Editor, items: ToolbarItem[], names: string[]) {
-    this.dom = el("div", { class: "kolom-toolbar", role: "toolbar", "aria-label": editor.label("toolbar") });
+  constructor(
+    private readonly editor: Editor, items: ToolbarItem[], names: string[],
+    className = "kolom-toolbar", label = editor.label("toolbar"),
+  ) {
+    this.dom = el("div", { class: className, role: "toolbar", "aria-label": label });
     const addGroup = () => this.dom.appendChild(el("div", { class: "kolom-group", role: "group" }));
     let group = addGroup();
     for (const name of names) {
@@ -84,6 +87,16 @@ export class Toolbar {
   /** Moves focus to the toolbar's current button. */
   focus(): void {
     this.dom.querySelector<HTMLElement>('button[tabindex="0"]')?.focus();
+  }
+
+  /** Whether any button works here. */
+  get canUse(): boolean {
+    return this.enabled().length > 0;
+  }
+
+  /** Whether one of its buttons has the focus or an open popup. */
+  get isInUse(): boolean {
+    return this.openItem !== null || this.dom.contains(document.activeElement);
   }
 
   has(name: string): boolean {

@@ -2,6 +2,7 @@
 export const defaultLabels: Record<string, string> = {
   editor: "Rich text editor",
   toolbar: "Formatting",
+  selectionToolbar: "Selected text",
   default: "Default",
   undo: "Undo",
   redo: "Redo",

@@ -2,6 +2,7 @@
 export const banglaLabels: Record<string, string> = {
   editor: "লেখার জায়গা",
   toolbar: "ফরম্যাটিং",
+  selectionToolbar: "বাছাই করা লেখা",
   default: "ডিফল্ট",
   undo: "আগের অবস্থায় ফিরুন",
   redo: "আবার করুন",
@@ -9,7 +10,7 @@ export const banglaLabels: Record<string, string> = {
   paragraph: "অনুচ্ছেদ",
   heading: "শিরোনাম",
   fontFamily: "ফন্ট",
-  fontSize: "ফন্টের আকার",
+  fontSize: "আকার",
   bold: "মোটা",
   italic: "বাঁকা",
   underline: "নিচে দাগ",

@@ -24,6 +24,7 @@ import {
 import { anyLength, countText, maxLengthPlugin, type TextStats } from "./stats";
 import { statusBar } from "../ui/status-bar";
 import type { MentionItem } from "../extensions/mention";
+import { defaultSelectionToolbar, selectionToolbar } from "../ui/selection-toolbar";
 import { mentionMenu, slashMenu } from "../ui/slash-menu";
 import { keepSearch } from "../extensions/search";
 import { measureBackground, watchTheme, type Theme } from "./theme";
@@ -43,6 +44,11 @@ export interface EditorOptions {
   maxHeight?: number | string;
   /** Button names in order, with "|" between groups, or false for no toolbar. */
   toolbar?: string[] | false;
+  /**
+   * A small toolbar next to selected text. On by default if there is a toolbar. False for none, or button names in
+   * order, with "|" between groups.
+   */
+  selectionToolbar?: boolean | string[];
   /**
    * Features to switch off, by their toolbar names, such as `["table", "video"]`. They lose their button, shortcut,
    * commands and place in the "/" menu, and pasting leaves them out. Saved content that has them is kept, so the HTML source view can still add them.
@@ -110,6 +116,7 @@ export class Editor {
   private currentText: RGB = [0, 0, 0];
   private currentLink: RGB = accent;
   private readonly toolbar: Toolbar | null = null;
+  private readonly stopSelectionToolbar: (() => void) | null = null;
   private closeLinkPopup: (() => void) | null = null;
   private readonly uploads: UploadOptions;
   private placeholder: string;
@@ -189,6 +196,9 @@ export class Editor {
       this.toolbar = new Toolbar(this, [...combined.toolbar, shortcuts], (options.toolbar ?? defaultToolbar).filter(isOn));
       this.root.prepend(this.toolbar.dom);
     }
+    const { selectionToolbar: chosen = options.toolbar !== false } = options;
+    const names = (Array.isArray(chosen) ? chosen : chosen ? defaultSelectionToolbar : []).filter(isOn);
+    if (names.some((name) => name !== "|")) this.stopSelectionToolbar = selectionToolbar(this, combined.toolbar, names);
     // Changes to our own fields must not look like changes to a form around the editor.
     for (const type of ["input", "change"]) this.root.addEventListener(type, (event) => event.stopPropagation());
     // Safari types into the still-selected text when a button has focus.
@@ -444,6 +454,7 @@ export class Editor {
     if (this.root.classList.contains("kolom-fullscreen")) document.documentElement.classList.remove("kolom-fullscreen-page");
     this.stopWatching();
     this.toolbar?.destroy();
+    this.stopSelectionToolbar?.();
     this.closeLinkPopup?.();
     this.listeners.clear();
     this.themeListeners.clear();
