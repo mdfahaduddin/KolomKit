@@ -3,7 +3,7 @@ import { Selection, type Command, type Transaction } from "prosemirror-state";
 import type { Extension } from "../core/extension";
 
 /** Nodes whose children can change places. */
-const holders = /^(doc|blockquote|bullet_list|ordered_list|check_list|table_cell|table_header)$/;
+const holders = /^(doc|blockquote|note|details|bullet_list|ordered_list|check_list|table_cell|table_header)$/;
 
 /** Moves the selected blocks past the one before or after them, in the innermost place with room to move. */
 const moveBlock = (step: -1 | 1): Command => (state, dispatch) => {
@@ -14,6 +14,8 @@ const moveBlock = (step: -1 | 1): Command => (state, dispatch) => {
     if (!holders.test(parent.type.name)) continue;
     const other = step < 0 ? $from.index(depth) - 1 : $to.indexAfter(depth);
     if (other < 0 || other >= parent.childCount) continue;
+    // The title of a section stays first.
+    if (parent.type.name === "details" && Math.min(other, $from.index(depth)) === 0) continue;
     if (!dispatch) return true;
     // The neighbour goes to the other side, so the selection stays in the moved blocks.
     const neighbour = parent.child(other);

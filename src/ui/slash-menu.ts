@@ -23,6 +23,8 @@ export function slashMenu(editor: Editor) {
     command("orderedList", "toggleOrderedList"),
     command("checklist", "toggleChecklist"),
     command("blockquote", "toggleBlockquote"),
+    command("details", "toggleDetails"),
+    command("note", "setNote", "info"),
     command("codeBlock", "toggleCodeBlock"),
     command("table", "insertTable", { rows: 3, cols: 3, header: true }),
     command("horizontalRule", "insertHorizontalRule"),

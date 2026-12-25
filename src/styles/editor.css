@@ -485,6 +485,16 @@
   background: color-mix(in srgb, var(--kolom-accent, var(--kolom-auto-accent)) 40%, transparent);
   outline: 2px solid var(--kolom-accent, var(--kolom-auto-accent));
 }
+.kolom .kolom-details > summary {
+  display: block;
+  margin-bottom: 0.5em;
+}
+.kolom .kolom-details > summary::before {
+  content: "▾";
+  display: inline-block;
+  width: 1.1em;
+  opacity: 0.6;
+}
 .kolom .kolom-draft {
   display: flex;
   flex-wrap: wrap;

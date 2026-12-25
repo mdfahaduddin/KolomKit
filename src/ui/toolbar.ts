@@ -29,7 +29,7 @@ export interface ToolbarItem {
 /** "|" starts a new group. */
 export const defaultToolbar =
   ("undo redo | blockType | fontFamily fontSize | bold italic underline strike textColor highlight clearFormatting | " +
-    "align lineHeight direction | bulletList orderedList checklist listStyle outdent indent | link image video table specialCharacters blockquote codeBlock horizontalRule | " +
+    "align lineHeight direction | bulletList orderedList checklist listStyle outdent indent | link image video table specialCharacters blockquote details note codeBlock horizontalRule | " +
     "code subscript superscript | findReplace sourceView print fullscreen shortcuts").split(" ");
 
 /** A toolbar button for a command that takes no arguments. */

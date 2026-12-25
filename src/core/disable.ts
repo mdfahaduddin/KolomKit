@@ -58,6 +58,8 @@ const features: Record<string, Feature> = {
   checklist: { commands: ["toggleChecklist"], nodes: ["check_list", "check_item"], clean: flatten("ul.kolom-checklist > li") },
   blockquote: { commands: ["toggleBlockquote"], nodes: ["blockquote"] },
   codeBlock: { commands: ["toggleCodeBlock", "setCodeLanguage"], nodes: ["code_block"] },
+  details: { commands: ["toggleDetails"], nodes: ["details", "summary"], clean: flatten("details, summary") },
+  note: { commands: ["setNote"], nodes: ["note"], clean: flatten("aside") },
   horizontalRule: { commands: ["insertHorizontalRule"], nodes: ["horizontal_rule"] },
   image: { commands: ["setImage"], nodes: ["image"] },
   video: { commands: ["insertVideo"], nodes: ["video"] },

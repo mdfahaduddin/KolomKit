@@ -2,7 +2,7 @@
 import { maxWidth } from "./safe";
 
 const textBlock = "p, h1, h2, h3, h4, h5, h6";
-const block = `${textBlock}, ul, ol, div, table, figure, blockquote, pre, hr, img, iframe`;
+const block = `${textBlock}, ul, ol, div, table, figure, blockquote, pre, hr, img, iframe, details, summary, aside`;
 
 /** Text that shows. A non-breaking space does. */
 const visible = /[^ \t\r\n]/;
@@ -68,6 +68,18 @@ function tidyImages(dom: ParentNode, document: Document): void {
     figure.style.textAlign = paragraph.style.textAlign;
     figure.append(...paragraph.childNodes);
     paragraph.replaceWith(figure);
+  }
+}
+
+/** The title of a section comes first, and is one line of text. */
+function tidySections(dom: ParentNode, document: Document, own: boolean): void {
+  // Without a title, the first text would become it. A copy from this editor can start in the middle of a section.
+  if (!own)
+    for (const section of dom.querySelectorAll("details:not(:has(> summary))")) section.prepend(document.createElement("summary"));
+  for (const title of dom.querySelectorAll("details > summary")) {
+    const section = title.parentElement!;
+    if (section.querySelector(":scope > summary") === title && section.firstElementChild !== title) section.prepend(title);
+    for (const block of [...title.querySelectorAll(`${textBlock}, div`)].reverse()) block.replaceWith(...block.childNodes);
   }
 }
 
@@ -310,10 +322,12 @@ function tidyDivs(dom: ParentNode, document: Document): void {
 export function tidy(dom: Node): void {
   const root = dom as HTMLElement;
   const document = root.ownerDocument;
-  if (!root.querySelector("[data-pm-slice]") && !root.closest?.("[data-pm-slice]")) tidyBreaks(root, document); // not for our own copies
+  const own = !!root.querySelector("[data-pm-slice]") || !!root.closest?.("[data-pm-slice]"); // a copy from this editor
+  if (!own) tidyBreaks(root, document);
   tidyFonts(root, document);
   tidyDivs(root, document);
   tidyImages(root, document);
+  tidySections(root, document, own);
   tidyNestedLists(root, document);
   tidyListItems(root, document);
   // A copy of some cells from this editor is read from inside its table.

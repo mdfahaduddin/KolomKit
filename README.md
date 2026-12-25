@@ -13,6 +13,7 @@ A free rich text editor for React and Next.js. MIT licensed: no paid tier, licen
 
 - Text formatting, headings, lists, checklists, links, quotes and code blocks with optional colours
 - Lists with numbers, a b c, i ii iii, ১ ২ ৩ or ক খ গ
+- Sections that open and close, for an FAQ, and coloured notes for information and warnings
 - A small toolbar next to selected text, and blocks you can drag to another place
 - Drafts: unsaved text survives a closed tab
 - Images: upload, paste, drop, resize, align and caption
@@ -85,7 +86,7 @@ All buttons, in their normal order:
 - `undo`, `redo`, `blockType`, `fontFamily`, `fontSize`
 - `bold`, `italic`, `underline`, `strike`, `textColor`, `highlight`, `clearFormatting`
 - `align`, `lineHeight`, `direction`, `bulletList`, `orderedList`, `checklist`, `listStyle`, `outdent`, `indent`
-- `link`, `image`, `video`, `table`, `specialCharacters`, `blockquote`, `codeBlock`, `horizontalRule`
+- `link`, `image`, `video`, `table`, `specialCharacters`, `blockquote`, `details`, `note`, `codeBlock`, `horizontalRule`
 - `code`, `subscript`, `superscript`
 - `findReplace`, `sourceView`, `print`, `fullscreen`, `shortcuts`
 
@@ -210,7 +211,8 @@ Run these with `run(command, args)` on the `ref`. They return `false` if they do
 | `insertText` | `{ text }`, at the cursor, with the formatting there |
 | `undo`, `redo`, `clearFormatting`, `indent`, `outdent`, `insertHorizontalRule` | |
 | `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, `toggleSubscript`, `toggleSuperscript` | |
-| `toggleBulletList`, `toggleOrderedList`, `toggleChecklist`, `toggleChecked`, `toggleBlockquote`, `toggleCodeBlock`, `setParagraph` | |
+| `toggleBulletList`, `toggleOrderedList`, `toggleChecklist`, `toggleChecked`, `toggleBlockquote`, `toggleDetails`, `toggleCodeBlock`, `setParagraph` | |
+| `setNote` | `"info"`, `"success"`, `"warning"`, `"danger"` or `null` to remove it |
 | `moveBlockUp`, `moveBlockDown` | |
 | `setListStyle` | `"decimal"`, `"lower-alpha"`, `"upper-alpha"`, `"lower-roman"`, `"upper-roman"`, `"bengali"` (১, ২, ৩), `"kolom-bangla"` (ক, খ, গ), `"disc"`, `"circle"` or `"square"`. Makes a list if there is none. |
 | `setCodeLanguage` | A name such as `"csharp"`, or `null` |
@@ -303,7 +305,10 @@ using Ganss.Xss;
 var sanitizer = new HtmlSanitizer();
 sanitizer.AllowedTags.Add("mark");
 sanitizer.AllowedTags.Add("iframe");
-foreach (var name in new[] { "class", "data-checked", "data-mention", "loading", "allow", "allowfullscreen", "referrerpolicy" })
+sanitizer.AllowedTags.Add("details");
+sanitizer.AllowedTags.Add("summary");
+sanitizer.AllowedTags.Add("aside");
+foreach (var name in new[] { "class", "data-checked", "data-mention", "data-note", "loading", "allow", "allowfullscreen", "referrerpolicy" })
     sanitizer.AllowedAttributes.Add(name);
 // Only the styles the editor writes, so that no style can cover the page.
 sanitizer.AllowedCssProperties.Clear();
@@ -311,6 +316,7 @@ foreach (var name in new[] { "color", "background-color", "font-family", "font-s
     sanitizer.AllowedCssProperties.Add(name);
 sanitizer.AllowedClasses.Add("kolom-checklist");
 sanitizer.AllowedClasses.Add("kolom-mention");
+sanitizer.AllowedClasses.Add("kolom-note");
 // The languages of code blocks.
 foreach (var name in new[] { "bash", "c", "cpp", "csharp", "css", "go", "html", "java", "javascript", "json", "php", "python", "rust", "sql", "typescript" })
     sanitizer.AllowedClasses.Add("language-" + name);
@@ -337,12 +343,13 @@ import sanitizeHtml from "sanitize-html";
 const color = [/^#[0-9a-f]{3,8}$/i, /^[a-z]+$/i, /^(rgba?|hsla?|hwb|lab|lch|oklab|oklch)\([\d\s.,%/a-z-]+\)$/i];
 
 const clean = sanitizeHtml(html, {
-  allowedTags: [...sanitizeHtml.defaults.allowedTags, "s", "u", "mark", "sub", "sup", "img", "iframe"],
+  allowedTags: [...sanitizeHtml.defaults.allowedTags, "s", "u", "mark", "sub", "sup", "img", "iframe", "details", "summary", "aside"],
   allowedAttributes: {
     "*": ["style", "dir"],
     a: ["href", "target", "rel"],
     ol: ["start"],
     ul: ["class"],
+    aside: ["class", "data-note"],
     li: ["data-checked"],
     span: ["class", "data-mention"],
     code: ["class"],
@@ -352,7 +359,7 @@ const clean = sanitizeHtml(html, {
     iframe: ["src", "width", "height", "title", "loading", "allow", "allowfullscreen", "referrerpolicy"],
   },
   allowedIframeHostnames: ["www.youtube-nocookie.com", "player.vimeo.com"],
-  allowedClasses: { ul: ["kolom-checklist"], span: ["kolom-mention"], code: ["language-*"] },
+  allowedClasses: { ul: ["kolom-checklist"], aside: ["kolom-note"], span: ["kolom-mention"], code: ["language-*"] },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   // A link that opens a new tab cannot reach this page.
   transformTags: {
