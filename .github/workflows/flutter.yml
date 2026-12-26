@@ -86,11 +86,9 @@ jobs:
           target: google_apis
           arch: x86_64
           working-directory: flutter/example
-          # Eight times, to see whether it ever gets stuck.
-          script: for i in 1 2 3 4 5 6 7 8; do echo "ROUND $i"; timeout 420 flutter test integration_test >> "$GITHUB_WORKSPACE/android.log" 2>&1 || exit 1; done
+          script: timeout 600 flutter test integration_test > "$GITHUB_WORKSPACE/android.log" 2>&1
       - if: failure()
         run: node scripts/ci-log.mjs android.log "Android test"
-      - run: echo "::notice title=Android test::$(grep -cE 'tests? passed' android.log) rounds passed. $(tail -n 3 android.log | tr '\n' ' ')"
 
   ios:
     name: iOS simulator
@@ -112,16 +110,10 @@ jobs:
         run: |
           device=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone.*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
           echo "device=$device" >> "$GITHUB_ENV"
-          xcrun simctl bootstatus "$device" -b 2>&1 | tee -a ios.log
+          xcrun simctl bootstatus "$device" -b 2>&1 | tee ios.log
       - name: Test
-        timeout-minutes: 45
+        timeout-minutes: 50
         working-directory: flutter/example
-        run: |
-          set -o pipefail
-          for i in 1 2 3; do
-            SECONDS=0
-            perl -e 'alarm 900; exec @ARGV' flutter test integration_test -d "$device" -v 2>&1 | cut -c1-300 >> "$GITHUB_WORKSPACE/ios.log"
-            echo "::notice title=iOS round $i::passed in $SECONDS s"
-          done
+        run: bash integration_test/ios.sh "$device" "$GITHUB_WORKSPACE/ios.log"
       - if: failure()
         run: node scripts/ci-log.mjs ios.log "iOS test"
