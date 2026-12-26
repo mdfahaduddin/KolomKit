@@ -3,6 +3,8 @@ import type { EditorView } from "prosemirror-view";
 import { el } from "./dom";
 
 export interface SuggestItem {
+  /** Tells apart items with the same label. */
+  id?: string;
   label: string;
   /** SVG markup. */
   icon?: string;
@@ -31,6 +33,8 @@ export function suggestPlugin<T extends SuggestItem>(options: SuggestOptions<T>)
   let open: { from: number; query: string; items: T[]; index: number } | null = null;
   let dismissed: number | null = null;
   let request = 0;
+  /** The item chosen with the arrow keys while the answer to the last request was on its way. */
+  let chosen: T | null = null;
   let list: HTMLElement | null = null;
   let editorView: EditorView;
 
@@ -99,9 +103,12 @@ export function suggestPlugin<T extends SuggestItem>(options: SuggestOptions<T>)
     if (dismissed === from) return;
     if (open && open.from === from && open.query === query) return;
     const asked = ++request;
+    chosen = null;
     const show = (items: T[]) => {
       if (asked !== request) return;
-      open = { from, query, items, index: 0 };
+      const kept = open?.from === from ? chosen : null;
+      const index = kept ? items.findIndex((item) => item.id === kept.id && item.label === kept.label) : 0;
+      open = { from, query, items, index: Math.max(0, index) };
       render();
     };
     const items = options.items(query);
@@ -136,6 +143,7 @@ export function suggestPlugin<T extends SuggestItem>(options: SuggestOptions<T>)
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           const step = event.key === "ArrowDown" ? 1 : -1;
           open.index = (open.index + step + items.length) % items.length;
+          chosen = items[open.index];
           render();
           return true;
         }

@@ -6,6 +6,7 @@
 - Print and save as PDF on Android and iOS.
 - Fixed: saving removed formulas, comments and tracked changes that were made in the web editor.
 - Fixed: an error when the editor closed just after it got a new controller.
+- Fixed: with a slow server, the arrow keys could pick the wrong person to mention.
 
 ## 0.1.0
 

@@ -55,3 +55,19 @@ test("@ suggests people from the app and inserts a mention", async ({ page }) =>
   await page.keyboard.type("!");
   await expect(html(page)).toHaveText('<p>Hi <span class="kolom-mention" data-mention="2">@Rakib</span> !</p>');
 });
+
+test("a late answer from the app does not change who was picked with the arrows", async ({ page }) => {
+  await open(page, "mentions-late", "<p></p>");
+  await content(page).click();
+  await page.keyboard.type("@r");
+  const options = page.getByRole("listbox", { name: "Mention" }).getByRole("option");
+  await expect(options).toHaveText(["Rahim", "Rakib"]);
+  await page.keyboard.type("a");
+  await page.keyboard.press("ArrowDown");
+  await page.evaluate(() => (window as unknown as { answer(): void }).answer());
+  await expect(options).toHaveText(["Raanan", "Rahim", "Rakib"]);
+  await expect(options.nth(2)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("!");
+  await expect(html(page)).toHaveText('<p><span class="kolom-mention" data-mention="2">@Rakib</span> !</p>');
+});

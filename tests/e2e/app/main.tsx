@@ -214,6 +214,14 @@ const cases: Record<string, () => ReactNode> = {
       }}
     />
   ),
+  "mentions-late": () => (
+    <Controlled
+      mentions={async (query) => {
+        if (query === "ra") await new Promise<void>((resolve) => Object.assign(window, { answer: resolve }));
+        return [{ id: "0", label: "Raanan" }, { id: "1", label: "Rahim" }, { id: "2", label: "Rakib" }].slice(query === "r" ? 1 : 0);
+      }}
+    />
+  ),
   external: () => (
     <Controlled>{(set) => <button id="external" onClick={() => set("<p>external</p>")}>Replace</button>}</Controlled>
   ),
