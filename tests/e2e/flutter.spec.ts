@@ -178,3 +178,112 @@ test("a page embedded in the text cannot speak for the editor", async ({ page })
   expect((await call(page, "getHtml")).value).toContain("codepen.io");
   expect((await sent(page, "change"))).toEqual([]);
 });
+
+test("formulas are drawn, typed and kept", async ({ page }) => {
+  const saved = '<p>a <span class="kolom-math">\\frac{1}{2}</span></p><p class="kolom-math">x^2</p>';
+  await open(page, { html: saved });
+  expect((await sent(page, "started"))[0].html).toBe(saved);
+  await expect(text(page).locator("math mfrac")).toHaveCount(1);
+  await expect(page.locator(".kolom-toolbar").getByRole("button", { name: "Formula" })).toHaveCount(1);
+  await call(page, "setHtml", { html: "<p></p>" });
+  await text(page).click();
+  await page.keyboard.type("$$y^3$$");
+  await expect.poll(async () => (await sent(page, "change")).at(-1)?.html).toBe('<p><span class="kolom-math">y^3</span></p>');
+});
+
+test("a formula cannot run or load anything", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("dialog", (d) => { asked.push("dialog"); void d.dismiss(); });
+  page.on("request", (request) => /evil\.example/.test(request.url()) && asked.push(request.url()));
+  const latex = ["\\href{javascript:alert(1)}{x}", "\\includegraphics{https://evil.example/a.png}", "\\text{&lt;img src=x onerror=alert(1)&gt;}", "\\class{a}{x}", "\\style{background:url(https://evil.example/b)}{x}", "\\def\\a{\\a\\a}\\a"];
+  await open(page, { html: latex.map((l) => `<p><span class="kolom-math">${l}</span></p>`).join("") });
+  await expect(text(page).locator(".kolom-math")).toHaveCount(latex.length);
+  expect(await text(page).locator('[href], img:not(.ProseMirror-separator), [style*="url"]').count()).toBe(0);
+  await page.waitForTimeout(300);
+  expect(asked).toEqual([]);
+});
+
+const thread = { id: "t1", isResolved: false, messages: [{ id: "m1", author: { id: "2", name: "Karim" }, text: "Why?", time: "2026-12-01T10:00:00Z" }] };
+const commented = '<p><span class="kolom-comment" data-comment="t1">one</span> two</p>';
+
+test("comments are written, answered and reported to the app", async ({ page }) => {
+  await open(page, { html: commented, comments: [thread], commentAuthor: { id: "7", name: "Rahim" } });
+  await text(page).locator(".kolom-comment").click();
+  await expect(page.locator(".kolom-comment-card")).toContainText("Karim");
+  // Rahim did not start it.
+  await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
+  await page.locator(".kolom-comment-card textarea").fill("Because");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect.poll(() => sent(page, "comments")).toHaveLength(1);
+  const [{ threads, change, token }] = await sent(page, "comments");
+  expect(token).toBe("secret");
+  expect(threads[0].messages.map((m: any) => [m.author.name, m.text])).toEqual([["Karim", "Why?"], ["Rahim", "Because"]]);
+  expect(change).toMatchObject({ type: "reply", message: { text: "Because" } });
+
+  await call(page, "setComments", { comments: [{ ...thread, messages: [{ ...thread.messages[0], text: "New" }] }] });
+  expect(await sent(page, "comments")).toHaveLength(1);
+  await page.keyboard.press("Escape");
+  await text(page).locator(".kolom-comment").click();
+  await expect(page.locator(".kolom-comment-card")).toContainText("New");
+});
+
+test("an author of the app may delete the comments of others", async ({ page }) => {
+  await open(page, { html: commented, comments: [thread], commentAuthor: { id: "7", name: "Rahim" }, canDeleteAllComments: true });
+  await text(page).locator(".kolom-comment").click();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await expect.poll(async () => (await sent(page, "comments")).at(-1)).toMatchObject({ threads: [], change: { type: "delete" } });
+  expect((await sent(page, "change")).at(-1)!.html).toBe("<p>one two</p>");
+});
+
+test("text keeps comments and tracked changes that the app has not switched on", async ({ page }) => {
+  const saved = `${commented}<p>a<ins class="kolom-ins" data-author="Rahim" data-time="2026-12-01T10:00:00Z">b</ins><del class="kolom-del" data-author="Rahim" data-time="2026-12-01T10:00:00Z">c</del></p>`;
+  await open(page, { html: saved });
+  expect((await sent(page, "started"))[0].html).toBe(saved);
+  await expect(page.locator(".kolom-toolbar").getByRole("button", { name: /comment|tracked|changes/i })).toHaveCount(0);
+  await text(page).locator("p").last().click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type("d");
+  await expect.poll(async () => (await sent(page, "change")).at(-1)?.html).toBe(saved.replace(/<\/p>$/, "d</p>"));
+});
+
+test("unsaved text goes to the app and is offered the next time", async ({ page }) => {
+  await open(page, { hasDraft: true });
+  await text(page).click();
+  await page.keyboard.press("End");
+  await page.keyboard.type("!");
+  await expect.poll(() => sent(page, "draft"), { timeout: 5000 }).toHaveLength(1);
+  const [{ value, token }] = await sent(page, "draft");
+  expect(token).toBe("secret");
+  expect(JSON.parse(value).html).toBe("<p>one two!</p>");
+  await call(page, "clearDraft");
+  expect((await sent(page, "draft")).at(-1)!.value).toBe(null);
+});
+
+test("a draft is brought back, cleaned, and only when someone wants it", async ({ page }) => {
+  const draft = JSON.stringify({ html: "<p>older</p><script>alert(1)</script>", time: Date.now() - 60_000 });
+  await open(page, { hasDraft: true, draft });
+  await expect(text(page)).toHaveText("one two");
+  await page.locator(".kolom-draft").getByRole("button").first().click();
+  await expect.poll(async () => (await sent(page, "change")).at(-1)?.html).toBe("<p>older</p>");
+  await expect(page.locator(".kolom-draft")).toHaveCount(0);
+});
+
+test("the text to print goes to the app, with formulas and without scripts", async ({ page }) => {
+  await open(page, { html: '<h2>কলম</h2><p><span class="kolom-math">x^2</span></p><details><summary>s</summary><p>t</p></details>', theme: "dark" });
+  await page.locator(".kolom-toolbar").getByRole("button", { name: /^Print/ }).click();
+  await expect.poll(() => sent(page, "print")).toHaveLength(1);
+  const [{ html, token }] = await sent(page, "print");
+  expect(token).toBe("secret");
+  expect(html).not.toContain("<script");
+  expect(html).toContain("Content-Security-Policy");
+  await page.unroute("https://app.test/");
+  await page.route("https://app.test/", (route) => route.fulfill({ contentType: "text/html", body: html }));
+  await page.emulateMedia({ media: "print", colorScheme: "dark" });
+  await page.goto("https://app.test/");
+  await expect(page.locator("h2")).toHaveText("কলম");
+  await expect(page.locator("math msup")).toHaveCount(1);
+  await expect(page.locator("details p")).toBeVisible();
+  // Dark text on white paper, also from a dark app.
+  const color = await page.locator("h2").evaluate((h) => getComputedStyle(h).color);
+  expect(Math.max(...color.match(/[\d.]+/g)!.slice(0, 3).map(Number))).toBeLessThan(100);
+});

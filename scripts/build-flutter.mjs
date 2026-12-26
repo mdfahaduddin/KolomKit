@@ -14,7 +14,13 @@ const { outputFiles: [{ text }] } = await build({
 // Neither may end the script element or start a comment in it.
 const script = text.trim().replaceAll("\r", "").replace(/<(?=\/script|script|!--)/gi, "\\x3C");
 
-const css = `${read("src/styles/content.css")}${read("src/styles/editor.css")}
+// The formula library's own style, with its small font inside it.
+const font = readFileSync(at("node_modules/temml/dist/Temml.woff2")).toString("base64");
+const mathCss = read("node_modules/temml/dist/Temml-Local.css").replace("url('Temml.woff2')", `url(data:font/woff2;base64,${font})`);
+if (!mathCss.includes(font)) throw new Error("The font of Temml has moved.");
+// What printed text needs too comes first, in a style element of its own.
+const css = `${read("src/styles/content.css")}${read("src/styles/editor.css")}${mathCss}`;
+const layout = `
 html, body { height: 100%; margin: 0; overflow: hidden; }
 body { font: 16px/1.5 system-ui, sans-serif; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 .kolom.kolom { display: flex; flex-direction: column; height: 100%; border: 0; border-radius: 0; }
@@ -38,6 +44,7 @@ const policy = [
   `script-src 'sha256-${createHash("sha256").update(script).digest("base64")}'`,
   "style-src 'unsafe-inline'",
   "img-src https: http: data: blob:",
+  "font-src data:",
   "media-src https: http: data: blob:",
   "frame-src https:",
   "base-uri 'none'",
@@ -51,9 +58,10 @@ writeFileSync(at("flutter/assets/editor.html"), `<!doctype html>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${policy}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- KolomKit ${JSON.parse(read("package.json")).version}, MIT. With ProseMirror and Lucide, see THIRD_PARTY_NOTICES.md. Made by scripts/build-flutter.mjs. -->
+<!-- KolomKit ${JSON.parse(read("package.json")).version}, MIT. With ProseMirror, Temml and Lucide, see THIRD_PARTY_NOTICES.md. Made by scripts/build-flutter.mjs. -->
 <title>KolomKit</title>
 <style>${css}</style>
+<style>${layout}</style>
 </head>
 <body>
 <script>${script}</script>

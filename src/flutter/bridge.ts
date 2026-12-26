@@ -1,8 +1,13 @@
+import temml from "temml";
 import { banglaLabels } from "../bn";
+import { comments, type CommentAuthor, type Comments, type CommentThread } from "../comments";
 import { Editor, type EditorOptions } from "../core/editor";
+import type { Extension } from "../core/extension";
 import type { MentionItem } from "../extensions/mention";
 import { codeColors } from "../highlight";
+import { mathFormulas } from "../math";
 import { trackChanges } from "../track";
+import { forPaper } from "../ui/print";
 import { toWord } from "../word";
 
 /**
@@ -20,6 +25,12 @@ interface InitOptions extends Pick<EditorOptions,
   canUploadImages?: boolean;
   canUploadFiles?: boolean;
   hasMentions?: boolean;
+  commentAuthor?: CommentAuthor;
+  comments?: CommentThread[];
+  canDeleteAllComments?: boolean;
+  /** Whether the app keeps unsaved text, and what it has kept. */
+  hasDraft?: boolean;
+  draft?: string;
   /** In bytes. */
   maxFileSize?: number;
 }
@@ -38,6 +49,7 @@ declare global {
 }
 
 let editor: Editor | null = null;
+let review: Comments | null = null;
 let token: string | undefined;
 let lastId = 0;
 const uploads = new Map<number, { resolve(result: Uploaded): void; reject(error: Error): void }>();
@@ -63,6 +75,29 @@ const uploader = (isImage: boolean, maxFileSize = Infinity) => async (file: File
   });
 };
 
+/** So that saving does not remove what the app has not switched on. */
+const keepOnly = ({ name, marks }: Extension): Extension => ({ name, marks });
+
+/** The app keeps drafts, because the storage of a WebView can be missing or shared. */
+function keepDraftsInApp(draft: string | null): void {
+  const store = (value: string | null) => {
+    draft = value;
+    send("draft", { value });
+  };
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    value: { getItem: () => draft, setItem: (_key: string, value: string) => store(value), removeItem: () => store(null) },
+  });
+}
+
+/** A page of its own for the print window of the device: always light, and without scripts. */
+function pageToPrint(html: string, extensions: Extension[]): string {
+  const content = forPaper(html, (copy) => extensions.forEach((extension) => extension.print?.(copy)));
+  const policy = "default-src 'none'; style-src 'unsafe-inline'; img-src https: http: data:; font-src data:";
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${
+    document.querySelector("style")!.textContent}</style></head><body><div class="kolom" data-kolom-scheme="light"><div class="kolom-content">${content}</div></div></body></html>`;
+}
+
 function matchPage({ root }: Editor): void {
   document.body.style.backgroundColor = getComputedStyle(root).backgroundColor;
 }
@@ -75,19 +110,35 @@ const current = () => {
 const content = () => ({ html: current().getHTML(), isEmpty: current().isEmpty() });
 
 const methods: Record<string, (args: any) => unknown> = {
-  init({ token: given, html, language, colors = {}, trackChangesAuthor, canUploadImages, canUploadFiles, hasMentions, maxFileSize, labels, ...rest }: InitOptions) {
+  init({ token: given, html, language, colors = {}, trackChangesAuthor, canUploadImages, canUploadFiles, hasMentions, maxFileSize, labels,
+    commentAuthor, comments: threads = [], canDeleteAllComments, hasDraft, draft, ...rest }: InitOptions) {
     if (editor) return;
     token = given;
     for (const [name, value] of Object.entries(colors)) document.documentElement.style.setProperty(`--kolom-${name}`, value);
+    review = comments({
+      user: commentAuthor ?? { id: "", name: "" },
+      threads,
+      onChange: (all, change) => send("comments", { threads: all, change }),
+      ...(canDeleteAllComments && { canDelete: () => true }),
+    });
+    const changes = trackChanges({ author: trackChangesAuthor ?? "" });
+    const extensions = [
+      codeColors(),
+      mathFormulas((latex, element, displayMode) => temml.render(latex, element, { displayMode })),
+      commentAuthor ? review : keepOnly(review),
+      trackChangesAuthor ? changes : keepOnly(changes),
+    ];
+    if (hasDraft) keepDraftsInApp(draft ?? null);
     editor = new Editor({
       ...rest,
-      // A WebView neither prints nor saves files, and the editor fills it already.
-      disable: ["print", "fullscreen", ...(rest.disable ?? [])],
+      autosave: hasDraft ? "app" : undefined,
+      // The editor fills the WebView already.
+      disable: ["fullscreen", ...(rest.disable ?? [])],
       element: document.body,
       content: html,
       minHeight: 0,
       labels: { ...(language === "bn" && banglaLabels), ...labels },
-      extensions: [codeColors(), ...(trackChangesAuthor ? [trackChanges({ author: trackChangesAuthor })] : [])],
+      extensions,
       onImageUpload: canUploadImages ? uploader(true, maxFileSize) : undefined,
       onFileUpload: canUploadFiles ? uploader(false, maxFileSize) : undefined,
       mentions: hasMentions
@@ -100,6 +151,7 @@ const methods: Record<string, (args: any) => unknown> = {
       onChange: () => send("change", content()),
       onError: (error) => send("error", { message: error.message }),
     });
+    editor.print = () => send("print", { html: pageToPrint(current().getHTML(), extensions) });
     editor.root.classList.toggle("kolom-usual", !rest.toolbar);
     matchPage(editor);
     send("started", content());
@@ -121,6 +173,11 @@ const methods: Record<string, (args: any) => unknown> = {
     current().setHTML(html);
     return content();
   },
+  setComments({ comments }: { comments: CommentThread[] }) {
+    review?.setThreads(comments);
+  },
+  clearDraft: () => current().clearDraft(),
+  print: () => current().print(),
   run: ({ name, args }) => current().run(name, args),
   focus: () => current().focus(),
   blur: () => (document.activeElement as HTMLElement | null)?.blur(),
