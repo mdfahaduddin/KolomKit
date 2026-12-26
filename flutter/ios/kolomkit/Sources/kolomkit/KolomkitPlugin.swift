@@ -71,7 +71,10 @@ public class KolomkitPlugin: NSObject, FlutterPlugin, WKNavigationDelegate {
     info.outputType = .general
     let window = UIPrintInteractionController.shared
     window.printInfo = info
-    window.printFormatter = webView.viewPrintFormatter()
+    let text = webView.viewPrintFormatter()
+    // 18 mm.
+    text.perPageContentInsets = UIEdgeInsets(top: 51, left: 51, bottom: 51, right: 51)
+    window.printFormatter = text
     let done: UIPrintInteractionController.CompletionHandler = { [weak self] _, _, _ in
       if self?.page == webView { self?.close() }
     }

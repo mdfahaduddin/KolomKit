@@ -288,6 +288,8 @@ test("the text to print goes to the app, with formulas and without scripts", asy
   await expect(page.locator("h2")).toHaveText("কলম");
   await expect(page.locator("math msup")).toHaveCount(1);
   await expect(page.locator("details p")).toBeVisible();
+  // No box around the text. The margins are up to the device.
+  expect(await page.locator(".kolom").evaluate((box) => getComputedStyle(box).borderTopWidth)).toBe("0px");
   // Dark text on white paper, also from a dark app.
   const color = await page.locator("h2").evaluate((h) => getComputedStyle(h).color);
   expect(Math.max(...color.match(/[\d.]+/g)!.slice(0, 3).map(Number))).toBeLessThan(100);

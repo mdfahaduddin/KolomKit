@@ -94,7 +94,8 @@ public class KolomkitPlugin implements FlutterPlugin, ActivityAware, MethodChann
             }
         });
         page = view;
-        view.loadDataWithBaseURL(call.argument("baseUrl"), html, "text/html", "utf-8", null);
+        String withMargins = html.replaceFirst("</head>", "<style>@page { margin: 18mm; }</style></head>");
+        view.loadDataWithBaseURL(call.argument("baseUrl"), withMargins, "text/html", "utf-8", null);
     }
 
     @Override

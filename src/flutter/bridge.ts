@@ -96,7 +96,10 @@ function pageToPrint(html: string, extensions: Extension[]): string {
   const content = forPaper(html, (copy) => extensions.forEach((extension) => extension.print?.(copy)));
   const policy = "default-src 'none'; style-src 'unsafe-inline'; img-src https: http: data:; font-src data:";
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${
-    document.querySelector("style")!.textContent}</style></head><body><div class="kolom" data-kolom-scheme="light"><div class="kolom-content">${content}</div></div></body></html>`;
+    document.querySelector("style")!.textContent}
+body { margin: 0; }
+.kolom.kolom { border: 0; }
+.kolom.kolom > .kolom-content { padding: 0; }</style></head><body><div class="kolom" data-kolom-scheme="light"><div class="kolom-content">${content}</div></div></body></html>`;
 }
 
 function matchPage({ root }: Editor): void {
