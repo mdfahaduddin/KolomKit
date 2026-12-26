@@ -83,7 +83,8 @@ jobs:
       - uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          # Without Google Play services: when they restart, Android also ends the apps that use their fonts.
+          target: default
           arch: x86_64
           working-directory: flutter/example
           script: LIMIT=400 bash integration_test/run.sh emulator-5554 "$GITHUB_WORKSPACE/android.log"
