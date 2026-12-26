@@ -144,7 +144,7 @@ Without a bundler, use the version in one file. Load it from a CDN, or copy `kol
 </script>
 ```
 
-`KolomKit` there has everything the other imports of this package have, except the React and Vue components. For a public site, put the exact version in the address, such as `kolomkit@1.1.1`, so that nothing changes on its own.
+`KolomKit` there has everything the other imports of this package have, except the React and Vue components. For a public site, put the exact version in the address, such as `kolomkit@1.1.2`, so that nothing changes on its own.
 
 In an ASP.NET Core view, write `value="@Model.Body"`. Razor encodes it.
 
