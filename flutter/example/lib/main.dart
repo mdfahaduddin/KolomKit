@@ -47,6 +47,9 @@ class _ExampleAppState extends State<ExampleApp> {
             controller: _controller,
             placeholder: 'Write something',
             wordCount: true,
+            commentAuthor: const KolomKitAuthor(id: '1', name: 'Rahim'),
+            draftName: 'example',
+            printTitle: 'KolomKit example',
             // A real app stores the file and returns its web address.
             onImageUpload: (file) async => KolomKitUpload(await _storage.save(file), alt: file.name),
             onPickFiles: (request) async {

@@ -268,8 +268,13 @@ test("a draft is brought back, cleaned, and only when someone wants it", async (
   await expect(page.locator(".kolom-draft")).toHaveCount(0);
 });
 
+test("without a print window in the app there is no button", async ({ page }) => {
+  await open(page);
+  await expect(page.locator(".kolom-toolbar").getByRole("button", { name: /^Print/ })).toHaveCount(0);
+});
+
 test("the text to print goes to the app, with formulas and without scripts", async ({ page }) => {
-  await open(page, { html: '<h2>কলম</h2><p><span class="kolom-math">x^2</span></p><details><summary>s</summary><p>t</p></details>', theme: "dark" });
+  await open(page, { html: '<h2>কলম</h2><p><span class="kolom-math">x^2</span></p><details><summary>s</summary><p>t</p></details>', theme: "dark", canPrint: true });
   await page.locator(".kolom-toolbar").getByRole("button", { name: /^Print/ }).click();
   await expect.poll(() => sent(page, "print")).toHaveLength(1);
   const [{ html, token }] = await sent(page, "print");

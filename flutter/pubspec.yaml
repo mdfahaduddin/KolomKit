@@ -1,6 +1,6 @@
 name: kolomkit
 description: Free rich text editor (WYSIWYG) for Flutter, with tables, images, tracked changes, mentions and Bangla. HTML in, HTML out.
-version: 0.1.0
+version: 0.2.0
 homepage: https://kolom-kit.vercel.app
 repository: https://github.com/mdfahaduddin/KolomKit/tree/main/flutter
 issue_tracker: https://github.com/mdfahaduddin/KolomKit/issues
@@ -29,5 +29,12 @@ dev_dependencies:
   webview_flutter_platform_interface: ^2.15.0
 
 flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.kolomkit
+        pluginClass: KolomkitPlugin
+      ios:
+        pluginClass: KolomkitPlugin
   assets:
     - assets/editor.html

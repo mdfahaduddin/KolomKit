@@ -10,6 +10,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import 'controller.dart';
+import 'drafts.dart';
 import 'types.dart';
 
 /// A rich text editor. It fills the space it gets, so give it a height, for example with [Expanded].
@@ -33,6 +34,7 @@ class KolomKitEditor extends StatefulWidget {
     this.onPickFiles,
     this.onMentions,
     this.onLinkTap,
+    this.onCommentsChanged,
     this.onError,
     this.placeholder = '',
     this.readOnly = false,
@@ -46,11 +48,16 @@ class KolomKitEditor extends StatefulWidget {
     this.disable = const [],
     this.embeds = const [],
     this.trackChangesAuthor,
+    this.commentAuthor,
+    this.canDeleteAllComments = false,
+    this.draftName,
+    this.printTitle = 'Document',
     this.wordCount = false,
     this.maxLength,
     this.maxFileSize = 20 * 1024 * 1024,
     this.baseUrl,
-  }) : assert(controller == null || initialHtml == '', 'Give the HTML to the controller.');
+  }) : assert(controller == null || initialHtml == '', 'Give the HTML to the controller.'),
+       assert(draftName == null || (draftName != '' && draftName.length <= 40), 'A draft name has 1 to 40 characters.');
 
   /// Reads and changes the text. Without one, use [initialHtml] and [onChanged].
   final KolomKitController? controller;
@@ -81,6 +88,9 @@ class KolomKitEditor extends StatefulWidget {
 
   /// Opens a link that someone has tapped. Only http, https, mailto and tel links arrive here.
   final ValueChanged<Uri>? onLinkTap;
+
+  /// Called after someone has written, answered, resolved or deleted a comment. Store [KolomKitController.comments].
+  final ValueChanged<KolomKitCommentChange>? onCommentsChanged;
 
   /// Called when something fails, such as an upload.
   final ValueChanged<Object>? onError;
@@ -121,6 +131,21 @@ class KolomKitEditor extends StatefulWidget {
   /// Tracks changes under this name. They are not tracked if null.
   final String? trackChangesAuthor;
 
+  /// Who writes comments. Without it there is no comment button, but the text keeps the comments it has.
+  final KolomKitAuthor? commentAuthor;
+
+  /// Whether this person can delete the comments of others too. Check it on your server.
+  final bool canDeleteAllComments;
+
+  /// Keeps unsaved text on the device under this name, such as "post-12", and offers it the next time.
+  ///
+  /// Drafts are not encrypted. Put the user in the name, call [KolomKitController.clearDraft] once the text is saved,
+  /// and [KolomKitDrafts.deleteAll] when someone signs out.
+  final String? draftName;
+
+  /// The name of a printed document, and of its PDF.
+  final String printTitle;
+
   /// Whether the number of words and characters is below the text.
   final bool wordCount;
 
@@ -140,10 +165,14 @@ class KolomKitEditor extends StatefulWidget {
 class _KolomKitEditorState extends State<KolomKitEditor> {
   final String _token = _newToken();
   late final WebViewController _page;
-  late final KolomKitConnection _connection = KolomKitConnection((script) => _page.runJavaScript(script));
+  late final KolomKitConnection _connection = KolomKitConnection((script) => _page.runJavaScript(script))..clearDraft = _clearDraft;
   late KolomKitController _controller = widget.controller ?? KolomKitController(html: widget.initialHtml);
   Brightness? _shown;
   bool _hasLoaded = false;
+  String? _draft;
+
+  /// Whether there is text that the page has not sent as a draft yet.
+  bool _isDraftLate = false;
 
   static String _newToken() {
     final random = Random.secure();
@@ -193,6 +222,7 @@ class _KolomKitEditorState extends State<KolomKitEditor> {
 
   @override
   void dispose() {
+    if (_isDraftLate) unawaited(_keepDraft(jsonEncode({'html': _controller.html, 'time': DateTime.now().millisecondsSinceEpoch})));
     _controller.detach(_connection);
     _connection.close();
     if (widget.controller == null) _controller.dispose();
@@ -201,17 +231,70 @@ class _KolomKitEditorState extends State<KolomKitEditor> {
 
   bool _hasStarted = false;
   String? _startHtml;
+  List<KolomKitCommentThread>? _startComments;
 
   Future<void> _load() async {
     _hasLoaded = _hasStarted = false;
     final page = await rootBundle.loadString('packages/kolomkit/assets/editor.html');
+    if (widget.draftName case final name?) {
+      try {
+        _draft = await readDraft(name);
+      } catch (error) {
+        if (mounted) widget.onError?.call(error);
+      }
+    }
     if (mounted) await _page.loadHtmlString(page, baseUrl: widget.baseUrl);
+  }
+
+  Future<void> _keepDraft(String? value) async {
+    _isDraftLate = false;
+    final name = widget.draftName;
+    if (name == null) return;
+    try {
+      await writeDraft(name, value);
+    } catch (error) {
+      if (mounted) widget.onError?.call(error);
+    }
+  }
+
+  Future<void> _clearDraft() {
+    if (mounted && widget.draftName != null) _send('clearDraft', const {});
+    return _keepDraft(null);
+  }
+
+  Future<void> _print(Map<String, Object?> message) async {
+    try {
+      await kolomKitDevice.invokeMethod<void>('print', {'html': message['html'], 'title': widget.printTitle, 'baseUrl': widget.baseUrl});
+    } catch (error) {
+      if (mounted) widget.onError?.call(error);
+    }
+  }
+
+  void _takeComments(Map<String, Object?> message) {
+    _controller.updateComments([
+      for (final thread in message['threads']! as List<Object?>) KolomKitCommentThread.fromJson(thread! as Map<String, Object?>),
+    ]);
+    final change = message['change']! as Map<String, Object?>;
+    final added = change['message'];
+    widget.onCommentsChanged?.call(
+      KolomKitCommentChange(
+        type: KolomKitCommentChangeType.values.byName(change['type']! as String),
+        thread: KolomKitCommentThread.fromJson(change['thread']! as Map<String, Object?>),
+        message: added == null ? null : KolomKitCommentMessage.fromJson(added as Map<String, Object?>),
+      ),
+    );
   }
 
   /// Shows the text of a controller that came after the page had started.
   Future<void> _useController() async {
     final controller = _controller;
-    final content = await _connection.call('setHtml', {'html': controller.html});
+    _send('setComments', {'comments': _commentsOf(controller)});
+    final Object? content;
+    try {
+      content = await _connection.call('setHtml', {'html': controller.html});
+    } on KolomKitException {
+      return; // The editor was closed meanwhile.
+    }
     if (mounted && controller == _controller) controller.attach(_connection, content! as Map<String, Object?>);
   }
 
@@ -229,7 +312,10 @@ class _KolomKitEditorState extends State<KolomKitEditor> {
 
   void _send(String method, Map<String, Object?> args) => unawaited(_connection.send(method, args));
 
+  List<Object?> _commentsOf(KolomKitController controller) => [for (final thread in controller.comments) thread.toJson()];
+
   void _start() {
+    _startComments = _controller.comments;
     final colors = {'surface': widget.colors.surface, 'accent': widget.colors.accent, 'border': widget.colors.border};
     _send('init', {
       'token': _token,
@@ -254,6 +340,12 @@ class _KolomKitEditorState extends State<KolomKitEditor> {
       'canUploadImages': widget.onImageUpload != null,
       'canUploadFiles': widget.onFileUpload != null,
       'hasMentions': widget.onMentions != null,
+      'comments': _commentsOf(_controller),
+      'commentAuthor': ?widget.commentAuthor?.toJson(),
+      'canDeleteAllComments': widget.canDeleteAllComments,
+      'hasDraft': widget.draftName != null,
+      'draft': ?_draft,
+      'canPrint': const {TargetPlatform.android, TargetPlatform.iOS}.contains(defaultTargetPlatform),
     });
   }
 
@@ -281,7 +373,7 @@ class _KolomKitEditorState extends State<KolomKitEditor> {
     switch (message['type']) {
       case 'started':
         _hasStarted = true;
-        if (_controller.html == _startHtml) {
+        if (_controller.html == _startHtml && _controller.comments == _startComments) {
           _controller.attach(_connection, message);
         } else {
           // The app has replaced the text meanwhile.
@@ -290,6 +382,7 @@ class _KolomKitEditorState extends State<KolomKitEditor> {
         if (_shown != null) _send('setTheme', {'theme': _shown!.name});
         widget.onReady?.call();
       case 'change':
+        _isDraftLate = widget.draftName != null;
         _controller.update(message);
         widget.onChanged?.call(_controller.html);
       case 'result':
@@ -298,6 +391,12 @@ class _KolomKitEditorState extends State<KolomKitEditor> {
         unawaited(_upload(message));
       case 'mentions':
         unawaited(_findMentions(message));
+      case 'comments':
+        _takeComments(message);
+      case 'draft':
+        unawaited(_keepDraft(message['value'] as String?));
+      case 'print':
+        unawaited(_print(message));
       case 'link':
         final link = Uri.tryParse('${message['url']}');
         if (link != null && const {'http', 'https', 'mailto', 'tel'}.contains(link.scheme)) widget.onLinkTap?.call(link);

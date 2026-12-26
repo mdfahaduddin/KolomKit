@@ -95,3 +95,120 @@ enum KolomKitLanguage {
   /// The ISO 639 code.
   final String code;
 }
+
+/// Someone who writes comments.
+@immutable
+class KolomKitAuthor {
+  /// Creates an author.
+  const KolomKitAuthor({required this.id, required this.name});
+
+  /// Reads what [toJson] made.
+  KolomKitAuthor.fromJson(Map<String, Object?> json) : this(id: json['id']! as String, name: json['name']! as String);
+
+  /// Who it is in your app.
+  final String id;
+
+  /// The name that others see.
+  final String name;
+
+  /// For storing it.
+  Map<String, Object?> toJson() => {'id': id, 'name': name};
+}
+
+/// A comment, or a reply to one.
+@immutable
+class KolomKitCommentMessage {
+  /// Creates a message.
+  const KolomKitCommentMessage({required this.id, required this.author, required this.text, required this.time});
+
+  /// Reads what [toJson] made.
+  KolomKitCommentMessage.fromJson(Map<String, Object?> json)
+    : this(
+        id: json['id']! as String,
+        author: KolomKitAuthor.fromJson(json['author']! as Map<String, Object?>),
+        text: json['text']! as String,
+        time: DateTime.parse(json['time']! as String),
+      );
+
+  /// Made by the editor.
+  final String id;
+
+  /// Who wrote it, as the device says. Check it on your server.
+  final KolomKitAuthor author;
+
+  /// Plain text.
+  final String text;
+
+  /// When it was written.
+  final DateTime time;
+
+  /// For storing it. The web editor uses the same form.
+  Map<String, Object?> toJson() => {'id': id, 'author': author.toJson(), 'text': text, 'time': time.toUtc().toIso8601String()};
+}
+
+/// A comment on a piece of text, with its replies.
+@immutable
+class KolomKitCommentThread {
+  /// Creates a thread.
+  const KolomKitCommentThread({required this.id, required this.isResolved, required this.messages});
+
+  /// Reads what [toJson] made.
+  KolomKitCommentThread.fromJson(Map<String, Object?> json)
+    : this(
+        id: json['id']! as String,
+        isResolved: json['isResolved']! as bool,
+        messages: [
+          for (final message in json['messages']! as List<Object?>) KolomKitCommentMessage.fromJson(message! as Map<String, Object?>),
+        ],
+      );
+
+  /// What the HTML has in `data-comment`.
+  final String id;
+
+  /// Whether someone has marked it as done.
+  final bool isResolved;
+
+  /// The comment, and then the replies.
+  final List<KolomKitCommentMessage> messages;
+
+  /// For storing it. The web editor uses the same form.
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'isResolved': isResolved,
+    'messages': [for (final message in messages) message.toJson()],
+  };
+}
+
+/// What someone has done with a comment.
+enum KolomKitCommentChangeType {
+  /// Wrote a new one.
+  add,
+
+  /// Answered.
+  reply,
+
+  /// Marked it as done.
+  resolve,
+
+  /// Opened it again.
+  reopen,
+
+  /// Deleted it, with its replies.
+  delete,
+}
+
+/// A change of one comment.
+@immutable
+class KolomKitCommentChange {
+  /// Creates a change.
+  const KolomKitCommentChange({required this.type, required this.thread, this.message});
+
+  /// What has happened.
+  final KolomKitCommentChangeType type;
+
+  /// The comment after the change.
+  final KolomKitCommentThread thread;
+
+  /// The new message, for [KolomKitCommentChangeType.add] and [KolomKitCommentChangeType.reply].
+  final KolomKitCommentMessage? message;
+}

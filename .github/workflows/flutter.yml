@@ -86,7 +86,7 @@ jobs:
           target: google_apis
           arch: x86_64
           working-directory: flutter/example
-          script: timeout 600 flutter test integration_test > "$GITHUB_WORKSPACE/android.log" 2>&1
+          script: LIMIT=400 bash integration_test/run.sh emulator-5554 "$GITHUB_WORKSPACE/android.log"
       - if: failure()
         run: node scripts/ci-log.mjs android.log "Android test"
 
@@ -114,6 +114,6 @@ jobs:
       - name: Test
         timeout-minutes: 50
         working-directory: flutter/example
-        run: bash integration_test/ios.sh "$device" "$GITHUB_WORKSPACE/ios.log"
+        run: bash integration_test/run.sh "$device" "$GITHUB_WORKSPACE/ios.log"
       - if: failure()
         run: node scripts/ci-log.mjs ios.log "iOS test"

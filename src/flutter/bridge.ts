@@ -28,6 +28,7 @@ interface InitOptions extends Pick<EditorOptions,
   commentAuthor?: CommentAuthor;
   comments?: CommentThread[];
   canDeleteAllComments?: boolean;
+  canPrint?: boolean;
   /** Whether the app keeps unsaved text, and what it has kept. */
   hasDraft?: boolean;
   draft?: string;
@@ -111,7 +112,7 @@ const content = () => ({ html: current().getHTML(), isEmpty: current().isEmpty()
 
 const methods: Record<string, (args: any) => unknown> = {
   init({ token: given, html, language, colors = {}, trackChangesAuthor, canUploadImages, canUploadFiles, hasMentions, maxFileSize, labels,
-    commentAuthor, comments: threads = [], canDeleteAllComments, hasDraft, draft, ...rest }: InitOptions) {
+    commentAuthor, comments: threads = [], canDeleteAllComments, canPrint, hasDraft, draft, ...rest }: InitOptions) {
     if (editor) return;
     token = given;
     for (const [name, value] of Object.entries(colors)) document.documentElement.style.setProperty(`--kolom-${name}`, value);
@@ -133,7 +134,7 @@ const methods: Record<string, (args: any) => unknown> = {
       ...rest,
       autosave: hasDraft ? "app" : undefined,
       // The editor fills the WebView already.
-      disable: ["fullscreen", ...(rest.disable ?? [])],
+      disable: ["fullscreen", ...(canPrint ? [] : ["print"]), ...(rest.disable ?? [])],
       element: document.body,
       content: html,
       minHeight: 0,

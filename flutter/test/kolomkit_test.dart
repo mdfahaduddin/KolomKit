@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -10,10 +12,22 @@ import 'fake_page.dart';
 
 void main() {
   late FakePlatform platform;
+  late Directory folder;
+  final printed = <Object?>[];
   setUp(() {
     WebViewPlatform.instance = platform = FakePlatform();
     // A cached page belongs to the clock of the test before.
     rootBundle.clear();
+    folder = Directory.systemTemp.createTempSync('kolomkit');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    printed.clear();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('kolomkit'), (
+      call,
+    ) async {
+      if (call.method == 'draftsFolder') return folder.path;
+      printed.add(call.arguments);
+      return null;
+    });
   });
 
   Future<FakePage> show(WidgetTester tester, KolomKitEditor editor, {bool start = true, ThemeData? theme}) async {
@@ -251,4 +265,161 @@ void main() {
     page.start();
     expect(page.last('init'), containsPair('html', '<p>ab</p>'));
   });
+
+  final thread = KolomKitCommentThread(
+    id: 't1',
+    isResolved: false,
+    messages: [
+      KolomKitCommentMessage(
+        id: 'm1',
+        author: const KolomKitAuthor(id: '2', name: 'Karim'),
+        text: 'Why?',
+        time: DateTime.utc(2026, 12, 1, 10),
+      ),
+    ],
+  );
+
+  testWidgets('comments go to the page, and changes to the app', (tester) async {
+    final controller = KolomKitController(html: '<p>a</p>', comments: [thread]);
+    addTearDown(controller.dispose);
+    final changes = <KolomKitCommentChange>[];
+    final page = await show(
+      tester,
+      KolomKitEditor(
+        controller: controller,
+        commentAuthor: const KolomKitAuthor(id: '7', name: 'Rahim'),
+        onCommentsChanged: changes.add,
+      ),
+    );
+    expect(page.last('init'), containsPair('comments', [thread.toJson()]));
+    expect(page.last('init'), containsPair('commentAuthor', {'id': '7', 'name': 'Rahim'}));
+    final answered = thread.toJson()..['isResolved'] = true;
+    page.send('comments', {
+      'threads': [answered],
+      'change': {'type': 'resolve', 'thread': answered},
+    });
+    expect(controller.comments.single.isResolved, true);
+    expect(changes.single.type, KolomKitCommentChangeType.resolve);
+    expect(changes.single.thread.id, 't1');
+    expect(changes.single.message, null);
+
+    final done = controller.setComments([]);
+    await tester.pump();
+    expect(page.last('setComments'), {'comments': <Object>[]});
+    page.answer('setComments', null);
+    await done;
+    expect(controller.comments, isEmpty);
+    expect(changes, hasLength(1));
+  });
+
+  testWidgets('comments that arrive while the page starts are not lost', (tester) async {
+    final controller = KolomKitController(html: '<p>a</p>');
+    addTearDown(controller.dispose);
+    final page = await show(tester, KolomKitEditor(controller: controller), start: false);
+    page.sendText('{"type":"ready"}');
+    await controller.setComments([thread]);
+    page.send('started', {'html': '<p>a</p>', 'isEmpty': false});
+    await tester.pump();
+    expect(page.last('setComments'), {
+      'comments': [thread.toJson()],
+    });
+  });
+
+  test('comments survive being stored as JSON', () {
+    final copy = KolomKitCommentThread.fromJson(jsonDecode(jsonEncode(thread.toJson())) as Map<String, Object?>);
+    expect(copy.toJson(), thread.toJson());
+    expect(copy.messages.single.time, DateTime.utc(2026, 12, 1, 10));
+  });
+
+  /// Files need real time, and what waits for them the time of the test.
+  Future<void> wait(WidgetTester tester) async {
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump();
+    }
+  }
+
+  testWidgets('keeps a draft on the device and gives it back', (tester) async {
+    const editor = KolomKitEditor(draftName: 'post/12');
+    final page = await show(tester, editor, start: false);
+    await wait(tester);
+    page.start();
+    expect(page.last('init'), containsPair('hasDraft', true));
+    expect(page.last('init').containsKey('draft'), false);
+    page.send('draft', {'value': '{"html":"<p>কলম</p>","time":1}'});
+    await wait(tester);
+    await tester.pumpWidget(const SizedBox());
+    final again = await show(tester, editor, start: false);
+    await wait(tester);
+    again.start();
+    expect(again.last('init'), containsPair('draft', '{"html":"<p>কলম</p>","time":1}'));
+    // Another document has its own.
+    await tester.pumpWidget(const SizedBox());
+    final other = await show(tester, const KolomKitEditor(draftName: 'post/13'), start: false);
+    await wait(tester);
+    other.start();
+    expect(other.last('init').containsKey('draft'), false);
+  });
+
+  testWidgets('the last words are kept when the editor closes at once, unless the app has saved them', (tester) async {
+    final page = await show(tester, const KolomKitEditor(draftName: 'a'));
+    page.send('change', {'html': '<p>last words</p>', 'isEmpty': false});
+    await tester.pumpWidget(const SizedBox());
+    await wait(tester);
+    expect(folder.listSync().whereType<File>().single.readAsStringSync(), contains('last words'));
+
+    final controller = KolomKitController();
+    addTearDown(controller.dispose);
+    await show(tester, KolomKitEditor(controller: controller, draftName: 'a'), start: false);
+    await wait(tester);
+    platform.page.start();
+    platform.page.send('change', {'html': '<p>saved</p>', 'isEmpty': false});
+    unawaited(controller.clearDraft());
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    await wait(tester);
+    expect(folder.listSync(), isEmpty);
+  });
+
+  testWidgets('all drafts can be deleted, for example when someone signs out', (tester) async {
+    final page = await show(tester, const KolomKitEditor(draftName: 'a'));
+    page.send('draft', {'value': '{}'});
+    await wait(tester);
+    expect(folder.listSync(), hasLength(1));
+    unawaited(KolomKitDrafts.deleteAll());
+    await wait(tester);
+    expect(folder.existsSync() ? folder.listSync() : const <Object>[], isEmpty);
+    folder.createSync();
+  });
+
+  testWidgets('without a name nothing is kept', (tester) async {
+    final page = await show(tester, const KolomKitEditor());
+    expect(page.last('init'), containsPair('hasDraft', false));
+    page.send('change', {'html': '<p>private</p>', 'isEmpty': false});
+    await tester.pumpWidget(const SizedBox());
+    await wait(tester);
+    expect(folder.listSync(), isEmpty);
+  });
+
+  testWidgets('prints with the print window of the device', (tester) async {
+    final controller = KolomKitController();
+    addTearDown(controller.dispose);
+    final page = await show(tester, KolomKitEditor(controller: controller, printTitle: 'Letter', baseUrl: 'https://a.test/'));
+    expect(page.last('init'), containsPair('canPrint', true));
+    final done = controller.print();
+    await tester.pump();
+    page
+      ..send('print', {'html': '<p>a</p>'})
+      ..answer('print', null);
+    await done;
+    await tester.pump();
+    expect(printed, [
+      {'html': '<p>a</p>', 'title': 'Letter', 'baseUrl': 'https://a.test/'},
+    ]);
+  }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
+
+  testWidgets('macOS has no print button yet', (tester) async {
+    final page = await show(tester, const KolomKitEditor());
+    expect(page.last('init'), containsPair('canPrint', false));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 }

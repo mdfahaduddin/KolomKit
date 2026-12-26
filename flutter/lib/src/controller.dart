@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import 'types.dart';
+
 /// Something the editor could not do.
 class KolomKitException implements Exception {
   /// Creates an exception.
@@ -21,6 +23,9 @@ class KolomKitConnection {
   KolomKitConnection(this._run);
 
   final Future<void> Function(String script) _run;
+
+  /// Forgets the unsaved text of this editor.
+  Future<void> Function()? clearDraft;
   final Map<int, Completer<Object?>> _waiting = {};
   int _lastId = 0;
 
@@ -63,10 +68,13 @@ class KolomKitConnection {
 ///
 /// Calls made before the editor is ready wait for it. Dispose of the controller when you no longer need it.
 class KolomKitController extends ChangeNotifier {
-  /// Creates a controller for an editor that starts with [html].
-  KolomKitController({String html = ''}) : _html = html;
+  /// Creates a controller for an editor that starts with [html], and with the [comments] your app has stored for it.
+  KolomKitController({String html = '', List<KolomKitCommentThread> comments = const []})
+    : _html = html,
+      _comments = List.unmodifiable(comments);
 
   String _html;
+  List<KolomKitCommentThread> _comments;
   bool _isEmpty = true;
   bool _isDisposed = false;
   KolomKitConnection? _connection;
@@ -76,6 +84,9 @@ class KolomKitController extends ChangeNotifier {
   ///
   /// Like all HTML from a client, clean it on your server before you show it to others.
   String get html => _html;
+
+  /// The comments, up to date with the last change. The HTML only marks their places, so store both.
+  List<KolomKitCommentThread> get comments => _comments;
 
   /// Whether there is no text. True until the editor is ready.
   bool get isEmpty => _isEmpty;
@@ -90,6 +101,22 @@ class KolomKitController extends ChangeNotifier {
     if (!isReady) return _notify();
     update(await _call('setHtml', {'html': html}));
   }
+
+  /// Shows these comments, for example after someone else has replied. Does not call `onCommentsChanged`.
+  Future<void> setComments(List<KolomKitCommentThread> comments) async {
+    _comments = List.unmodifiable(comments);
+    _notify();
+    if (!isReady) return;
+    await _call('setComments', {
+      'comments': [for (final thread in _comments) thread.toJson()],
+    });
+  }
+
+  /// Opens the print window of the device, where people can also save a PDF. Not on macOS.
+  Future<void> print() => _call('print');
+
+  /// Forgets the draft that `KolomKitEditor.draftName` keeps. Call it once your app has saved the text.
+  Future<void> clearDraft() async => (await _ready.future).clearDraft?.call();
 
   /// The text as HTML, asked from the editor itself.
   Future<String> getHtml() async => await _call('getHtml') as String;
@@ -134,6 +161,12 @@ extension KolomKitControllerInternals on KolomKitController {
     if (content is! Map<String, Object?>) return;
     _html = content['html']! as String;
     _isEmpty = content['isEmpty']! as bool;
+    _notify();
+  }
+
+  /// Takes the comments that the page reports.
+  void updateComments(List<KolomKitCommentThread> comments) {
+    _comments = List.unmodifiable(comments);
     _notify();
   }
 
