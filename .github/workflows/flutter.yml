@@ -90,20 +90,36 @@ jobs:
           script: for i in 1 2 3 4 5 6 7 8; do echo "ROUND $i"; timeout 420 flutter test integration_test >> "$GITHUB_WORKSPACE/android.log" 2>&1 || exit 1; done
       - if: failure()
         run: node scripts/ci-log.mjs android.log "Android test"
+      - run: echo "::notice title=Android test::$(grep -c 'All tests passed' android.log) rounds passed"
 
   ios:
-    name: iOS simulator
-    runs-on: macos-15-intel # the arm64 machines are often all in use
-    timeout-minutes: 60
+    name: iOS simulator on ${{ matrix.machine }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        # GitHub has few arm64 machines, and the Intel ones are slow.
+        machine: [macos-15, macos-15-intel]
     steps:
       - uses: actions/checkout@v7
       - name: Get Flutter
         run: |
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - name: Test on a simulator
+      - name: Build
+        timeout-minutes: 40
         working-directory: flutter/example
+        run: set -o pipefail; flutter build ios --simulator --debug 2>&1 | tee "$GITHUB_WORKSPACE/ios.log"
+      - name: Start a simulator
+        timeout-minutes: 10
         run: |
           device=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone.*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl bootstatus "$device" -b
-          flutter test integration_test -d "$device"
+          echo "device=$device" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$device" -b 2>&1 | tee -a ios.log
+      - name: Test
+        timeout-minutes: 20
+        working-directory: flutter/example
+        run: set -o pipefail; flutter test integration_test -d "$device" -v 2>&1 | cut -c1-300 | tee -a "$GITHUB_WORKSPACE/ios.log"
+      - if: failure()
+        run: node scripts/ci-log.mjs ios.log "iOS test"
