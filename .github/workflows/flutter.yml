@@ -90,17 +90,13 @@ jobs:
           script: for i in 1 2 3 4 5 6 7 8; do echo "ROUND $i"; timeout 420 flutter test integration_test >> "$GITHUB_WORKSPACE/android.log" 2>&1 || exit 1; done
       - if: failure()
         run: node scripts/ci-log.mjs android.log "Android test"
-      - run: echo "::notice title=Android test::$(grep -c 'All tests passed' android.log) rounds passed"
+      - run: echo "::notice title=Android test::$(grep -cE 'tests? passed' android.log) rounds passed. $(tail -n 3 android.log | tr '\n' ' ')"
 
   ios:
-    name: iOS simulator on ${{ matrix.machine }}
-    runs-on: ${{ matrix.machine }}
-    timeout-minutes: 75
-    strategy:
-      fail-fast: false
-      matrix:
-        # GitHub has few arm64 machines, and the Intel ones are slow.
-        machine: [macos-15, macos-15-intel]
+    name: iOS simulator
+    # Slow, but the arm64 machines are often all in use.
+    runs-on: macos-15-intel
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - name: Get Flutter
@@ -118,8 +114,14 @@ jobs:
           echo "device=$device" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$device" -b 2>&1 | tee -a ios.log
       - name: Test
-        timeout-minutes: 20
+        timeout-minutes: 45
         working-directory: flutter/example
-        run: set -o pipefail; flutter test integration_test -d "$device" -v 2>&1 | cut -c1-300 | tee -a "$GITHUB_WORKSPACE/ios.log"
+        run: |
+          set -o pipefail
+          for i in 1 2 3; do
+            SECONDS=0
+            perl -e 'alarm 900; exec @ARGV' flutter test integration_test -d "$device" -v 2>&1 | cut -c1-300 >> "$GITHUB_WORKSPACE/ios.log"
+            echo "::notice title=iOS round $i::passed in $SECONDS s"
+          done
       - if: failure()
         run: node scripts/ci-log.mjs ios.log "iOS test"
